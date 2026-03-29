@@ -1,0 +1,327 @@
+<div class="main-content" [hidden]="!permission.isView">
+  <div class="container-fluid">
+    <div class="card">
+      <mat-progress-bar
+        [hidden]="!isSaving"
+        mode="indeterminate"
+      ></mat-progress-bar>
+      <div class="card-body">
+        <div class="cardHeader">
+          <span class="page-title">Chart Of Account Form</span>
+          <button
+            matTooltip="Close form"
+            type="button"
+            class="close square-btn"
+            routerLink="/chart-of-account"
+          >
+            <i class="material-icons">clear</i>
+          </button>
+        </div>
+
+        <div class="row mt-2">
+          <div class="col">
+            <div class="table-responsive">
+              <form (keydown.enter)="$event.preventDefault()">
+                <table class="table table-striped">
+                  <thead class="thead-dark">
+                    <tr>
+                      <th class="text-center" style="width: 3%">No</th>
+                      <th style="width: 22%">Coa Name</th>
+                      <th style="width: 22%">Coa Name Import Pro</th>
+                      <th style="width: 13%">Coa Code</th>
+                      <th style="width: 20%">Description</th>
+                      <th style="width: 12%">Type</th>
+                      <th class="text-center" style="width: 8%">Actions</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    <tr class="input-row">
+                      <td class="no_color_no_border"></td>
+                      <td>
+                        <input
+                          (keyup.enter)="onClick_AddCoa()"
+                          matInput
+                          required
+                          [(ngModel)]="coaRequest.Coa_name"
+                          type="text"
+                          tabindex="1"
+                          placeholder="Coa Name"
+                        />
+                      </td>
+
+                      <td>
+                        <input
+                          (keyup.enter)="onClick_AddCoa()"
+                          matInput
+                          [(ngModel)]="coaRequest.Coa_name_import_pro"
+                          type="text"
+                          tabindex="2"
+                          placeholder="Coa Name Import Pro"
+                        />
+                      </td>
+
+                      <td>
+                        <input
+                          (keyup.enter)="onClick_AddCoa()"
+                          matInput
+                          [(ngModel)]="coaRequest.Coa_code"
+                          type="text"
+                          tabindex="3"
+                          placeholder="Coa Code"
+                        />
+                      </td>
+
+                      <td>
+                        <input
+                          (keyup.enter)="onClick_AddCoa()"
+                          matInput
+                          [(ngModel)]="coaRequest.Description"
+                          type="text"
+                          tabindex="4"
+                          placeholder="Description"
+                        />
+                      </td>
+                      <td>
+                        <input
+                          (keyup.enter)="onClick_AddCoa()"
+                          matInput
+                          [(ngModel)]="coaRequest.Type"
+                          type="text"
+                          tabindex="5"
+                          placeholder="Type"
+                        />
+                      </td>
+
+                      <td class="text-center">
+                        <button
+                          mat-raised-button
+                          type="button"
+                          (click)="onClick_AddCoa()"
+                          class="btn btn-success btn-round btn-sm p-1"
+                          [disabled]="
+                            !coaRequest.Coa_name || !coaRequest.Coa_code
+                          "
+                        >
+                          <i class="material-icons">add</i>
+                        </button>
+                      </td>
+                    </tr>
+
+                    <!-- =======================Loop to display the lists================ -->
+                    <tr
+                      id="rowCoaRequest"
+                      *ngFor="let row of dataSource; let i = index"
+                    >
+                      <td>
+                        <div class="text-center">
+                          {{ i + 1 }}
+                        </div>
+                      </td>
+
+                      <td
+                        (dblclick)="onEditEven(row)"
+                        (click)="onCellClick(row)"
+                      >
+                        <ng-preExpense
+                          *ngIf="
+                            row.editing == undefined || row.editing == false
+                          "
+                        >
+                          <div>{{ row.Coa_name }}</div>
+                        </ng-preExpense>
+
+                        <ng-preExpense *ngIf="row.editing == true">
+                          <input
+                            matInput
+                            [(ngModel)]="row.Coa_name"
+                            tabindex="5"
+                            (keyup.enter)="onEnter(row)"
+                            placeholder="Coa Name"
+                            [ngModelOptions]="{ standalone: true }"
+                          />
+                        </ng-preExpense>
+                      </td>
+
+                      <td
+                        (dblclick)="onEditEven(row)"
+                        (click)="onCellClick(row)"
+                      >
+                        <ng-preExpense
+                          *ngIf="
+                            row.editing == undefined || row.editing == false
+                          "
+                        >
+                          <div>{{ row.Coa_name_import_pro }}</div>
+                        </ng-preExpense>
+
+                        <ng-preExpense *ngIf="row.editing == true">
+                          <input
+                            matInput
+                            [(ngModel)]="row.Coa_name_import_pro"
+                            type="text"
+                            tabindex="6"
+                            (keyup.enter)="onEnter(row)"
+                            placeholder="Coa Name Import Pro"
+                            [ngModelOptions]="{ standalone: true }"
+                          />
+                        </ng-preExpense>
+                      </td>
+
+                      <td
+                        (dblclick)="onEditEven(row)"
+                        (click)="onCellClick(row)"
+                      >
+                        <ng-preExpense
+                          *ngIf="
+                            row.editing == undefined || row.editing == false
+                          "
+                        >
+                          {{ row.Coa_code }}
+                        </ng-preExpense>
+
+                        <ng-preExpense *ngIf="row.editing == true">
+                          <input
+                            matInput
+                            [(ngModel)]="row.Coa_code"
+                            type="text"
+                            tabindex="7"
+                            (keyup.enter)="onEnter(row)"
+                            placeholder="Coa Code"
+                            [ngModelOptions]="{ standalone: true }"
+                          />
+                        </ng-preExpense>
+                      </td>
+                      <td
+                        (dblclick)="onEditEven(row)"
+                        (click)="onCellClick(row)"
+                      >
+                        <ng-preExpense
+                          *ngIf="
+                            row.editing == undefined || row.editing == false
+                          "
+                        >
+                          <div>{{ row.Description }}</div>
+                        </ng-preExpense>
+
+                        <ng-preExpense *ngIf="row.editing == true">
+                          <input
+                            matInput
+                            [(ngModel)]="row.Description"
+                            tabindex="7"
+                            (keyup.enter)="onEnter(row)"
+                            placeholder="Description"
+                            [ngModelOptions]="{ standalone: true }"
+                          />
+                        </ng-preExpense>
+                      </td>
+                      <td
+                        (dblclick)="onEditEven(row)"
+                        (click)="onCellClick(row)"
+                      >
+                        <ng-preExpense
+                          *ngIf="
+                            row.editing == undefined || row.editing == false
+                          "
+                        >
+                          <div>{{ row.Type }}</div>
+                        </ng-preExpense>
+
+                        <ng-preExpense *ngIf="row.editing == true">
+                          <input
+                            matInput
+                            [(ngModel)]="row.Type"
+                            tabindex="8"
+                            (keyup.enter)="onEnter(row)"
+                            placeholder="Type"
+                            [ngModelOptions]="{ standalone: true }"
+                          />
+                        </ng-preExpense>
+                      </td>
+                      <td class="text-center">
+                        <ng-container
+                          class="d-flex justify-content-center"
+                          *ngIf="row.editing"
+                        >
+                          <button
+                            matTooltip="Save"
+                            mat-raised-button
+                            type="button"
+                            (click)="onEnter(row)"
+                            mat-raised-button
+                            type="button"
+                            class="btn btn-primary btn-round btn-sm p-1 m-0"
+                          >
+                            <i class="material-icons">save</i>
+                          </button>
+                          <button
+                            mat-raised-button
+                            type="button"
+                            mat-raised-button
+                            type="button"
+                            class="btn btn-primary btn-sm p-1 m-0 ml-2 invisible-button"
+                          >
+                            <i class="material-icons">save</i>
+                          </button>
+                        </ng-container>
+
+                        <ng-container
+                          class="d-flex justify-content-center"
+                          *ngIf="!row.editing"
+                        >
+                          <button
+                            matTooltip="Edit"
+                            mat-raised-button
+                            type="button"
+                            mat-raised-button
+                            type="button"
+                            (click)="onEditEven(row)"
+                            class="btn btn-success btn-round btn-sm p-1 m-0"
+                          >
+                            <i class="material-icons">edit</i>
+                          </button>
+                          <button
+                            matTooltip="Delete"
+                            mat-raised-button
+                            type="button"
+                            (click)="onClick_deleteService(row)"
+                            mat-raised-button
+                            class="btn btn-danger btn-round btn-sm p-1 m-0 ml-2"
+                          >
+                            <i class="material-icons">delete</i>
+                          </button>
+                        </ng-container>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </form>
+            </div>
+            <div class="button d-flex justify-content-end">
+              <button
+                mat-raised-button
+                class="mr-3"
+                routerLink="/chart-of-account"
+              >
+                Cancel
+              </button>
+
+              <div>
+                <button
+                  mat-raised-button
+                  color="primary"
+                  type="button"
+                  (click)="onClick_save()"
+                  [hidden]="!permission.isAdd && !permission.isUpdate"
+                  [disabled]="dataSource.length == 0"
+                >
+                  Save
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

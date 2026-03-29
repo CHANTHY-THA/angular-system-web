@@ -1,0 +1,269 @@
+<div class="main-content" [hidden]="!permission?.isView">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-md-12">
+        <div class="card">
+          <mat-progress-bar
+            *ngIf="loading"
+            mode="indeterminate"
+            class="loading-bar"
+          ></mat-progress-bar>
+          <div class="card-body">
+            <div class="header-section">
+              <span class="page-title">Voucher Item Summary</span>
+              <button
+                mat-icon-button
+                [matMenuTriggerFor]="menu"
+                class="menu-button"
+              >
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #menu="matMenu">
+                <button
+                  (click)="onClick_new()"
+                  *ngIf="permission != null"
+                  [disabled]="!permission.isAdd || loading"
+                  mat-menu-item
+                >
+                  <mat-icon>add_circle_outline</mat-icon>
+                  <span>New</span>
+                </button>
+              </mat-menu>
+            </div>
+
+            <div class="search-container">
+              <div class="search-field" [class.focused]="isFocused">
+                <mat-icon class="search-icon" *ngIf="!criterial"
+                  >search</mat-icon
+                >
+                <input
+                  matInput
+                  type="text"
+                  placeholder="Search voucher items..."
+                  name="criterial"
+                  (keyup)="onTable_filter($event.target.value)"
+                  (keyup.enter)="onClick_Search()"
+                  [(ngModel)]="criterial"
+                  class="search-input"
+                  (focus)="isFocused = true"
+                  (blur)="isFocused = false"
+                />
+                <button
+                  *ngIf="criterial"
+                  class="icon-button"
+                  matTooltip="Clear"
+                  (click)="clearSearch()"
+                >
+                  <mat-icon>close</mat-icon>
+                </button>
+                <button
+                  *ngIf="criterial"
+                  class="icon-button"
+                  matTooltip="Search"
+                  (click)="onClick_Search()"
+                >
+                  <mat-icon>search</mat-icon>
+                </button>
+              </div>
+            </div>
+
+            <div class="table-container" *ngIf="!loading">
+              <mat-table [dataSource]="dataSource" matSort>
+                <ng-container matColumnDef="no" sticky class="text-center">
+                  <mat-header-cell
+                    *matHeaderCellDef
+                    mat-sort-header
+                    class="sticky-left no-column ml-2"
+                  >
+                    No
+                  </mat-header-cell>
+                  <mat-cell
+                    *matCellDef="let element; let i = index"
+                    class="sticky-left no-column"
+                    (click)="onClick_edit(element.ID)"
+                  >
+                    {{ i + 1 }}
+                  </mat-cell>
+                </ng-container>
+
+                <ng-container matColumnDef="name" sticky>
+                  <mat-header-cell
+                    *matHeaderCellDef
+                    mat-sort-header
+                    class="sticky-left"
+                  >
+                    Name
+                  </mat-header-cell>
+                  <mat-cell
+                    *matCellDef="let element"
+                    class="clickable-cell sticky-left"
+                    (click)="onClick_edit(element.ID)"
+                  >
+                    {{ element.name }}
+                  </mat-cell>
+                </ng-container>
+
+                <ng-container matColumnDef="amount">
+                  <mat-header-cell *matHeaderCellDef mat-sort-header
+                    >Amount</mat-header-cell
+                  >
+                  <mat-cell *matCellDef="let element">
+                    <span
+                      [ngClass]="
+                        element.amount > 0 ? 'price-positive' : 'price-zero'
+                      "
+                    >
+                      ${{ element.amount | number: "1.2-2" }}
+                    </span>
+                  </mat-cell>
+                </ng-container>
+
+                <ng-container matColumnDef="account code">
+                  <mat-header-cell *matHeaderCellDef mat-sort-header
+                    >Account Code</mat-header-cell
+                  >
+                  <mat-cell *matCellDef="let element">
+                    {{ element?.coa?.Coa_code }}
+                  </mat-cell>
+                </ng-container>
+
+                <ng-container matColumnDef="account name">
+                  <mat-header-cell *matHeaderCellDef mat-sort-header
+                    >Account Name</mat-header-cell
+                  >
+                  <mat-cell
+                    *matCellDef="let element"
+                    class="description-cell"
+                    [title]="element?.coa?.Coa_name"
+                    matTooltipPosition="below"
+                  >
+                    {{
+                      element?.coa?.Coa_name &&
+                      element?.coa?.Coa_name.length >= 30
+                        ? element?.coa?.Coa_name.substring(0, 30) + "..."
+                        : element?.coa?.Coa_name
+                    }}
+                  </mat-cell>
+                </ng-container>
+
+                <ng-container matColumnDef="createdDate">
+                  <mat-header-cell *matHeaderCellDef mat-sort-header
+                    >Created Date</mat-header-cell
+                  >
+                  <mat-cell *matCellDef="let element">
+                    {{ element.date | date: "dd-MMM-yyyy" }}
+                  </mat-cell>
+                </ng-container>
+
+                <ng-container matColumnDef="description">
+                  <mat-header-cell *matHeaderCellDef mat-sort-header
+                    >Description</mat-header-cell
+                  >
+                  <mat-cell
+                    *matCellDef="let element"
+                    class="description-cell"
+                    title="{{ element.description }}"
+                    matTooltipPosition="below"
+                  >
+                    {{
+                      element.description && element.description.length >= 50
+                        ? element.description.substring(0, 50) + "..."
+                        : element.description
+                    }}
+                  </mat-cell>
+                </ng-container>
+
+                <ng-container matColumnDef="status">
+                  <mat-header-cell
+                    *matHeaderCellDef
+                    mat-sort-header
+                    class="status-column"
+                    >Status</mat-header-cell
+                  >
+
+                  <mat-cell *matCellDef="let element" class="status-column">
+                    <span
+                      [ngClass]="
+                        element.isActive === 1
+                          ? 'status-active'
+                          : 'status-inactive'
+                      "
+                    >
+                      {{ element.isActive === 1 ? "Active" : "Inactive" }}
+                    </span>
+                  </mat-cell>
+                </ng-container>
+
+                <ng-container matColumnDef="action" stickyEnd>
+                  <mat-header-cell
+                    *matHeaderCellDef
+                    class="action-header sticky-right"
+                    >Actions</mat-header-cell
+                  >
+                  <mat-cell
+                    *matCellDef="let element"
+                    class="action-cell sticky-right"
+                  >
+                    <button
+                      mat-icon-button
+                      [matMenuTriggerFor]="actionMenu"
+                      [matMenuTriggerData]="{ element: element }"
+                      [disabled]="loading"
+                    >
+                      <mat-icon>more_vert</mat-icon>
+                    </button>
+                  </mat-cell>
+                </ng-container>
+
+                <mat-header-row
+                  *matHeaderRowDef="displayedColumns; sticky: true"
+                ></mat-header-row>
+                <mat-row
+                  *matRowDef="let row; columns: displayedColumns"
+                ></mat-row>
+              </mat-table>
+
+              <div *ngIf="dataSource.data.length === 0" class="no-data">
+                <mat-icon>inbox</mat-icon>
+                <p>No voucher items found</p>
+              </div>
+            </div>
+
+            <mat-menu #actionMenu="matMenu">
+              <ng-template matMenuContent let-element="element">
+                <button
+                  mat-menu-item
+                  (click)="onClick_edit(element.ID)"
+                  *ngIf="permission.isUpdate"
+                  [disabled]="loading"
+                >
+                  <mat-icon>edit</mat-icon>
+                  <span>Edit</span>
+                </button>
+                <button
+                  mat-menu-item
+                  (click)="onClick_remove(element)"
+                  *ngIf="permission.isDelete"
+                  [disabled]="loading"
+                >
+                  <mat-icon>delete</mat-icon>
+                  <span>Delete</span>
+                </button>
+              </ng-template>
+            </mat-menu>
+          </div>
+
+          <mat-paginator
+            [length]="totalRecords"
+            [pageSize]="pageSize"
+            [pageSizeOptions]="pageSizeOptions"
+            [disabled]="loading"
+            (page)="handlePageEvent($event)"
+            showFirstLastButtons
+          >
+          </mat-paginator>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

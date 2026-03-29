@@ -1,0 +1,279 @@
+<div class="main-content p-0 m-0" [hidden]="!permission.isView">
+  <div class="loader" [hidden]="!inviableLoading">
+    <svg class="circular" viewBox="25 25 50 50">
+      <circle
+        class="path"
+        cx="50"
+        cy="50"
+        r="20"
+        fill="none"
+        stroke-width="2"
+        stroke-miterlimit="10"
+      />
+    </svg>
+  </div>
+  <div class="container-fluid" [hidden]="inviableLoading">
+    <div class="row">
+      <div class="col-md-12">
+        <div class="card m-0">
+          <div class="card-body">
+            <div class="d-flex justify-content-start">
+              <h4 class="subHeaderTitle">Department</h4>
+              <div style="margin-top: -9px">
+                <button mat-icon-button [matMenuTriggerFor]="menu">
+                  <mat-icon class="head-menu-icon">more_vert</mat-icon>
+                </button>
+                <mat-menu #menu="matMenu">
+                  <button
+                    [disabled]="!permission.isAdd"
+                    mat-menu-item
+                    data-toggle="modal"
+                    data-target="#modalAdding"
+                  >
+                    <mat-icon>add_circle_outline</mat-icon>
+                    <span>New</span>
+                  </button>
+                </mat-menu>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-3">
+                <div class="search-field" [class.focused]="isFocused">
+                  <mat-icon class="search-icon">search</mat-icon>
+                  <input
+                    matInput
+                    type="text"
+                    placeholder="Search..."
+                    name="criterial"
+                    (keyup)="applyFilter($event)"
+                    (keyup.enter)="onClickSearch(criterial)"
+                    [(ngModel)]="criterial"
+                    class="search-input"
+                    (focus)="isFocused = true"
+                    (blur)="isFocused = false"
+                  />
+
+                  <button
+                    *ngIf="criterial"
+                    class="clear-button"
+                    matTooltip="clear"
+                    matSuffix
+                    mat-icon-button
+                    (click)="criterial = ''; refreshData(refresh)"
+                  >
+                    <mat-icon>close</mat-icon>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="tbl-department table-responsive mt-1">
+              <table
+                mat-table
+                #tblDepartment
+                [(dataSource)]="dataSourceDepartment"
+              >
+                <ng-container matColumnDef="Name">
+                  <th mat-header-cell *matHeaderCellDef>NAME</th>
+                  <td
+                    (click)="onClick_edit(element)"
+                    class="link"
+                    mat-cell
+                    matRipple
+                    *matCellDef="let element"
+                  >
+                    {{ element.name }}
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="Type">
+                  <th mat-header-cell *matHeaderCellDef>Type</th>
+                  <td mat-cell matRipple *matCellDef="let element">
+                    {{ element.departmentType?.value }}
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="Status">
+                  <th mat-header-cell *matHeaderCellDef>STATUS</th>
+                  <td mat-cell matRipple *matCellDef="let element">
+                    <div
+                      [ngClass]="[
+                        'status',
+                        element.isActive ? 'status-active' : 'status-inactive',
+                      ]"
+                    >
+                      {{ element.isActive ? "Active" : "Inactive" }}
+                    </div>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="CreateDate">
+                  <th mat-header-cell *matHeaderCellDef>CREATED DATE</th>
+                  <td mat-cell matRipple *matCellDef="let element">
+                    {{ element.created | date: "dd-MMM-yyyy" }}
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="action" stickyEnd>
+                  <th
+                    mat-header-cell
+                    class="text-center"
+                    *matHeaderCellDef
+                  ></th>
+                  <td mat-cell *matCellDef="let element">
+                    <div class="d-flex justify-content-center">
+                      <button
+                        matTooltip="Edit"
+                        mat-raised-button
+                        type="button"
+                        (click)="onClick_edit(element)"
+                        class="btn btn-success btn-link p-1 m-0"
+                      >
+                        <i class="material-icons">edit</i>
+                      </button>
+
+                      <button
+                        matTooltip="Delete"
+                        mat-raised-button
+                        type="button"
+                        (click)="onClickDelete(element)"
+                        [hidden]="!permission.isDelete"
+                        class="btn btn-danger btn-link p-0 ml-2"
+                      >
+                        <i class="material-icons">delete</i>
+                      </button>
+                    </div>
+
+                    <!-- <button mat-icon-button [matMenuTriggerFor]="beforeMenu">
+                      <mat-icon class="mat-menu-icon">more_vert</mat-icon>
+                    </button>
+                    <mat-menu #beforeMenu="matMenu" xPosition="before">
+                      <button
+                        mat-menu-item
+                        (click)="onClick_edit(element)"
+                        [hidden]="!permission.isUpdate"
+                        class="action_button"
+                      >
+                        <mat-icon class="action_icon">edit</mat-icon>
+                        <span>Edit</span>
+                      </button>
+                    </mat-menu> -->
+                  </td>
+                </ng-container>
+                <tr
+                  mat-header-row
+                  *matHeaderRowDef="displayedColumns; sticky: true"
+                ></tr>
+                <tr
+                  class="mat-row"
+                  mat-row
+                  *matRowDef="let row; columns: displayedColumns"
+                ></tr>
+
+                <tr class="mat-row no-data-row" *matNoDataRow>
+                  <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+                    <div class="no-data-content">
+                      <mat-icon>inbox</mat-icon>
+                      <p>No data found</p>
+                    </div>
+                  </td>
+                </tr>
+              </table>
+            </div>
+
+            <mat-paginator
+              [length]="pageLength"
+              [pageSize]="pageSize"
+              [pageSizeOptions]="pageSizeOptions"
+              showFirstLastButtons
+              (page)="paginatorEvent($event)"
+            >
+            </mat-paginator>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div
+      class="modal fade modal-mini modal-primary"
+      id="modalAdding"
+      tabindex="-1"
+      role="dialog"
+      aria-labelledby="modalAdding"
+    >
+      <div class="modal-dialog modal-small">
+        <div class="modal-content">
+          <div class="modal-header">
+            <button mat-button type="button" class="close" data-dismiss="modal">
+              <i class="material-icons">clear</i>
+            </button>
+          </div>
+          <div class="modal-body">
+            <div class="row">
+              <div class="col">
+                <mat-form-field>
+                  <input
+                    matInput
+                    type="text"
+                    [(ngModel)]="department.name"
+                    placeholder="Department"
+                  />
+                </mat-form-field>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col">
+                <mat-form-field>
+                  <mat-label>Department Type</mat-label>
+                  <mat-select
+                    [(ngModel)]="department.departmentTypeID"
+                    (selectionChange)="onChangeType($event)"
+                  >
+                    <mat-option
+                      *ngFor="let type of departmentTypeList"
+                      [value]="type.ID"
+                    >
+                      {{ type.value }}
+                    </mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col">
+                <section>
+                  {{ department.isActive ? "Active" : "Inactive" }}
+                  <mat-slide-toggle
+                    [checked]="department.isActive"
+                    (change)="change($event)"
+                  >
+                  </mat-slide-toggle>
+                </section>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer justify-content-center">
+            <button
+              mat-raised-button
+              type="button"
+              class="btn btn-link"
+              data-dismiss="modal"
+            >
+              Cancel
+            </button>
+            <button
+              mat-raised-button
+              type="button"
+              (click)="addDepartment()"
+              class="btn btn-success btn-link"
+            >
+              Save
+              <div class="ripple-container"></div>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

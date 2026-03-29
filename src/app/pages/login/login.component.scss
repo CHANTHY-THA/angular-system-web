@@ -1,0 +1,229 @@
+// ── Keyframes ──────────────────────────────────────────────
+@keyframes fadeInDown {
+  from { opacity: 0; transform: translateY(-30px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes popIn {
+  0%   { opacity: 0; transform: scale(0.7); }
+  70%  { transform: scale(1.08); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes slideInAlert {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+// ── Animation classes ───────────────────────────────────────
+.card-animate {
+  animation: fadeInDown 0.5s ease both;
+}
+
+.logo-animate {
+  animation: popIn 0.5s ease 0.15s both;
+}
+
+.title-animate {
+  animation: fadeInUp 0.4s ease 0.25s both;
+}
+
+.field-animate {
+  animation: fadeInUp 0.4s ease var(--field-delay, 0.3s) both;
+}
+
+.alert-animate {
+  animation: slideInAlert 0.3s ease both;
+}
+
+.container {
+  h2 {
+    margin: 0;
+    font-size: 18px;
+  }
+
+  .card-body {
+    flex: 1;
+    padding: 30px;
+
+    .hint {
+      font-size: 13px;
+      color: #666;
+      margin-bottom: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      margin-bottom: 5px;
+    }
+
+    .input-icon-wrapper,
+    .password-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+      border: 1px solid #dcdcdc;
+      border-radius: 6px;
+      background: #fff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+
+      &:focus-within {
+        border-color: #0b74de;
+        box-shadow: 0 0 4px rgba(11, 116, 222, 0.5);
+      }
+
+      .input-icon {
+        position: absolute;
+        left: 10px;
+        color: #999;
+        font-size: 20px;
+        pointer-events: none;
+      }
+
+      input {
+        width: 100%;
+        padding: 10px 12px 10px 38px;
+        border: none;
+        border-radius: 6px;
+        font-size: 14px;
+        background: transparent;
+        outline: none;
+      }
+    }
+
+    .password-wrapper {
+      input {
+        padding-right: 40px;
+      }
+
+      .toggle-password {
+        position: absolute;
+        right: 10px;
+        cursor: pointer;
+        color: #666;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        mat-icon {
+          font-size: 20px;
+        }
+      }
+    }
+
+    .form-row.between {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .remember {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+
+      &:focus {
+        border-color: #0b74de;
+        box-shadow: 0 0 4px rgba(11, 116, 222, 0.5);
+      }
+    }
+
+    .link {
+      background: none;
+      border: none;
+      color: #0b74de;
+      cursor: pointer;
+      font-size: 13px;
+    }
+
+    .link:hover {
+      color: #095bb2;
+    }
+
+    .login-button {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: none;
+      background: #0b74de;
+      color: white;
+      cursor: pointer;
+      font-size: 15px;
+      transition: background 0.2s ease-in-out, transform 0.2s ease, box-shadow 0.2s ease;
+
+      &:hover {
+        background: #095bb2;
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(11, 116, 222, 0.35);
+      }
+
+      &:disabled {
+        background: #a0c4ff;
+        cursor: not-allowed;
+      }
+
+      .btn-loading {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+      }
+
+      .btn-spinner {
+        ::ng-deep circle {
+          stroke: #fff;
+        }
+      }
+    }
+
+
+    .error small {
+      color: #c0392b;
+    }
+
+    .form-group label .required {
+      color: #e53e3e;
+      margin-left: 2px;
+    }
+  }
+}
+
+.logo-container {
+  .company-logo {
+    height: 80px;
+    object-fit: cover;
+  }
+
+  .welcome-text {
+    margin: 8px 0 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: #374151;
+    letter-spacing: 0.3px;
+    animation: fadeInUp 0.4s ease 0.2s both;
+  }
+}
+
+/* Responsive design */
+@media (max-width: 600px) {
+  .card {
+    margin: 16px;
+    padding: 16px;
+  }
+
+  h2 {
+    font-size: 1.5rem;
+  }
+}

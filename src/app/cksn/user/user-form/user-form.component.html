@@ -1,0 +1,627 @@
+<div class="main-content p-0 m-0" [hidden]="!permission.isView">
+  <div class="container-fluid">
+    <div class="card m-0">
+      <mat-progress-bar
+        [hidden]="!isSaving"
+        mode="indeterminate"
+      ></mat-progress-bar>
+      <div class="card-body">
+        <div class="cardHeader">
+          <div class="d-flex justify-content-start">
+            <h4 class="subHeaderTitle">User form</h4>
+          </div>
+          <div>
+            <button
+              matTooltip="Close form"
+              type="button"
+              class="close square-btn"
+              routerLink="/users"
+            >
+              <i class="material-icons">clear</i>
+            </button>
+          </div>
+        </div>
+
+        <mat-tab-group>
+          <form [formGroup]="userDetailForm">
+            <mat-tab label="User info">
+              <ng-template matTabContent>
+                <div class="row">
+                  <div class="col-md-6">
+                    <mat-form-field class="mt-4">
+                      <input
+                        matInput
+                        [(ngModel)]="user.lastName"
+                        formControlName="lastName"
+                        name="lastName"
+                        id="lastName"
+                        placeholder="last Name (En)"
+                        (ngModelChange)="user.lastName = $event.toUpperCase()"
+                      />
+                      <mat-error
+                        *ngFor="let validation of validation_messages.lastname"
+                      >
+                        <mat-error
+                          class="error-message"
+                          *ngIf="
+                            userDetailForm
+                              .get('lastName')
+                              .hasError(validation.type) &&
+                            (userDetailForm.get('lastName').dirty ||
+                              userDetailForm.get('lastName').touched)
+                          "
+                        >
+                          {{ validation.message }}
+                        </mat-error>
+                      </mat-error>
+                      <!-- <div *ngIf="
+                              lastName.invalid &&
+                              (lastName.dirty || lastName.touched)
+                            " class="alert alert-danger">
+                              <div *ngIf="lastName.errors.required">
+                                last name is required.
+                              </div>
+                            </div> -->
+                    </mat-form-field>
+                    <mat-form-field>
+                      <input
+                        matInput
+                        [(ngModel)]="user.firstName"
+                        formControlName="firstName"
+                        name="firstName"
+                        id="firstName"
+                        placeholder="first Name (En)"
+                      />
+                      <mat-error
+                        *ngFor="let validation of validation_messages.firstname"
+                      >
+                        <mat-error
+                          class="error-message"
+                          *ngIf="
+                            userDetailForm
+                              .get('firstName')
+                              .hasError(validation.type) &&
+                            (userDetailForm.get('firstName').dirty ||
+                              userDetailForm.get('firstName').touched)
+                          "
+                        >
+                          {{ validation.message }}
+                        </mat-error>
+                      </mat-error>
+                      <!-- <div *ngIf="
+                              firstName.invalid &&
+                              (firstName.dirty || firstName.touched)
+                            " class="alert alert-danger">
+                              <div *ngIf="firstName.errors.required">
+                                first Name is required.
+                              </div>
+                            </div> -->
+                    </mat-form-field>
+                    <!-- <label id="example-radio-group-label" class="ml-2 mr-2">Gender</label>
+                        <mat-radio-group [(ngModel)]="user.gender" formControlName="gender" name="gender"
+                          aria-label="Select Gender">
+                          <mat-radio-button [checked]="true" value="1" class="mr-2">Female</mat-radio-button>
+                          <mat-radio-button value="2">Male</mat-radio-button>
+                        </mat-radio-group> -->
+                    <mat-form-field>
+                      <mat-label>Gender</mat-label>
+                      <mat-select
+                        [(ngModel)]="user.gender"
+                        formControlName="gender"
+                        name="genderID"
+                        id="genderID"
+                      >
+                        <mat-option
+                          *ngFor="let gender of genderList"
+                          [(value)]="gender.ID"
+                          >{{ gender.value }}
+                        </mat-option>
+                      </mat-select>
+                    </mat-form-field>
+                    <mat-form-field>
+                      <input
+                        id="dob"
+                        [(ngModel)]="user.dob"
+                        formControlName="dob"
+                        name="dob"
+                        placeholder="Date of Birth"
+                        (focus)="picker.open()"
+                        matInput
+                        [matDatepicker]="picker"
+                      />
+                      <mat-datepicker-toggle
+                        matSuffix
+                        [for]="picker"
+                      ></mat-datepicker-toggle>
+                      <mat-datepicker
+                        #picker
+                        [startAt]="startDate"
+                      ></mat-datepicker>
+                      <!-- <div *ngIf="dob.invalid && (dob.dirty || dob.touched)" class="alert alert-danger">
+                              <div *ngIf="dob.errors.required">
+                                date of Birth is required.
+                              </div>
+                            </div> -->
+                    </mat-form-field>
+                    <mat-form-field>
+                      <input
+                        matInput
+                        [(ngModel)]="user.telephone1"
+                        pattern="^\+?[0-9]{3}-?[0-9]{6,12}$"
+                        value="000000000"
+                        formControlName="telephone1"
+                        name="telephone1"
+                        id="telephone1"
+                        placeholder="Telephone 1"
+                      />
+                      <mat-error
+                        *ngFor="let validation of validation_messages.phone"
+                      >
+                        <mat-error
+                          class="error-message"
+                          *ngIf="
+                            userDetailForm
+                              .get('telephone1')
+                              .hasError(validation.type) &&
+                            (userDetailForm.get('telephone1').dirty ||
+                              userDetailForm.get('telephone1').touched)
+                          "
+                        >
+                          {{ validation.message }}
+                        </mat-error>
+                      </mat-error>
+                      <!-- <div *ngIf="telephone1.invalid && (telephone1.dirty || telephone1.touched)" class="alert alert-danger">
+                                  <div *ngIf="telephone1.errors.required">
+                                    phonenumber 1 is required.
+                                  </div>
+                              </div> -->
+                    </mat-form-field>
+                    <mat-form-field>
+                      <input
+                        matInput
+                        [(ngModel)]="user.telephone2"
+                        pattern="^\+?[0-9]{3}-?[0-9]{6,12}$"
+                        value="000000000"
+                        formControlName="telephone2"
+                        name="telephone2"
+                        id="telephone2"
+                        placeholder="Telephone 2"
+                      />
+                      <mat-error
+                        *ngFor="let validation of validation_messages.phone"
+                      >
+                        <mat-error
+                          class="error-message"
+                          *ngIf="
+                            userDetailForm
+                              .get('telephone2')
+                              .hasError(validation.type) &&
+                            (userDetailForm.get('telephone2').dirty ||
+                              userDetailForm.get('telephone2').touched)
+                          "
+                        >
+                          {{ validation.message }}
+                        </mat-error>
+                      </mat-error>
+                      <!-- <div *ngIf="telephone2.invalid && (telephone2.dirty || telephone2.touched)" class="alert alert-danger">
+                                  <div *ngIf="telephone2.errors.required">
+                                    phonenumber 2 is required.
+                                  </div>
+                              </div> -->
+                    </mat-form-field>
+
+                    <mat-form-field>
+                      <input
+                        matInput
+                        pattern="[^@\s]+@[^@\s]+"
+                        [(ngModel)]="user.email"
+                        formControlName="email"
+                        name="email"
+                        id="email"
+                        placeholder="Email"
+                      />
+                      <mat-error
+                        *ngFor="let validation of validation_messages.email"
+                      >
+                        <mat-error
+                          class="error-message"
+                          *ngIf="
+                            userDetailForm
+                              .get('email')
+                              .hasError(validation.type) &&
+                            (userDetailForm.get('email').dirty ||
+                              userDetailForm.get('email').touched)
+                          "
+                        >
+                          {{ validation.message }}
+                        </mat-error>
+                      </mat-error>
+                      <!-- <div *ngIf="email.invalid && (email.dirty || email.touched)" class="alert alert-danger">
+                                  <div *ngIf="email.errors.required">
+                                    email is required.
+                                  </div>
+                              </div> -->
+                    </mat-form-field>
+
+                    <mat-form-field>
+                      <mat-label>Position</mat-label>
+                      <mat-select
+                        [(ngModel)]="user.positionID"
+                        formControlName="positionID"
+                        name="positionID"
+                        id="positionID"
+                      >
+                        <mat-option
+                          *ngFor="let type of positionTypeList"
+                          [(value)]="type.ID"
+                          >{{ type.value }}
+                        </mat-option>
+                      </mat-select>
+                      <!-- <div *ngIf="
+                              positionID.invalid &&
+                              (positionID.dirty || positionID.touched)
+                            " class="alert alert-danger">
+                              <div *ngIf="positionID.errors.required">
+                                position is required.
+                              </div>
+                            </div> -->
+                    </mat-form-field>
+
+                    <mat-form-field>
+                      <input
+                        id="dateofjoin"
+                        [(ngModel)]="user.dateJoined"
+                        formControlName="dateJoined"
+                        (focus)="pickerDateJoin.open()"
+                        (dateChange)="onDateJoinChange()"
+                        name="dateJoined"
+                        placeholder="Date of Join"
+                        matInput
+                        [matDatepicker]="pickerDateJoin"
+                      />
+                      <mat-datepicker-toggle
+                        matSuffix
+                        [for]="pickerDateJoin"
+                      ></mat-datepicker-toggle>
+                      <mat-datepicker #pickerDateJoin></mat-datepicker>
+                      <!-- <div *ngIf="
+                              dateJoined.invalid &&
+                              (dateJoined.dirty || dateJoined.touched)
+                            " class="alert alert-danger">
+                              <div *ngIf="dateJoined.errors.required">
+                                date of join is required.
+                              </div>
+                            </div> -->
+                    </mat-form-field>
+
+                    <mat-form-field>
+                      <input
+                        matInput
+                        [(ngModel)]="user.lengthOfService"
+                        formControlName="lengthOfService"
+                        name="user.lengthOfService"
+                        id="lengthOfService"
+                        placeholder="Length of service"
+                      />
+                      <!-- <div *ngIf="
+                              lengthOfService.invalid &&
+                              (lengthOfService.dirty || lengthOfService.touched)
+                            " class="alert alert-danger">
+                              <div *ngIf="lengthOfService.errors.required">
+                                length of service is required.
+                              </div>
+                            </div> -->
+                    </mat-form-field>
+                  </div>
+                  <div class="col-md-6 col-sm-6 mt-4">
+                    <mat-form-field>
+                      <input
+                        matInput
+                        [(ngModel)]="user.streetNo"
+                        formControlName="streetNo"
+                        name="streetNo"
+                        id="streetNo"
+                        placeholder="Street No"
+                      />
+                      <!-- <div *ngIf="streetNo.invalid && (streetNo.dirty || streetNo.touched)" class="alert alert-danger">
+                                    <div *ngIf="streetNo.errors.required">
+                                        streetNo is required.
+                                    </div>
+                                </div> -->
+                    </mat-form-field>
+                    <mat-form-field>
+                      <input
+                        matInput
+                        [(ngModel)]="user.homeNo"
+                        formControlName="homeNo"
+                        name="homeNo"
+                        id="homeNo"
+                        placeholder="homeNo"
+                      />
+                      <!-- <div *ngIf="homeNo.invalid && (homeNo.dirty || homeNo.touched)" class="alert alert-danger">
+                                      <div *ngIf="homeNo.errors.required">
+                                          homeNo is required.
+                                      </div>
+                                  </div> -->
+                    </mat-form-field>
+                    <mat-form-field>
+                      <input
+                        matInput
+                        id="province"
+                        [(ngModel)]="user.province"
+                        formControlName="province"
+                        name="province"
+                        id="province"
+                        placeholder="province"
+                      />
+                      <!-- <div *ngIf="province.invalid && (province.dirty || province.touched)" class="alert alert-danger">
+                              <div *ngIf="province.errors.required">
+                                  province is required.
+                              </div>
+                          </div> -->
+                    </mat-form-field>
+                    <mat-form-field>
+                      <input
+                        matInput
+                        [(ngModel)]="user.district"
+                        formControlName="district"
+                        name="district"
+                        id="district"
+                        placeholder="district"
+                      />
+                      <!-- <div *ngIf="district.invalid && (district.dirty || district.touched)" class="alert alert-danger">
+                                <div *ngIf="district.errors.required">
+                                    district is required.
+                                </div>
+                            </div> -->
+                    </mat-form-field>
+                    <mat-form-field>
+                      <input
+                        matInput
+                        [(ngModel)]="user.commune"
+                        formControlName="commune"
+                        name="commune"
+                        id="commune"
+                        placeholder="commune"
+                      />
+                      <!-- <div *ngIf="commune.invalid && (commune.dirty || commune.touched)" class="alert alert-danger">
+                                  <div *ngIf="commune.errors.required">
+                                      commune is required.
+                                  </div>
+                              </div> -->
+                    </mat-form-field>
+                    <mat-form-field>
+                      <input
+                        matInput
+                        [(ngModel)]="user.village"
+                        formControlName="village"
+                        name="village"
+                        id="village"
+                        placeholder="Village"
+                      />
+                      <!-- <div *ngIf="village.invalid && (village.dirty || village.touched)" class="alert alert-danger">
+                                    <div *ngIf="village.errors.required">
+                                        village is required.
+                                    </div>
+                                </div> -->
+                    </mat-form-field>
+
+                    <mat-form-field>
+                      <mat-label>Office</mat-label>
+                      <mat-select
+                        [(ngModel)]="user.officeID"
+                        formControlName="officeID"
+                        name="officeID"
+                        id="officeID"
+                      >
+                        <mat-option
+                          *ngFor="let type of officeList"
+                          [value]="type.ID"
+                          >{{ type.Name }}
+                        </mat-option>
+                      </mat-select>
+                      <!-- <div *ngIf="
+                              officeID.invalid &&
+                              (officeID.dirty || officeID.touched)
+                            " class="alert alert-danger">
+                              <div *ngIf="officeID.errors.required">
+                                office is required.
+                              </div>
+                            </div> -->
+                    </mat-form-field>
+                  </div>
+                </div>
+                <!-- </form> -->
+              </ng-template>
+            </mat-tab>
+
+            <mat-tab label="User Grant">
+              <ng-template matTabContent class="m-2">
+                <!-- <form class="formLogin" style="overflow-x: hidden;"   > -->
+                <div class="row mt-4">
+                  <div class="col-md-6">
+                    <mat-form-field>
+                      <mat-label>User Name</mat-label>
+                      <input
+                        matInput
+                        id="userName"
+                        [(ngModel)]="user.userName"
+                        formControlName="userName"
+                        name="userName"
+                        placeholder="User name"
+                      />
+                      <mat-error
+                        *ngFor="let validation of validation_messages.username"
+                      >
+                        <mat-error
+                          class="error-message"
+                          *ngIf="
+                            userDetailForm
+                              .get('userName')
+                              .hasError(validation.type) &&
+                            (userDetailForm.get('userName').dirty ||
+                              userDetailForm.get('userName').touched)
+                          "
+                        >
+                          {{ validation.message }}
+                        </mat-error>
+                      </mat-error>
+                      <!-- <div *ngIf="
+                              userName.invalid &&
+                              (userName.dirty || userName.touched)
+                            " class="alert alert-danger">
+                              <div *ngIf="userName.errors.required">
+                                user name is required.
+                              </div>
+                            </div> -->
+                    </mat-form-field>
+                  </div>
+
+                  <div class="col-md-6">
+                    <mat-form-field>
+                      <mat-label>Department</mat-label>
+                      <mat-select
+                        [(ngModel)]="departmentID"
+                        formControlName="departmentID"
+                        name="departmentID"
+                        (ngModelChange)="onDepartmentSelectChanged()"
+                      >
+                        <mat-option
+                          *ngFor="let type of departmentList"
+                          [value]="type.ID"
+                          >{{ type.name }}</mat-option
+                        >
+                      </mat-select>
+                      <!-- <div *ngIf="
+                              department.invalid &&
+                              (department.dirty || department.touched)
+                            " class="alert alert-danger">
+                              <div *ngIf="department.errors.required">
+                                department is required.
+                              </div>
+                            </div> -->
+                    </mat-form-field>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div class="col-md-6 m-0 p-0">
+                    <div class="row">
+                      <div class="col-md-6" [hidden]="isEdit == '1'">
+                        <mat-form-field>
+                          <mat-label>Password</mat-label>
+                          <input
+                            matInput
+                            id="password"
+                            [type]="hide ? 'password' : 'text'"
+                            [(ngModel)]="user.password"
+                            formControlName="password"
+                            name="password"
+                            placeholder="Password"
+                          />
+                          <mat-error
+                            *ngFor="
+                              let validation of validation_messages.password
+                            "
+                          >
+                            <mat-error
+                              class="error-message"
+                              *ngIf="
+                                userDetailForm
+                                  .get('password')
+                                  .hasError(validation.type) &&
+                                (userDetailForm.get('password').dirty ||
+                                  userDetailForm.get('password').touched)
+                              "
+                            >
+                              {{ validation.message }}
+                            </mat-error>
+                          </mat-error>
+                          <button
+                            mat-icon-button
+                            matSuffix
+                            (click)="hide = !hide"
+                            [attr.aria-label]="'Hide password'"
+                            [attr.aria-pressed]="hide"
+                          >
+                            <mat-icon>{{
+                              hide ? "visibility_off" : "visibility"
+                            }}</mat-icon>
+                          </button>
+                          <!-- <div *ngIf="
+                              password.invalid &&
+                              (password.dirty || password.touched)
+                            " class="alert alert-danger">
+                              <div *ngIf="password.errors.required">
+                                user password is required.
+                              </div>
+                            </div> -->
+                        </mat-form-field>
+                      </div>
+
+                      <div class="col-md-6">
+                        <mat-checkbox
+                          [(ngModel)]="user.neverExpiredPassword"
+                          formControlName="neverExpiredPassword"
+                          class="mt-3"
+                          >Never Expired Password</mat-checkbox
+                        >
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="col-md-6">
+                    <mat-form-field class="w-100">
+                      <mat-label>Group</mat-label>
+                      <mat-select
+                        [(ngModel)]="user.groupID"
+                        formControlName="groupID"
+                        name="groupID"
+                      >
+                        <mat-option
+                          *ngFor="let type of groupList"
+                          [value]="type.ID"
+                          >{{ type.group }}</mat-option
+                        >
+                      </mat-select>
+                      <!-- <div *ngIf="
+                              group.invalid && (group.dirty || group.touched)
+                            " class="alert alert-danger">
+                              <div *ngIf="group.errors.required">
+                                group is required.
+                              </div>
+                            </div> -->
+                    </mat-form-field>
+                  </div>
+                </div>
+              </ng-template>
+            </mat-tab>
+          </form>
+        </mat-tab-group>
+        <div
+          class="d-flex justify-content-end"
+          [hidden]="!permission.isAdd || !permission.isUpdate"
+        >
+          <button
+            mat-raised-button
+            type="button"
+            class="mr-3"
+            routerLink="/users"
+          >
+            Cancel
+          </button>
+
+          <button
+            mat-raised-button
+            color="primary"
+            type="button"
+            [disabled]="isSaving"
+            (click)="onClick_Save()"
+          >
+            Save
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

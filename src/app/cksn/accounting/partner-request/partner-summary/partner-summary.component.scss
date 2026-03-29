@@ -1,0 +1,169 @@
+.card {
+  margin: 0;
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+
+  .card-body {
+    padding: 10px 20px;
+  }
+}
+
+.spin {
+  animation: spin 1s linear infinite;
+}
+
+th,
+.status-button {
+  text-transform: uppercase;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: #555;
+}
+
+td {
+  font-size: 13px !important;
+  color: #374151;
+}
+
+// ─── Table min-width ─────────────────────────────────────────────────────────
+
+.mat-table.mat-table {
+  min-width: 1700px;
+}
+
+@media (max-width: 1300px) {
+  .mat-table.mat-table {
+    min-width: 1500px;
+  }
+
+  .mat-header-row,
+  .mat-footer-row,
+  .mat-row {
+    min-width: 750px;
+  }
+}
+
+// ─── CKSN File duplicate marker ──────────────────────────────────────────────
+
+.cksnfile {
+  color: #dc2626;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+// ─── Status Badges ───────────────────────────────────────────────────────────
+
+.onDraftStatus {
+  background-color: rgba(122, 122, 129, 0.894);
+}
+.onRejectStatus {
+  background-color: rgba(227, 27, 37, 0.894);
+}
+.onSubmitStatus {
+  background-color: rgba(53, 172, 160, 0.883);
+}
+.onApproveStatus {
+  background-color: rgba(65, 78, 177, 0.858);
+}
+.onCompleteStatus {
+  background-color: rgba(24, 125, 23, 0.745);
+}
+
+// ─── Action menu icons ────────────────────────────────────────────────────────
+
+.action-button {
+  display: flex;
+  align-items: center;
+}
+
+.action-icon {
+  display: flex;
+  align-items: center;
+  font-size: 18px;
+  opacity: 0.75;
+}
+
+// ─── Filter Modal ─────────────────────────────────────────────────────────────
+
+.modal-dialog {
+  max-width: 550px;
+  width: 100%;
+
+  @media (min-width: 576px) {
+    max-width: 550px;
+  }
+}
+
+.modal-content {
+  width: 100%;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e0e0e0;
+
+  .modal-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    color: #333;
+    display: flex;
+    align-items: center;
+  }
+
+  .close {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    padding: 4px;
+    min-width: unset;
+
+    mat-icon {
+      color: #666;
+    }
+    &:hover mat-icon {
+      color: #333;
+    }
+  }
+}
+
+.modal-body {
+  padding: 20px;
+}
+
+.modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px 12px;
+}
+
+// ─── Column Widths ────────────────────────────────────────────────────────────
+
+.mat-column-checkbox {
+  width: 55px;
+  min-width: 55px;
+  max-width: 55px;
+  text-align: center;
+}
+
+.mat-column-status {
+  width: 90px;
+  min-width: 90px;
+  max-width: 90px;
+  padding: 0 !important;
+}
+
+.mat-column-action {
+  width: 40px;
+  min-width: 40px;
+  max-width: 40px;
+  text-align: center;
+  padding: 0 !important;
+  white-space: nowrap;
+}

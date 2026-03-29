@@ -1,0 +1,107 @@
+.card {
+  margin: 0;
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+tbody,
+th,
+td {
+  border: 1px solid rgb(210, 204, 204);
+}
+
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.input-row {
+  background-color: #ffffff !important;
+}
+
+.input-row:hover {
+  background-color: #ffffff !important;
+}
+
+.row-hover:hover {
+  background-color: #e3f2fd !important;
+}
+
+.table td input,
+.table td select {
+  width: 100%;
+  padding: 10px;
+  box-sizing: border-box;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: white;
+}
+
+.table td input:focus,
+.table td select:focus {
+  outline: none;
+  border: 1px solid #3f51b5;
+  box-shadow: 0 0 5px rgba(63, 81, 181, 0.3);
+}
+
+.square-btn {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 35px;
+  height: 35px;
+  border: 1px solid #ccc;
+  background-color: white;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: background 0.2s ease;
+}
+
+.square-btn:hover {
+  background-color: #f0f0f0;
+}
+
+.square-btn:focus {
+  outline: none;
+  border: 1px solid #3f51b5;
+  box-shadow: 0 0 5px rgba(63, 81, 181, 0.3);
+}
+
+.custom-row-height th,
+.custom-row-height td {
+  height: 40px;
+  padding-top: 6px !important;
+  padding-bottom: 6px !important;
+  line-height: 1.2 !important;
+  vertical-align: middle !important;
+}
+
+.check-box {
+  margin-top: 5px;
+  margin-right: 3px;
+}
+
+.english-font {
+  font-size: 14px;
+}
+
+.khmer-font {
+  font-size: 15px !important;
+  font-family: "Khmer OS", "Khmer", sans-serif;
+}
+
+.customer-name {
+  line-height: 1;
+  height: auto;
+  // min-height: 48px;
+  // padding: 8px 12px;
+}

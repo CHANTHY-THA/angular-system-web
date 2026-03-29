@@ -1,0 +1,484 @@
+<div class="main-content" [hidden]="!permission.isView">
+  <mat-progress-bar
+    [hidden]="!isSaving"
+    mode="indeterminate"
+  ></mat-progress-bar>
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-body">
+        <div class="cardHeader">
+          <div class="d-flex justify-content-start">
+            <h4>Service Form</h4>
+          </div>
+          <button
+            matTooltip="Close Form"
+            type="button"
+            class="close square-btn"
+            routerLink="/service-summary"
+          >
+            <i class="material-icons">clear</i>
+          </button>
+        </div>
+
+        <form
+          [formGroup]="billingServiceDetailForm"
+          (keydown.enter)="$event.preventDefault()"
+        >
+          <div class="row mt-2">
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <mat-form-field>
+                    <input
+                      type="text"
+                      required
+                      matInput
+                      formControlName="Kh_name"
+                      [(ngModel)]="billingRate.Kh_name"
+                      placeholder="Service in Khmer"
+                      tabindex="1"
+                      class="khmertext"
+                      (keyup.enter)="onClick_AddService()"
+                    />
+                  </mat-form-field>
+                </div>
+                <div class="col-md-6">
+                  <mat-form-field>
+                    <input
+                      matInput
+                      required
+                      formControlName="En_name"
+                      [(ngModel)]="billingRate.En_name"
+                      type="text"
+                      tabindex="2"
+                      placeholder="Service in English"
+                      (keyup.enter)="onClick_AddService()"
+                    />
+                  </mat-form-field>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <mat-form-field>
+                    <input
+                      matInput
+                      required
+                      formControlName="Cost"
+                      [(ngModel)]="billingRate.Cost"
+                      type="number"
+                      tabindex="3"
+                      placeholder="Cost"
+                      (keyup.enter)="onClick_AddService()"
+                    />
+                  </mat-form-field>
+                </div>
+                <div class="col-md-6">
+                  <mat-form-field>
+                    <input
+                      type="text"
+                      required
+                      placeholder="Account Code"
+                      aria-label="coa"
+                      formControlName="coa"
+                      [(ngModel)]="billingRate.coa"
+                      matInput
+                      [matAutocomplete]="autoCoa"
+                      tabindex="4"
+                      (click)="onCheckCoa()"
+                    />
+                    <mat-autocomplete
+                      #autoCoa="matAutocomplete"
+                      [displayWith]="displayFnCoa"
+                      (optionSelected)="onSelectionAccCodeChanged($event)"
+                    >
+                      <mat-option
+                        *ngFor="let acc of filteredCoa | async"
+                        [value]="acc"
+                      >
+                        {{ acc.Coa_code }}
+                      </mat-option>
+                    </mat-autocomplete>
+                  </mat-form-field>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <mat-form-field>
+                    <mat-select
+                      required
+                      formControlName="serviceMode"
+                      [(ngModel)]="billingRate.serviceModeID"
+                      type="text"
+                      matInput
+                      tabindex="5"
+                      placeholder="Service Mode"
+                    >
+                      <mat-option
+                        *ngFor="let mode of serviceModeList"
+                        [value]="mode.ID"
+                        >{{ mode.value }}</mat-option
+                      >
+                    </mat-select>
+                  </mat-form-field>
+                </div>
+                <div class="col-md-6">
+                  <mat-form-field>
+                    <mat-select
+                      required
+                      formControlName="serviceType"
+                      [(ngModel)]="billingRate.serviceTypeID"
+                      name="type"
+                      type="text"
+                      matInput
+                      tabindex="6"
+                      placeholder="Service Type"
+                    >
+                      <mat-option
+                        *ngFor="let type of serviceTypeList"
+                        [value]="type.ID"
+                        >{{ type.value }}</mat-option
+                      >
+                    </mat-select>
+                  </mat-form-field>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <mat-form-field>
+                    <input
+                      matInput
+                      formControlName="main_service"
+                      [(ngModel)]="billingRate.main_service"
+                      type="text"
+                      tabindex="7"
+                      placeholder="Main Service"
+                      (keyup.enter)="onClick_AddService()"
+                    />
+                  </mat-form-field>
+                </div>
+                <div class="col-md-6">
+                  <mat-form-field>
+                    <input
+                      matInput
+                      formControlName="Description"
+                      [(ngModel)]="billingRate.Description"
+                      type="text"
+                      tabindex="8"
+                      placeholder="Description"
+                      (keyup.enter)="onClick_AddService()"
+                    />
+                  </mat-form-field>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="d-flex justify-content-end mt-2">
+            <button
+              mat-raised-button
+              type="button"
+              (click)="onClick_AddService()"
+              color="primary"
+              [hidden]="!permission.isAdd && !permission.isUpdate"
+              [disabled]="billingServiceDetailForm.valid == false"
+              *ngIf="isEdit != '1'"
+            >
+              +Add
+            </button>
+
+            <button
+              mat-raised-button
+              type="button"
+              (click)="onClick_Update()"
+              color="primary"
+              [hidden]="!permission.isAdd && !permission.isUpdate"
+              [disabled]="billingServiceDetailForm.valid == false"
+              *ngIf="isEdit == '1'"
+            >
+              Save
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="card mt-4" [hidden]="isEdit == '1'">
+      <div class="card-body mt-1">
+        <div class="row">
+          <div class="col-md-12">
+            <div class="table-responsive w-100">
+              <table class="table table-bordered table-hover w-100">
+                <thead class="thead-dark">
+                  <tr>
+                    <th class="text-center" style="width: 3%">No</th>
+                    <th style="width: 15%">Service in Khmer</th>
+                    <th style="width: 15%">Service in English</th>
+                    <th style="width: 10%">Cost</th>
+                    <th style="width: 10%">Acc Code</th>
+                    <th style="width: 10%">Service Mode</th>
+                    <th style="width: 10%">Service Type</th>
+                    <th style="width: 10%">Main Service</th>
+                    <th style="width: 10%">Description</th>
+                    <th class="text-center" style="width: 7%">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr
+                    class="row-animate"
+                    *ngFor="let row of dataSource; let i = index"
+                    [style.--row-delay]="(i * 35 > 600 ? 600 : i * 35) + 'ms'"
+                  >
+                    <td>
+                      <div class="text-center">
+                        {{ i + 1 }}
+                      </div>
+                    </td>
+                    <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+                      <ng-rate
+                        *ngIf="row.editing == undefined || row.editing == false"
+                      >
+                        <div class="khmertext">{{ row.Kh_name }}</div>
+                      </ng-rate>
+
+                      <ng-rate *ngIf="row.editing == true">
+                        <input
+                          class="khmertext"
+                          matInput
+                          [(ngModel)]="row.Kh_name"
+                          tabindex="7"
+                          (keyup.enter)="onEnter(row)"
+                          placeholder="ឈ្មោះសេវាកម្មជាភាសាខ្មែរ"
+                          [ngModelOptions]="{ standalone: true }"
+                        />
+                      </ng-rate>
+                    </td>
+
+                    <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+                      <ng-rate
+                        *ngIf="row.editing == undefined || row.editing == false"
+                      >
+                        <div>{{ row.En_name }}</div>
+                      </ng-rate>
+
+                      <ng-rate *ngIf="row.editing == true">
+                        <input
+                          matInput
+                          [(ngModel)]="row.En_name"
+                          tabindex="8"
+                          (keyup.enter)="onEnter(row)"
+                          placeholder="service in English"
+                          [ngModelOptions]="{ standalone: true }"
+                        />
+                      </ng-rate>
+                    </td>
+
+                    <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+                      <ng-rate
+                        *ngIf="row.editing == undefined || row.editing == false"
+                      >
+                        <div>$ {{ row.Cost }}</div>
+                      </ng-rate>
+
+                      <ng-rate *ngIf="row.editing == true">
+                        <input
+                          matInput
+                          [(ngModel)]="row.Cost"
+                          tabindex="10"
+                          (keyup.enter)="onEnter(row)"
+                          placeholder="cost"
+                          [ngModelOptions]="{ standalone: true }"
+                        />
+                      </ng-rate>
+                    </td>
+                    <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+                      <ng-rate
+                        *ngIf="row.editing == undefined || row.editing == false"
+                      >
+                        <div>{{ row.coa.Coa_code }}</div>
+                      </ng-rate>
+
+                      <ng-rate *ngIf="row.editing == true">
+                        <input
+                          type="text"
+                          placeholder="acc code"
+                          [(ngModel)]="row.coa"
+                          matInput
+                          [matAutocomplete]="autoCoa"
+                          (keyup.enter)="onEnter(row)"
+                          (click)="onCheckCoaCode()"
+                          tabindex="11"
+                        />
+                        <mat-autocomplete
+                          #autoCoa="matAutocomplete"
+                          [displayWith]="displayFnCoa"
+                          (optionSelected)="onSelectionEditAccCode($event, row)"
+                        >
+                          <mat-option
+                            *ngFor="let acc of filteredCoa | async"
+                            [value]="acc"
+                          >
+                            {{ acc.Coa_code }}
+                          </mat-option>
+                        </mat-autocomplete>
+                      </ng-rate>
+                    </td>
+                    <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+                      <ng-rate
+                        *ngIf="row.editing == undefined || row.editing == false"
+                      >
+                        <div>
+                          {{ row.serviceMode ? row.serviceMode.value : "" }}
+                        </div>
+                      </ng-rate>
+
+                      <ng-rate *ngIf="row.editing == true">
+                        <mat-select
+                          [(ngModel)]="row.serviceModeID"
+                          required
+                          name="type"
+                          tabindex="9"
+                          [ngModelOptions]="{ standalone: true }"
+                        >
+                          <mat-option
+                            *ngFor="let mode of serviceModeList"
+                            [value]="mode.ID"
+                            >{{ mode.value }}</mat-option
+                          >
+                        </mat-select>
+                      </ng-rate>
+                    </td>
+                    <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+                      <ng-rate
+                        *ngIf="row.editing == undefined || row.editing == false"
+                      >
+                        <div>
+                          {{ row.serviceType ? row.serviceType.value : "" }}
+                        </div>
+                      </ng-rate>
+
+                      <ng-rate *ngIf="row.editing == true">
+                        <mat-select
+                          [(ngModel)]="row.serviceTypeID"
+                          required
+                          name="type"
+                          tabindex="9"
+                          [ngModelOptions]="{ standalone: true }"
+                        >
+                          <mat-option
+                            *ngFor="let type of serviceTypeList"
+                            [value]="type.ID"
+                            >{{ type.value }}</mat-option
+                          >
+                        </mat-select>
+                      </ng-rate>
+                    </td>
+                    <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+                      <ng-rate
+                        *ngIf="row.editing == undefined || row.editing == false"
+                      >
+                        <div>{{ row.main_service }}</div>
+                      </ng-rate>
+
+                      <ng-rate *ngIf="row.editing == true">
+                        <input
+                          matInput
+                          [(ngModel)]="row.main_service"
+                          tabindex="12"
+                          (keyup.enter)="onEnter(row)"
+                          placeholder="description"
+                          [ngModelOptions]="{ standalone: true }"
+                        />
+                      </ng-rate>
+                    </td>
+                    <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+                      <ng-rate
+                        *ngIf="row.editing == undefined || row.editing == false"
+                      >
+                        <div>{{ row.Description }}</div>
+                      </ng-rate>
+
+                      <ng-rate *ngIf="row.editing == true">
+                        <input
+                          matInput
+                          [(ngModel)]="row.Description"
+                          tabindex="12"
+                          (keyup.enter)="onEnter(row)"
+                          placeholder="description"
+                          [ngModelOptions]="{ standalone: true }"
+                        />
+                      </ng-rate>
+                    </td>
+
+                    <td class="text-center">
+                      <ng-container *ngIf="row.editing">
+                        <button
+                          matTooltip="Save"
+                          mat-raised-button
+                          type="button"
+                          (click)="onEnter(row)"
+                          class="btn btn-primary btn-round btn-sm p-1 m-0 ml-2"
+                        >
+                          <i class="material-icons">save</i>
+                        </button>
+                        <button
+                          mat-raised-button
+                          type="button"
+                          class="btn btn-primary btn-sm p-1 m-0 ml-2 invisible-button"
+                        >
+                          <i class="material-icons">save</i>
+                        </button>
+                      </ng-container>
+
+                      <ng-container *ngIf="!row.editing">
+                        <button
+                          matTooltip="Edit"
+                          mat-raised-button
+                          type="button"
+                          (click)="onEditEven(row)"
+                          class="btn btn-success btn-round btn-sm p-1 m-0 ml-2"
+                        >
+                          <i class="material-icons">edit</i>
+                        </button>
+
+                        <button
+                          matTooltip="Delete"
+                          mat-raised-button
+                          type="button"
+                          (click)="onClick_deleteRate(row)"
+                          class="btn btn-danger btn-round btn-sm p-1 m-0 ml-2"
+                        >
+                          <i class="material-icons">delete</i>
+                        </button>
+                      </ng-container>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex justify-content-end mt-2">
+          <button
+            mat-raised-button
+            type="button"
+            (click)="onClick_save()"
+            color="primary"
+            [hidden]="!permission.isAdd && !permission.isUpdate"
+            [disabled]="dataSource.length == 0"
+          >
+            Save
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

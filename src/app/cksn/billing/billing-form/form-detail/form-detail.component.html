@@ -1,0 +1,1733 @@
+<div class="main-content p-0 m-0" [hidden]="!permission.isView">
+  <div class="loader" [hidden]="inviableLoading">
+    <svg class="circular" viewBox="25 25 50 50">
+      <circle
+        class="path"
+        cx="50"
+        cy="50"
+        r="20"
+        fill="none"
+        stroke-width="2"
+        stroke-miterlimit="10"
+      />
+    </svg>
+  </div>
+
+  <div class="d-flex ml-3 mt-1 mb-2">
+    <div class="back-link" routerLink="/billing-summary">
+      <span class="arrow">←</span>
+      <span class="back-button">Back to Billings</span>
+    </div>
+
+    <div class="form-header ml-5">
+      <span class="form-number">Billing: {{ billingRequestList.length }}</span>
+      <span class="form-number ml-3"
+        >Expense: {{ expenseRequestList.length }}</span
+      >
+      <span class="form-number ml-3"
+        >Partner Expense: {{ partnerExpenseRequestList.length }}</span
+      >
+    </div>
+  </div>
+
+  <div
+    class="container-fluid tbl-container"
+    [hidden]="!inviableLoading || !permission.isView"
+  >
+    <div class="row">
+      <!-- billing request layout -->
+      <div class="col-md-6">
+        <div class="row">
+          <div
+            class="col-md-12 mb-4"
+            *ngFor="let billingRequest of billingRequestList"
+          >
+            <div class="card m-0">
+              <div class="card-body">
+                <div class="myHeader card-header">
+                  <div class="d-flex justify-content-start">
+                    <h4 class="subHeaderTitle">Billing Detail Form</h4>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div class="col">
+                    <div class="tblBillingRequest">
+                      <h4
+                        class="billTypeName"
+                        *ngIf="
+                          billingRequest.billingType != undefined &&
+                          billingRequest.billingType.type != 'DE'
+                        "
+                      >
+                        {{ billingRequest.billingType?.value }}
+                      </h4>
+                      <h4
+                        class="billTypeName"
+                        *ngIf="
+                          billingRequest.billingType != undefined &&
+                          billingRequest.billingType.type == 'DE'
+                        "
+                      >
+                        {{
+                          billingRequest.title
+                            ? billingRequest.title
+                            : billingRequest.billingType.value
+                        }}
+                      </h4>
+
+                      <form (keydown.enter)="$event.preventDefault()">
+                        <div class="row">
+                          <div class="col-md-4">
+                            <p>
+                              BILLING TO:
+                              <span class="color_primary">{{
+                                billingRequest.billingTo?.name
+                              }}</span>
+                            </p>
+
+                            <p
+                              *ngIf="
+                                billingRequest.billingType != undefined &&
+                                (billingRequest.billingType.type == 'CN' ||
+                                  billingRequest.billingType.type == 'CR' ||
+                                  billingRequest.billingType.type == 'CRN')
+                              "
+                            >
+                              REFERENCE:
+                              <span class="color_primary">{{
+                                billingRequest.reference
+                              }}</span>
+                            </p>
+
+                            <p>
+                              ATTENTION:
+                              <span class="color_primary">{{
+                                billingRequest.attention ?? "N/A"
+                              }}</span>
+                            </p>
+                            <p>
+                              TELEPHONE:
+                              <span class="color_primary">{{
+                                billingRequest.telephone ?? "N/A"
+                              }}</span>
+                            </p>
+
+                            <p
+                              *ngIf="
+                                billingRequest.billingType != undefined &&
+                                billingRequest.billingType.code == 2
+                              "
+                            >
+                              VAT NO:
+                              <span class="color_primary">{{
+                                billingRequest.vatNo
+                                  ? billingRequest.vatNo
+                                  : "N/A"
+                              }}</span>
+                            </p>
+
+                            <p>
+                              EMAIL:
+                              <span class="color_primary">{{
+                                billingRequest.billingTo
+                                  ? billingRequest.billingTo.email1
+                                    ? billingRequest.billingTo.email1
+                                    : "N/A"
+                                  : "N/A"
+                              }}</span>
+                            </p>
+                            <p>
+                              POL:
+                              <span class="color_primary">{{
+                                billingRequest.booking?.pol?.port.toUpperCase() ??
+                                  "N/A"
+                              }}</span>
+                            </p>
+                            <p>
+                              POD:
+                              <span class="color_primary">{{
+                                billingRequest.booking?.pod?.port.toUpperCase() ??
+                                  "N/A"
+                              }}</span>
+                            </p>
+                            <p>
+                              TERM:
+                              <span class="color_primary">{{
+                                billingRequest.booking?.incoterm?.value ?? "N/A"
+                              }}</span>
+                            </p>
+                            <p>
+                              SHIPPING MODE:
+                              <span class="color_primary"
+                                >{{
+                                  billingRequest.booking?.mode?.value ?? "N/A"
+                                }}
+                              </span>
+                            </p>
+                            <p
+                              *ngIf="
+                                billingRequest.booking?.mode?.type != 'Export'
+                              "
+                            >
+                              MBL:
+                              <span class="color_primary">{{
+                                billingRequest.booking?.mbl ?? "N/A"
+                              }}</span>
+                            </p>
+                            <div
+                              *ngIf="
+                                billingRequest.booking?.mode?.type != 'Import'
+                              "
+                            >
+                              <div *ngIf="checkShippingMode">
+                                <p>
+                                  MBL:
+                                  <span class="color_primary">{{
+                                    billingRequest.booking?.mbl ?? "N/A"
+                                  }}</span>
+                                </p>
+                                <p>
+                                  HBL:
+                                  <span class="color_primary">{{
+                                    billingRequest.booking?.hbl ?? "N/A"
+                                  }}</span>
+                                </p>
+                              </div>
+
+                              <p *ngIf="!checkShippingMode">
+                                BOOKING NO:
+                                <span class="color_primary">{{
+                                  bookingNumber
+                                }}</span>
+                              </p>
+                            </div>
+                            <p
+                              class="col-md-10 m-0 p-0"
+                              [hidden]="!billingRequest.isBankAccount"
+                            >
+                              BANK ACCOUNT:
+                              <span class="color_primary">{{
+                                billingRequest.bankAccount?.bank_name
+                              }}</span>
+                            </p>
+                          </div>
+
+                          <div class="col-md-5">
+                            <p
+                              [hidden]="
+                                billingRequest.booking?.mode?.type != 'Import'
+                              "
+                            >
+                              CONSIGNEE:
+                              <span class="color_primary">{{
+                                billingRequest.booking?.consignee?.name ?? "N/A"
+                              }}</span>
+                            </p>
+
+                            <p
+                              [hidden]="
+                                billingRequest.booking?.mode?.type != 'Export'
+                              "
+                            >
+                              SHIPPER:
+                              <span class="color_primary">{{
+                                billingRequest.booking?.shipperExporterSeller
+                                  ?.name ?? "N/A"
+                              }}</span>
+                            </p>
+
+                            <P
+                              >CONTAINER SIZE:
+                              <span class="color_primary">{{
+                                billingRequest.containerSize
+                                  ? billingRequest.containerSize
+                                  : "N/A"
+                              }}</span>
+                            </P>
+                            <p>
+                              CTNR#:
+                              <span
+                                class="color_primary"
+                                title="{{
+                                  billingRequest.container
+                                    ? billingRequest.container
+                                    : 'N/A'
+                                }}"
+                                >{{
+                                  billingRequest.container
+                                    ? billingRequest.container.length >= 200
+                                      ? billingRequest.container.substr(
+                                          0,
+                                          200
+                                        ) + "..."
+                                      : billingRequest.container
+                                    : "N/A"
+                                }}</span
+                              >
+                            </p>
+                            <p>
+                              COMMODITY:
+                              <span class="color_primary">{{
+                                billingRequest.booking?.commodity ?? "N/A"
+                              }}</span>
+                            </p>
+                            <p>
+                              {{
+                                billingRequest.booking?.mode?.type == "Import"
+                                  ? "ETD POL"
+                                  : "ETA POD"
+                              }}:
+                              <span class="color_primary">{{
+                                billingRequest.booking?.mode?.type == "Import"
+                                  ? (billingRequest.booking?.etdPOL ?? "N/A")
+                                  : (billingRequest.booking?.etaPOD ?? "N/A")
+                              }}</span>
+                            </p>
+                            <p>
+                              {{
+                                billingRequest.booking?.mode?.type == "Import"
+                                  ? "ETA POD"
+                                  : "ETD POL"
+                              }}:
+                              <span class="color_primary">{{
+                                billingRequest.booking?.mode?.type == "Import"
+                                  ? (billingRequest.booking?.etaPOD ?? "N/A")
+                                  : (billingRequest.booking?.etdPOL ?? "N/A")
+                              }}</span>
+                            </p>
+                            <p>
+                              DEM DUE:
+                              <span class="color_primary">{{
+                                (billingRequest.booking?.demDue
+                                  | date: "dd-MMM-yyyy") ?? "N/A"
+                              }}</span>
+                            </p>
+                            <p>
+                              DET DUE:
+                              <span class="color_primary">{{
+                                (billingRequest.booking?.detDue
+                                  | date: "dd-MMM-yyyy") ?? "N/A"
+                              }}</span>
+                            </p>
+
+                            <p>
+                              JOB NUMBER:
+                              <span class="color_primary">{{
+                                billingRequest.jobNumber ?? "N/A"
+                              }}</span>
+                            </p>
+
+                            <p>
+                              INVOICE NUMBER:
+                              <span class="color_primary">{{
+                                billingRequest.incNumber ?? "N/A"
+                              }}</span>
+                            </p>
+                          </div>
+
+                          <div class="col-md-3">
+                            <p
+                              [hidden]="
+                                billingRequest.numOfReject == 0 ||
+                                !billingRequest.numOfReject
+                              "
+                            >
+                              REVISION:
+                              <span class="color_primary">{{
+                                billingRequest.numOfReject
+                              }}</span>
+                            </p>
+
+                            <div class="file-container">
+                              <span class="label">INVOICE NO:</span>
+                              <div
+                                class="d-flex m-0"
+                                (mouseenter)="showCopy = true"
+                                (mouseleave)="showCopy = false"
+                              >
+                                <span class="color_primary file-number">
+                                  {{
+                                    billingRequest.invoiceNumber
+                                      ? billingRequest.invoiceNumber
+                                      : "N/A"
+                                  }}
+                                </span>
+                                <span
+                                  class="copy-text"
+                                  [class.visible]="showCopy"
+                                  (click)="
+                                    copyText(billingRequest.invoiceNumber)
+                                  "
+                                >
+                                  Copy
+                                </span>
+                              </div>
+                            </div>
+
+                            <p>
+                              BILLING DATE:
+                              <span class="color_primary">{{
+                                billingRequest.billing_date
+                                  | date: "dd-MMM-yyyy"
+                              }}</span>
+                            </p>
+                            <p>
+                              DUE DATE:
+                              <span class="color_primary">{{
+                                billingRequest.due_date | date: "dd-MMM-yyyy"
+                              }}</span>
+                            </p>
+
+                            <p>
+                              DURATIONS:
+                              <span class="color_primary">{{
+                                onGetDuration(billingRequest)
+                              }}</span>
+                            </p>
+                            <p>
+                              CKSNFile:
+                              <span class="color_primary">{{
+                                billingRequest.CKSNFile
+                              }}</span>
+                            </p>
+                            <p>
+                              SUB CKSNFile:
+                              <span class="color_primary">{{
+                                billingRequest.subFile ?? "N/A"
+                              }}</span>
+                            </p>
+
+                            <p>
+                              DELIVERY DATE:
+                              <span class="color_primary">{{
+                                billingRequest.delivery_date
+                                  ? (billingRequest.delivery_date
+                                    | date: "dd-MMM-yyyy")
+                                  : "N/A"
+                              }}</span>
+                            </p>
+
+                            <p>
+                              CLEARANCE DATE:
+                              <span class="color_primary">{{
+                                billingRequest.clearance_date
+                                  ? (billingRequest.clearance_date
+                                    | date: "dd-MMM-yyyy")
+                                  : "N/A"
+                              }}</span>
+                            </p>
+                          </div>
+                        </div>
+
+                        <div class="row mt-3">
+                          <div class="col-md-12 table-wrapper">
+                            <table class="table table-responsive table-striped">
+                              <thead class="thead-dark">
+                                <tr>
+                                  <th style="width: 3%" class="text-center">
+                                    NO
+                                  </th>
+                                  <th id="serviceName">PRODUCT/SERVICE</th>
+                                  <th id="description">DESCRIPTION</th>
+                                  <th id="quantity" class="text-center">QTY</th>
+                                  <th id="cost">RATE</th>
+                                  <th id="amount">AMOUNT</th>
+                                  <th
+                                    style="width: 10%"
+                                    *ngIf="
+                                      billingRequest.billingType != undefined &&
+                                      billingRequest.billingType.typeCode == 2
+                                    "
+                                  >
+                                    VAT {{ billingRequest.vat }}%
+                                  </th>
+                                  <th
+                                    style="width: 10%"
+                                    *ngIf="
+                                      billingRequest.billingType != undefined &&
+                                      billingRequest.billingType.typeCode == 2
+                                    "
+                                  >
+                                    TOTAL
+                                  </th>
+                                </tr>
+                              </thead>
+
+                              <tbody>
+                                <tr
+                                  id="rowBilling"
+                                  class="row-animate"
+                                  *ngFor="
+                                    let row of billingRequest.rateService;
+                                    let i = index
+                                  "
+                                  [style.--row-delay]="(i * 35 > 600 ? 600 : i * 35) + 'ms'"
+                                >
+                                  <td class="text-center">
+                                    {{ i + 1 }}
+                                  </td>
+
+                                  <td>
+                                    <ng-billing
+                                      *ngIf="
+                                        row.editing == undefined ||
+                                        row.editing == false
+                                      "
+                                      [hidden]="
+                                        row.ratesBilling.ID == undefined
+                                      "
+                                    >
+                                      <div class="d-flex">
+                                        <span
+                                          class="khmertext mr-1 serviceName"
+                                          >{{ row.ratesBilling.Kh_name }}</span
+                                        >
+                                        <span class="serviceName">{{
+                                          row.ratesBilling.En_name
+                                        }}</span>
+                                      </div>
+                                    </ng-billing>
+                                  </td>
+
+                                  <td>
+                                    <ng-billing
+                                      *ngIf="
+                                        row.editing == undefined ||
+                                        row.editing == false
+                                      "
+                                    >
+                                      <div>{{ row.Description }}</div>
+                                    </ng-billing>
+                                  </td>
+                                  <td>
+                                    <ng-billing
+                                      *ngIf="
+                                        row.editing == undefined ||
+                                        row.editing == false
+                                      "
+                                      class="text-center"
+                                    >
+                                      <div class="text_center">
+                                        {{ row.quantity | number }}
+                                      </div>
+                                    </ng-billing>
+                                  </td>
+
+                                  <td>
+                                    <ng-billing
+                                      *ngIf="
+                                        row.editing == undefined ||
+                                        row.editing == false
+                                      "
+                                    >
+                                      <div class="numAmount">
+                                        <div>$</div>
+                                        <div>
+                                          {{ row.Cost | number: "1.2-3" }}
+                                        </div>
+                                      </div>
+                                    </ng-billing>
+                                  </td>
+
+                                  <td>
+                                    <ng-billing>
+                                      <div class="numAmount">
+                                        <div>$</div>
+                                        <div>
+                                          {{
+                                            row.Cost * row.quantity
+                                              | number: "1.2-3"
+                                          }}
+                                        </div>
+                                      </div>
+                                    </ng-billing>
+                                  </td>
+
+                                  <td
+                                    *ngIf="
+                                      billingRequest.billingType != undefined &&
+                                      billingRequest.billingType.typeCode == 2
+                                    "
+                                  >
+                                    <ng-billing
+                                      *ngIf="
+                                        row.editing == undefined ||
+                                        row.editing == false
+                                      "
+                                    >
+                                      <div class="numAmount">
+                                        <div>$</div>
+                                        <div>
+                                          {{ row.vatAmount | number: "1.2-2" }}
+                                        </div>
+                                      </div>
+                                    </ng-billing>
+                                  </td>
+
+                                  <td
+                                    *ngIf="
+                                      billingRequest.billingType != undefined &&
+                                      billingRequest.billingType.typeCode == 2
+                                    "
+                                  >
+                                    <ng-billing>
+                                      <div class="numAmount">
+                                        <div>$</div>
+                                        <div>
+                                          {{
+                                            row.Cost * row.quantity +
+                                              row.vatAmount | number: "1.2-2"
+                                          }}
+                                        </div>
+                                      </div>
+                                    </ng-billing>
+                                  </td>
+                                </tr>
+                              </tbody>
+
+                              <tfoot style="width: auto">
+                                <tr
+                                  class="table-primary"
+                                  style="border: none !important"
+                                >
+                                  <td
+                                    style="font-size: 12px"
+                                    class="no_color_no_border color_primary"
+                                    colspan="2"
+                                  >
+                                    {{ billingRequest.userName }}
+                                  </td>
+                                  <td class="no_color_no_border"></td>
+                                  <td
+                                    colspan="2"
+                                    class="no_color font_bold text_end"
+                                  >
+                                    {{
+                                      billingRequest.billingType != undefined
+                                        ? billingRequest.billingType.typeCode ==
+                                            1 && !isTruckingFormat
+                                          ? "Grand Total:"
+                                          : "Grand Total (USD):"
+                                        : ""
+                                    }}
+                                  </td>
+                                  <td class="font_bold">
+                                    <div class="numAmount">
+                                      <div>$</div>
+                                      <div>
+                                        {{
+                                          getTotalAmount(billingRequest)
+                                            | number: "1.2-2"
+                                        }}
+                                      </div>
+                                    </div>
+                                  </td>
+                                  <td
+                                    class="font_bold"
+                                    *ngIf="
+                                      billingRequest.billingType != undefined &&
+                                      billingRequest.billingType.typeCode == 2
+                                    "
+                                  >
+                                    <div class="numAmount">
+                                      <div>$</div>
+                                      <div>
+                                        {{
+                                          getTotalVatAmount(billingRequest)
+                                            | number: "1.2-2"
+                                        }}
+                                      </div>
+                                    </div>
+                                  </td>
+                                  <td
+                                    class="font_bold"
+                                    *ngIf="
+                                      billingRequest.billingType != undefined &&
+                                      billingRequest.billingType.typeCode == 2
+                                    "
+                                  >
+                                    <div class="numAmount">
+                                      <div>$</div>
+                                      <div>
+                                        {{
+                                          getTotalAmount(billingRequest) +
+                                            getTotalVatAmount(billingRequest)
+                                            | number: "1.2-2"
+                                        }}
+                                      </div>
+                                    </div>
+                                  </td>
+                                </tr>
+
+                                <tr
+                                  class="table-primary"
+                                  style="border: none !important"
+                                >
+                                  <td class="no_color_no_border"></td>
+                                  <td class="no_color_no_border"></td>
+                                  <td class="no_color_no_border"></td>
+                                  <td
+                                    *ngIf="
+                                      billingRequest.billingType != undefined &&
+                                      billingRequest.billingType.typeCode ==
+                                        1 &&
+                                      !isTruckingFormat
+                                    "
+                                    class="no_color font_bold text_end"
+                                    colspan="2"
+                                  >
+                                    Deposit:
+                                  </td>
+                                  <td
+                                    *ngIf="
+                                      (billingRequest.billingType !=
+                                        undefined &&
+                                        billingRequest.billingType.typeCode ==
+                                          2) ||
+                                      isTruckingFormat
+                                    "
+                                    class="no_color font_bold text_end"
+                                    colspan="2"
+                                  >
+                                    Grand Total (Riel):
+                                  </td>
+
+                                  <td
+                                    class="font_bold"
+                                    *ngIf="
+                                      billingRequest.billingType != undefined &&
+                                      billingRequest.billingType.typeCode ==
+                                        1 &&
+                                      !isTruckingFormat
+                                    "
+                                  >
+                                    <div class="numAmount">
+                                      <div>$</div>
+                                      <div>
+                                        {{ billingRequest.deposit | number }}
+                                      </div>
+                                    </div>
+                                  </td>
+
+                                  <td
+                                    *ngIf="
+                                      (billingRequest.billingType !=
+                                        undefined &&
+                                        billingRequest.billingType.typeCode ==
+                                          2) ||
+                                      isTruckingFormat
+                                    "
+                                    class="font_bold"
+                                  >
+                                    <div class="numAmount">
+                                      <div>R</div>
+                                      <div>
+                                        {{
+                                          getTotalAmount(billingRequest) *
+                                            billingRequest.exchangeRate
+                                            | number: "1.0-0"
+                                        }}
+                                      </div>
+                                    </div>
+                                  </td>
+
+                                  <td
+                                    class="font_bold"
+                                    *ngIf="
+                                      billingRequest.billingType != undefined &&
+                                      billingRequest.billingType.typeCode == 2
+                                    "
+                                  >
+                                    <div class="numAmount">
+                                      <div>R</div>
+                                      <div>
+                                        {{
+                                          getTotalVatAmount(billingRequest) *
+                                            billingRequest.exchangeRate
+                                            | number: "1.0-0"
+                                        }}
+                                      </div>
+                                    </div>
+                                  </td>
+                                  <td
+                                    class="font_bold"
+                                    *ngIf="
+                                      billingRequest.billingType != undefined &&
+                                      billingRequest.billingType.typeCode == 2
+                                    "
+                                  >
+                                    <div class="numAmount">
+                                      <div>R</div>
+                                      <div>
+                                        {{
+                                          (getTotalAmount(billingRequest) +
+                                            getTotalVatAmount(billingRequest)) *
+                                            billingRequest.exchangeRate
+                                            | number: "1.0-0"
+                                        }}
+                                      </div>
+                                    </div>
+                                  </td>
+                                </tr>
+
+                                <tr
+                                  class="table-primary"
+                                  style="border: none !important"
+                                >
+                                  <td class="no_color_no_border"></td>
+                                  <td class="no_color_no_border"></td>
+                                  <td class="no_color_no_border"></td>
+                                  <td
+                                    colspan="2"
+                                    class="no_color font_bold text_end"
+                                  >
+                                    {{
+                                      billingRequest.billingType != undefined
+                                        ? billingRequest.billingType.typeCode ==
+                                            1 && !isTruckingFormat
+                                          ? "Balance Due:"
+                                          : "1USD = Riel:"
+                                        : ""
+                                    }}
+                                  </td>
+
+                                  <td
+                                    class="font_bold"
+                                    *ngIf="
+                                      billingRequest.billingType != undefined &&
+                                      billingRequest.billingType.typeCode ==
+                                        1 &&
+                                      !isTruckingFormat
+                                    "
+                                  >
+                                    <div class="numAmount">
+                                      <div>$</div>
+                                      <div>
+                                        {{
+                                          getTotalAmount(billingRequest) -
+                                            billingRequest.deposit
+                                            | number: "1.2-2"
+                                        }}
+                                      </div>
+                                    </div>
+                                  </td>
+
+                                  <td
+                                    colspan="3"
+                                    *ngIf="
+                                      billingRequest.billingType != undefined &&
+                                      billingRequest.billingType.typeCode ==
+                                        2 &&
+                                      billingRequest.billingType.type != 'CN'
+                                    "
+                                    class="font_bold"
+                                  >
+                                    <div class="numAmount">
+                                      <div>R</div>
+                                      {{ billingRequest.exchangeRate | number }}
+                                    </div>
+                                  </td>
+
+                                  <td
+                                    *ngIf="
+                                      billingRequest.billingType != undefined &&
+                                      billingRequest.billingType.typeCode ==
+                                        1 &&
+                                      isTruckingFormat
+                                    "
+                                    class="font_bold"
+                                  >
+                                    <div class="numAmount">
+                                      <div>R</div>
+                                      {{ billingRequest.exchangeRate | number }}
+                                    </div>
+                                  </td>
+
+                                  <td
+                                    colspan="3"
+                                    *ngIf="
+                                      billingRequest.billingType != undefined &&
+                                      billingRequest.billingType.typeCode ==
+                                        2 &&
+                                      billingRequest.billingType.type == 'CN'
+                                    "
+                                    class="font_bold"
+                                  >
+                                    <div class="numAmount">
+                                      <div>R</div>
+                                      <div>
+                                        {{
+                                          billingRequest.exchangeRate | number
+                                        }}
+                                      </div>
+                                    </div>
+                                  </td>
+                                </tr>
+                              </tfoot>
+                            </table>
+                          </div>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div class="col-md-8">
+                    <table
+                      [hidden]="!billingRequest.isRemark"
+                      class="table-remark"
+                    >
+                      <tbody>
+                        <tr>
+                          <td>
+                            <div class="row exchangeRate-remark">
+                              <div class="col-md-9">
+                                <span class="rate-USD"
+                                  >Exchange Rate 1USD =
+                                  {{
+                                    billingRequest.exchangeRate_remark | number
+                                  }}
+                                  Riel
+                                </span>
+                              </div>
+
+                              <div class="col-md-3">
+                                <mat-select
+                                  name="type"
+                                  type="text"
+                                  matInput
+                                  [(ngModel)]="billingRequest.remarkType"
+                                >
+                                  <mat-option
+                                    *ngFor="let type of remarkList"
+                                    [value]="type.value"
+                                    >{{ type.value }}</mat-option
+                                  >
+                                </mat-select>
+                              </div>
+                            </div>
+                          </td>
+                          <td>
+                            <div class="numAmount">
+                              <span class="total_remark">KHR </span>
+                              <span class="total_remark">{{
+                                billingRequest.exchangeRate_remark | number
+                              }}</span>
+                            </div>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text_end">
+                            Total Import Customs Duty & Tax:
+                          </td>
+                          <td>
+                            <div class="numAmount">
+                              <span class="total_remark">KHR </span>
+                              <span class="total_remark">{{
+                                billingRequest.total_remark | number
+                              }}</span>
+                            </div>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text_end">
+                            Balance with customs' account (if any):
+                          </td>
+                          <td>
+                            <div class="numAmount">
+                              <span class="total_remark">KHR </span>
+                              <span class="total_remark">{{
+                                billingRequest.balance_remark | number
+                              }}</span>
+                            </div>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text_end">
+                            Customs duty & tax paid by Customer:
+                          </td>
+                          <td>
+                            <div class="numAmount">
+                              <span class="total_remark">KHR </span>
+                              <span class="total_remark">{{
+                                billingRequest.tax_paid_remark | number
+                              }}</span>
+                            </div>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text_end">Tax Due Balance in KHR:</td>
+                          <td>
+                            <div class="numAmount">
+                              <span class="total_remark font_bold">KHR </span>
+                              <span class="total_remark font_bold">{{
+                                getRemarkAmountKHR(billingRequest) | number
+                              }}</span>
+                            </div>
+                          </td>
+                        </tr>
+                        <tr>
+                          <td class="text_end">Tax Due Balance in USD:</td>
+                          <td>
+                            <div class="numAmount">
+                              <span class="total_remark font_bold">$ </span>
+                              <span class="total_remark font_bold">
+                                {{
+                                  getRemarkAmountUSD(billingRequest)
+                                    | number: "1.2-2"
+                                }}</span
+                              >
+                            </div>
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+
+                <div class="row mt-3">
+                  <div class="col-md-6">
+                    <mat-form-field appearance="outline">
+                      <mat-label>Billing Remark</mat-label>
+                      <textarea
+                        matInput
+                        [(ngModel)]="billingRequest.remark"
+                        placeholder="Billing Remark"
+                      ></textarea>
+                      <button
+                        matTooltip="Copy Text"
+                        class="clipboardBtn"
+                        mat-icon-button
+                        (click)="copyText(billingRequest.remark)"
+                      >
+                        <mat-icon class="clipboardIcon">content_copy</mat-icon>
+                      </button>
+                    </mat-form-field>
+                  </div>
+                </div>
+
+                <div
+                  class="d-flex justify-content-end"
+                  *ngIf="permission.isUpdate && permission.isApprove"
+                >
+                  <button
+                    title="Reject"
+                    mat-raised-button
+                    class="mr-3"
+                    color="warn"
+                    (click)="
+                      updateBillingStatus(billingRequest, billingStatusRejectID)
+                    "
+                    [disabled]="isSaving"
+                    [hidden]="
+                      billingRequest.billingStatusID != billingStatusSubmitID &&
+                      billingRequest.billingStatusID !=
+                        billingStatusApproveID &&
+                      billingRequest.billingStatusID != billingStatusCompleteID
+                    "
+                  >
+                    Reject
+                  </button>
+
+                  <button
+                    title="Approve"
+                    mat-raised-button
+                    (click)="
+                      updateBillingStatus(
+                        billingRequest,
+                        billingStatusApproveID
+                      )
+                    "
+                    color="primary"
+                    [disabled]="
+                      billingRequest.billingStatusID != billingStatusSubmitID ||
+                      isSaving
+                    "
+                  >
+                    {{
+                      billingRequest.billingStatusID == billingStatusSubmitID
+                        ? "Approve"
+                        : billingRequest.billingStatus?.value
+                    }}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- expense request layout-->
+      <div class="col-md-6">
+        <div class="row">
+          <div
+            class="col-md-12 mb-4"
+            *ngFor="let expense of expenseRequestList"
+          >
+            <div class="card m-0">
+              <div class="card-body">
+                <div class="d-flex justify-content-start">
+                  <h4 class="subHeaderTitle">Expense Form</h4>
+                </div>
+
+                <div class="row">
+                  <div class="col">
+                    <h4 class="expenseTitle" title="{{ expense.savetemplate }}">
+                      {{
+                        expense.savetemplate
+                          ? expense.savetemplate.length >= 60
+                            ? expense.savetemplate.substr(0, 60) + "..."
+                            : expense.savetemplate
+                          : ""
+                      }}
+                    </h4>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col">
+                    <div class="tbPreExpense">
+                      <form>
+                        <div class="row">
+                          <div class="col-md-4 cksnfileNo">
+                            <p>
+                              CKSNFile:
+                              <span class="color_primary">{{
+                                expense.CKSNFile
+                              }}</span>
+                            </p>
+                            <p>
+                              Commodity:
+                              <span class="color_primary">{{
+                                expense.booking?.commodity
+                              }}</span>
+                            </p>
+                            <p>
+                              Office:
+                              <span class="color_primary">{{
+                                expense.officeops?.Name
+                              }}</span>
+                            </p>
+                          </div>
+
+                          <div class="col-md-4">
+                            <p>
+                              Consignee:
+                              <span class="color_primary">{{
+                                expense.booking?.consignee
+                              }}</span>
+                            </p>
+                            <p>
+                              Customer:
+                              <span class="color_primary">{{
+                                expense.booking?.customer
+                              }}</span>
+                            </p>
+                          </div>
+
+                          <div class="col-md-4">
+                            <p>
+                              Clearance Date:
+                              <span class="color_primary">{{
+                                expense.clearanceDate
+                              }}</span>
+                            </p>
+                            <p>
+                              Submit Date:
+                              <span class="color_primary">{{
+                                expense.submitDate
+                              }}</span>
+                            </p>
+                            <p>
+                              Shipper:
+                              <span class="color_primary">{{
+                                expense.booking?.shipperExporterSeller
+                              }}</span>
+                            </p>
+                          </div>
+                        </div>
+
+                        <div class="row">
+                          <div class="col-md-12">
+                            <p>
+                              Memo:
+                              <span
+                                class="color_primary"
+                                title="{{ expense.memo }}"
+                              >
+                                {{
+                                  expense.memo
+                                    ? expense.memo.length >= 120
+                                      ? expense.memo.substr(0, 120) + "..."
+                                      : expense.memo
+                                    : ""
+                                }}
+                              </span>
+                            </p>
+                          </div>
+                        </div>
+                        <div class="row">
+                          <div class="col-md-6">
+                            <p>
+                              Biz Partner:
+                              <span class="bizPartner color_primary">{{
+                                expense.bizPartner ? expense.bizPartner : "N/A"
+                              }}</span>
+                            </p>
+                          </div>
+                          <div class="col-md-6">
+                            <p>
+                              Truck No:
+                              <span class="truckNo color_primary">{{
+                                expense.truckNo ? expense.truckNo : "N/A"
+                              }}</span>
+                            </p>
+                          </div>
+                        </div>
+
+                        <div class="row">
+                          <div class="col-md-12 table-responsive">
+                            <table class="table table-striped">
+                              <thead class="thead-dark">
+                                <tr>
+                                  <th
+                                    style="width: 4%"
+                                    class="text_center number"
+                                  >
+                                    NO
+                                  </th>
+                                  <th>PRODUCT/SERVICE</th>
+                                  <th>DESCRIPTION</th>
+                                  <th>QTY</th>
+                                  <th>COST</th>
+                                  <th>AMOUNT</th>
+                                </tr>
+                              </thead>
+
+                              <!-- =======================Loop to display the lists================ -->
+                              <tbody>
+                                <tr
+                                  id="rowExpense"
+                                  class="row-animate"
+                                  *ngFor="
+                                    let row of expense.expensetemplate;
+                                    let i = index
+                                  "
+                                  [style.--row-delay]="(i * 35 > 600 ? 600 : i * 35) + 'ms'"
+                                >
+                                  <td>
+                                    <div class="text_center">
+                                      {{ i + 1 }}
+                                    </div>
+                                  </td>
+
+                                  <td>
+                                    <ng-preExpense
+                                      *ngIf="
+                                        row.editing == undefined ||
+                                        row.editing == false
+                                      "
+                                      class="khmertext"
+                                      [hidden]="row.serviceops.ID == undefined"
+                                    >
+                                      {{ row.serviceops.Kh_name }} -
+                                      {{ row.serviceops.En_name }}
+                                    </ng-preExpense>
+                                  </td>
+
+                                  <td>
+                                    <ng-preExpense
+                                      *ngIf="
+                                        row.editing == undefined ||
+                                        row.editing == false
+                                      "
+                                    >
+                                      <div>{{ row.Description }}</div>
+                                    </ng-preExpense>
+                                  </td>
+                                  <td>
+                                    <ng-preExpense
+                                      *ngIf="
+                                        row.editing == undefined ||
+                                        row.editing == false
+                                      "
+                                    >
+                                      <div class="text_center">
+                                        {{ row.quantity }}
+                                      </div>
+                                    </ng-preExpense>
+                                  </td>
+                                  <td>
+                                    <ng-preExpense
+                                      *ngIf="
+                                        row.editing == undefined ||
+                                        row.editing == false
+                                      "
+                                    >
+                                      <div>$ {{ row.Cost | number }}</div>
+                                    </ng-preExpense>
+                                  </td>
+                                  <td>
+                                    <ng-preExpense>
+                                      <div>
+                                        $ {{ row.Cost * row.quantity | number }}
+                                      </div>
+                                    </ng-preExpense>
+                                  </td>
+                                </tr>
+                              </tbody>
+                              <tfoot style="width: auto">
+                                <tr
+                                  class="table-primary"
+                                  style="border: none !important"
+                                >
+                                  <td
+                                    style="font-size: 12px"
+                                    class="no_color_no_border color_primary"
+                                    colspan="2"
+                                  >
+                                    {{ expense.userName }}
+                                  </td>
+                                  <td colspan="3" class="font_bold text_end">
+                                    Total Amount
+                                  </td>
+                                  <td class="font_bold">
+                                    $ {{ expense.totalAmount | number }}
+                                  </td>
+                                </tr>
+                              </tfoot>
+                            </table>
+                          </div>
+                        </div>
+                      </form>
+
+                      <div class="row mt-2">
+                        <div class="col-md-6">
+                          <mat-form-field appearance="outline">
+                            <mat-label>Remark</mat-label>
+                            <textarea
+                              matInput
+                              [(ngModel)]="expense.feedback"
+                              placeholder="Remark"
+                            ></textarea>
+                            <button
+                              matTooltip="Copy"
+                              class="clipboardBtn"
+                              mat-icon-button
+                              (click)="copyText(expense.feedback)"
+                            >
+                              <mat-icon class="clipboardIcon"
+                                >content_copy</mat-icon
+                              >
+                            </button>
+                          </mat-form-field>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="d-flex justify-content-end">
+                <button
+                  title="Reject"
+                  mat-raised-button
+                  class="mb-3 mr-3"
+                  color="warn"
+                  [disabled]="inviable"
+                  [hidden]="
+                    expense.expenseStatusID != expenseStatusSubmitID &&
+                    expense.expenseStatusID != expenseStatusApproveID &&
+                    expense.expenseStatusID != expenseStatusCompleteID
+                  "
+                  (click)="updateExpenseStatus(expense, expenseStatusRejectID)"
+                >
+                  Reject
+                </button>
+
+                <button
+                  mat-raised-button
+                  class="mb-3 mr-3"
+                  color="primary"
+                  [hidden]="expense.expenseStatusID == expenseStatusSubmitID"
+                  [disabled]="true"
+                >
+                  {{ expense.expenseStatus?.value }}
+                </button>
+
+                <button
+                  matTooltip="Approve"
+                  mat-raised-button
+                  class="mb-3 mr-3"
+                  color="primary"
+                  (click)="updateExpenseStatus(expense, expenseStatusApproveID)"
+                  [hidden]="expense.expenseStatusID != expenseStatusSubmitID"
+                  [disabled]="inviable"
+                >
+                  Approve
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Partner Expense Request -->
+    <div class="row mt-2" [hidden]="partnerExpenseRequestList.length == 0">
+      <div class="col-md-6">
+        <h5>Partner Expense Request:</h5>
+      </div>
+    </div>
+    <div class="row mb-3" [hidden]="partnerExpenseRequestList.length == 0">
+      <div
+        class="col-md-6 mb-3"
+        *ngFor="let expense of partnerExpenseRequestList"
+      >
+        <div class="card m-0">
+          <mat-progress-bar
+            [hidden]="!portalInviable"
+            mode="indeterminate"
+          ></mat-progress-bar>
+          <div class="card-body">
+            <div class="d-flex justify-content-start">
+              <h4>Expense Form</h4>
+            </div>
+
+            <div class="row">
+              <div class="col">
+                <h4 class="expenseTitle" title="{{ expense.title }}">
+                  {{
+                    expense.title
+                      ? expense.title.length >= 60
+                        ? expense.title.substr(0, 60) + "..."
+                        : expense.title
+                      : ""
+                  }}
+                </h4>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col">
+                <div class="tblPartnerExpense">
+                  <form>
+                    <div class="row">
+                      <div class="col-md-4">
+                        <p>
+                          CKSNFile:
+                          <span class="color_primary">{{
+                            expense.CKSNFile
+                          }}</span>
+                        </p>
+                        <p>
+                          Commodity:
+                          <span
+                            class="color_primary"
+                            title="{{ expense.booking?.commodity }}"
+                            >{{
+                              expense.booking
+                                ? expense.booking.commodity
+                                  ? expense.booking.commodity.length >= 50
+                                    ? expense.booking.commodity.substr(0, 50) +
+                                      "..."
+                                    : expense.booking.commodity
+                                  : "N/A"
+                                : "N/A"
+                            }}</span
+                          >
+                        </p>
+                        <p>
+                          Customer:
+                          <span
+                            class="color_primary"
+                            title="{{ expense.booking?.customer?.name }}"
+                          >
+                            {{
+                              expense.booking
+                                ? expense.booking.customer
+                                  ? expense.booking.customer.name.length >= 35
+                                    ? expense.booking.customer.name.substr(
+                                        0,
+                                        35
+                                      ) + "..."
+                                    : expense.booking.customer.name
+                                  : "N/A"
+                                : "N/A"
+                            }}
+                          </span>
+                        </p>
+                      </div>
+
+                      <div class="col-md-4">
+                        <p>
+                          Consignee:
+                          <span
+                            class="color_primary"
+                            title="{{ expense.booking?.consignee?.name }}"
+                          >
+                            {{
+                              expense.booking
+                                ? expense.booking.consignee
+                                  ? expense.booking.consignee.name.length >= 35
+                                    ? expense.booking.consignee.name.substr(
+                                        0,
+                                        35
+                                      ) + "..."
+                                    : expense.booking.consignee.name
+                                  : "N/A"
+                                : "N/A"
+                            }}
+                          </span>
+                        </p>
+                        <p>
+                          Shipper:
+                          <span
+                            class="color_primary"
+                            title="{{
+                              expense.booking?.shipperExporterSeller?.name
+                            }}"
+                          >
+                            {{
+                              expense.booking
+                                ? expense.booking.shipperExporterSeller
+                                  ? expense.booking.shipperExporterSeller.name
+                                      .length >= 35
+                                    ? expense.booking.shipperExporterSeller.name.substr(
+                                        0,
+                                        35
+                                      ) + "..."
+                                    : expense.booking.shipperExporterSeller.name
+                                  : "N/A"
+                                : "N/A"
+                            }}
+                          </span>
+                        </p>
+                      </div>
+
+                      <div class="col-md-4">
+                        <p>
+                          Clearance Date:
+                          <span class="color_primary">{{
+                            expense.clearance_date
+                              ? (expense.clearance_date | date: "dd-MMM-yy")
+                              : "N/A"
+                          }}</span>
+                        </p>
+                        <p>
+                          Submit Date:
+                          <span class="color_primary">{{
+                            expense.submit_date
+                              ? (expense.submit_date | date: "dd-MMM-yy")
+                              : "N/A"
+                          }}</span>
+                        </p>
+                      </div>
+                    </div>
+
+                    <div class="row">
+                      <div class="col-md-12">
+                        <p>
+                          Memo:
+                          <span
+                            class="color_primary"
+                            title="{{ expense.memo }}"
+                          >
+                            {{
+                              expense.memo
+                                ? expense.memo.length >= 120
+                                  ? expense.memo.substr(0, 120) + "..."
+                                  : expense.memo
+                                : ""
+                            }}
+                          </span>
+                        </p>
+                      </div>
+                    </div>
+                    <div class="row">
+                      <div class="col-md-6">
+                        <p>
+                          Biz Partner:
+                          <span class="bizPartner color_primary">{{
+                            expense.bizPartner ? expense.bizPartner : "N/A"
+                          }}</span>
+                        </p>
+                      </div>
+                      <div class="col-md-6">
+                        <p>
+                          Truck No:
+                          <span class="truckNo color_primary">{{
+                            expense.truckNo ? expense.truckNo : "N/A"
+                          }}</span>
+                        </p>
+                      </div>
+                    </div>
+
+                    <div class="row">
+                      <div class="col-md-12 table-responsive">
+                        <table class="table table-striped">
+                          <thead class="thead-dark">
+                            <tr>
+                              <th style="width: 4%" class="text_center number">
+                                NO
+                              </th>
+                              <th>PRODUCT/SERVICE</th>
+                              <th>DESCRIPTION</th>
+                              <th>QTY</th>
+                              <th>COST</th>
+                              <th>AMOUNT</th>
+                            </tr>
+                          </thead>
+
+                          <!-- =======================Loop to display the lists================ -->
+                          <tbody>
+                            <tr
+                              id="rowExpense"
+                              class="row-animate"
+                              *ngFor="
+                                let row of expense.portalServiceItem;
+                                let i = index
+                              "
+                              [style.--row-delay]="(i * 35 > 600 ? 600 : i * 35) + 'ms'"
+                            >
+                              <td>
+                                <div class="text_center">
+                                  {{ i + 1 }}
+                                </div>
+                              </td>
+
+                              <td
+                                class="khmertext"
+                                [hidden]="row.serviceOperation.ID == undefined"
+                              >
+                                {{ row.serviceOperation.Kh_name }} -
+                                {{ row.serviceOperation.En_name }}
+                              </td>
+
+                              <td>
+                                {{ row.description }}
+                              </td>
+                              <td class="text_center">
+                                {{ row.quantity }}
+                              </td>
+                              <td>
+                                <div class="numAmount">
+                                  <div>$</div>
+                                  <div>{{ row.cost | number }}</div>
+                                </div>
+                              </td>
+                              <td>
+                                <div class="numAmount">
+                                  <div>$</div>
+                                  <div>
+                                    {{ row.cost * row.quantity | number }}
+                                  </div>
+                                </div>
+                              </td>
+                            </tr>
+                          </tbody>
+                          <tfoot style="width: auto">
+                            <tr
+                              class="table-primary"
+                              style="border: none !important"
+                            >
+                              <td
+                                style="font-size: 12px"
+                                class="no_color_no_border color_primary"
+                                colspan="2"
+                              >
+                                {{ expense.user?.lastName }}
+                                {{ expense.user?.firstName }}
+                              </td>
+                              <td colspan="3" class="font_bold text_end">
+                                Total Amount
+                              </td>
+                              <td class="font_bold">
+                                <div class="numAmount">
+                                  <div>$</div>
+                                  <div>{{ expense.totalAmount | number }}</div>
+                                </div>
+                              </td>
+                            </tr>
+                          </tfoot>
+                        </table>
+                      </div>
+                    </div>
+                  </form>
+
+                  <div class="row mt-2">
+                    <div class="col-md-6">
+                      <mat-form-field appearance="outline">
+                        <mat-label>Remark</mat-label>
+                        <textarea
+                          matInput
+                          [(ngModel)]="expense.remark"
+                          placeholder="Remark"
+                        ></textarea>
+                        <button
+                          matTooltip="Copy"
+                          class="clipboardBtn"
+                          mat-icon-button
+                          (click)="copyText(expense.remark)"
+                        >
+                          <mat-icon class="clipboardIcon"
+                            >content_copy</mat-icon
+                          >
+                        </button>
+                      </mat-form-field>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end">
+            <button
+              title="Reject"
+              mat-raised-button
+              class="mb-3 mr-3"
+              color="warn"
+              [disabled]="portalInviable"
+              [hidden]="
+                expense.portalStatusID != partnerStatusSubmitID &&
+                expense.portalStatusID != partnerStatusApproveID &&
+                expense.portalStatusID != partnerStatusCompletedID
+              "
+              (click)="
+                updatePartnerPortalStatus(expense, partnerStatusRejectID)
+              "
+            >
+              Reject
+            </button>
+
+            <button
+              mat-raised-button
+              class="mb-3 mr-3"
+              color="primary"
+              [hidden]="expense.portalStatusID == partnerStatusSubmitID"
+              [disabled]="true"
+            >
+              {{ expense.portalStatus?.value }}
+            </button>
+
+            <button
+              matTooltip="Approve"
+              mat-raised-button
+              class="mb-3 mr-3"
+              color="primary"
+              (click)="
+                updatePartnerPortalStatus(expense, partnerStatusApproveID)
+              "
+              [hidden]="expense.portalStatusID != partnerStatusSubmitID"
+              [disabled]="portalInviable"
+            >
+              Approve
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

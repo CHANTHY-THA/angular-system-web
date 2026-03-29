@@ -1,0 +1,1560 @@
+<div class="main-content" [hidden]="!permission.isView">
+  <div class="container-fluid">
+    <div class="card">
+      <mat-progress-bar
+        [hidden]="!isSaving"
+        mode="indeterminate"
+      ></mat-progress-bar>
+      <form
+        [formGroup]="bookingDetailForm"
+        (keydown.enter)="$event.preventDefault()"
+      >
+        <div class="card-body">
+          <div class="cardHeader">
+            <div class="d-flex justify-content-start">
+              <h4 class="subHeaderTitle">Booking Form</h4>
+              <div style="margin-top: -9px">
+                <button mat-icon-button [matMenuTriggerFor]="menu">
+                  <mat-icon class="head-menu-icon">more_vert</mat-icon>
+                </button>
+                <mat-menu #menu="matMenu">
+                  <button
+                    (click)="onClick_CloneFile()"
+                    [disabled]="!permission.isAdd"
+                    mat-menu-item
+                  >
+                    <mat-icon>file_copy</mat-icon>
+                    <span>Clone File</span>
+                  </button>
+                </mat-menu>
+              </div>
+            </div>
+
+            <button
+              *ngIf="!isBilling"
+              matTooltip="Close form"
+              type="button"
+              class="close square-btn"
+              routerLink="/bookings"
+            >
+              <i class="material-icons">clear</i>
+            </button>
+            <button
+              *ngIf="isBilling"
+              matTooltip="Close form"
+              type="button"
+              class="close square-btn"
+              data-dismiss="modal"
+              aria-hidden="true"
+              routerLink="/billing-summary"
+            >
+              <i class="material-icons">clear</i>
+            </button>
+          </div>
+
+          <mat-tab-group
+            [selectedIndex]="selectedTab"
+            (selectedTabChange)="onClickChangeTap($event)"
+          >
+            <mat-tab mat-align-tabs="start">
+              <ng-template mat-tab-label>
+                <span>Booking Detail</span>
+              </ng-template>
+              <mat-accordion [multi]="true">
+                <div class="row ml-4 mt-4 mr-4">
+                  <div class="col-md-6" [hidden]="isEdit == '1'">
+                    <mat-form-field>
+                      <mat-label>File Type</mat-label>
+                      <mat-select
+                        [(ngModel)]="cksnFileFormat"
+                        formControlName="cksnFileType"
+                        (selectionChange)="onCKSNFileType_Change($event.value)"
+                        name="cksnFileType"
+                      >
+                        <mat-option
+                          *ngFor="let fileType of cksnFileExtFormatList"
+                          [(value)]="fileType.ID"
+                        >
+                          {{ fileType.value }}</mat-option
+                        >
+                      </mat-select>
+                    </mat-form-field>
+                  </div>
+
+                  <div class="col-md-6" [hidden]="isEdit == '0'">
+                    <div class="file-container">
+                      <span class="label">File Type</span>
+                      <div class="d-flex m-0">
+                        <h3 class="file-number">
+                          {{ booking.fileType?.value }}
+                        </h3>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="col-md-6">
+                    <div class="file-container">
+                      <span class="label">Booking File</span>
+                      <div
+                        class="d-flex m-0"
+                        (mouseenter)="showCopy = true"
+                        (mouseleave)="showCopy = false"
+                      >
+                        <h3 class="file-number">{{ CKSNFile }}</h3>
+                        <span
+                          class="copy-text"
+                          [class.visible]="showCopy"
+                          (click)="copyToClipboard(CKSNFile)"
+                        >
+                          Copy
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <mat-divider class="title-divider mt-3"></mat-divider>
+
+                <mat-expansion-panel class="nav-pills" [expanded]="true">
+                  <mat-expansion-panel-header>
+                    <mat-panel-title> Customer Detail </mat-panel-title>
+                  </mat-expansion-panel-header>
+                  <customer-tag
+                    customerType="87"
+                    #viewCustomer
+                    (onValueChange)="
+                      onCustomerValueChange($event[0], $event[1])
+                    "
+                  ></customer-tag>
+                </mat-expansion-panel>
+
+                <mat-expansion-panel class="nav-pills">
+                  <mat-expansion-panel-header>
+                    <mat-panel-title>
+                      Exporter / Shipper / Seller Detail
+                    </mat-panel-title>
+                  </mat-expansion-panel-header>
+                  <customer-tag
+                    customerType="84"
+                    #viewExpShSel
+                    (onValueChange)="
+                      onCustomerValueChange($event[0], $event[1])
+                    "
+                  ></customer-tag>
+
+                  <div class="row">
+                    <div class="col-md-6 subForm">
+                      <mat-form-field class="m-0 p-0">
+                        <input
+                          type="text"
+                          placeholder="Sub shipper"
+                          aria-label="shipper"
+                          formControlName="subShipper"
+                          [(ngModel)]="subshipper"
+                          matInput
+                          [matAutocomplete]="autoSubShipper"
+                          (keyup.enter)="onClickAddSubShipper()"
+                        />
+                        <mat-autocomplete
+                          #autoSubShipper="matAutocomplete"
+                          [displayWith]="displayCustomer"
+                        >
+                          <mat-option
+                            *ngFor="let customer of filteredShipper | async"
+                            [value]="customer"
+                          >
+                            {{ customer.name }}
+                          </mat-option>
+                        </mat-autocomplete>
+                      </mat-form-field>
+                    </div>
+
+                    <div class="col-md-6">
+                      <button
+                        matTooltip="Add Sub Shipper"
+                        mat-flat-button
+                        color="primary"
+                        (click)="onClickAddSubShipper()"
+                        [disabled]="!subshipper"
+                      >
+                        +Add
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="mb-4">
+                    <div
+                      class="row displaySub col-md-7 mb-2"
+                      *ngFor="let sub of subShipper; let index = index"
+                    >
+                      <span style="width: 87%">
+                        {{ index + 1 }}.
+                        {{
+                          sub.subcustom != undefined ? sub.subcustom.name : ""
+                        }}
+                      </span>
+
+                      <div style="width: 8%">
+                        <button
+                          matTooltip="Delete"
+                          mat-raised-button
+                          type="button"
+                          (click)="onClickDeleteSubShipper(sub)"
+                          mat-raised-button
+                          class="btn btn-danger btn-round btn-sm p-1 m-0 ml-3"
+                        >
+                          <i class="material-icons">delete</i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </mat-expansion-panel>
+
+                <mat-expansion-panel class="nav-pills">
+                  <mat-expansion-panel-header>
+                    <mat-panel-title> Notify Party Detail </mat-panel-title>
+                  </mat-expansion-panel-header>
+                  <customer-tag
+                    customerType="86"
+                    #viewNotifyParty
+                    (onValueChange)="
+                      onCustomerValueChange($event[0], $event[1])
+                    "
+                  ></customer-tag>
+
+                  <div class="row">
+                    <div class="col-md-6 subForm">
+                      <mat-form-field class="m-0 p-0">
+                        <input
+                          type="text"
+                          placeholder="Sub notify party"
+                          aria-label="notify part"
+                          formControlName="subNotify"
+                          [(ngModel)]="subnotify"
+                          matInput
+                          [matAutocomplete]="autoSubNotify"
+                          (keyup.enter)="onClickAddSubNotify()"
+                        />
+                        <mat-autocomplete
+                          #autoSubNotify="matAutocomplete"
+                          [displayWith]="displayCustomer"
+                        >
+                          <mat-option
+                            *ngFor="let customer of filteredNotify | async"
+                            [value]="customer"
+                          >
+                            {{ customer.name }}
+                          </mat-option>
+                        </mat-autocomplete>
+                      </mat-form-field>
+                    </div>
+
+                    <div class="col-md-6">
+                      <button
+                        matTooltip="Add Sub Notify"
+                        mat-flat-button
+                        color="primary"
+                        (click)="onClickAddSubNotify()"
+                        [disabled]="!subnotify"
+                      >
+                        +Add
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="mb-4">
+                    <div
+                      class="row displaySub col-md-7 mb-2"
+                      *ngFor="let sub of subNotify; let index = index"
+                    >
+                      <span style="width: 87%">
+                        {{ index + 1 }}.
+                        {{
+                          sub.subcustom != undefined ? sub.subcustom.name : ""
+                        }}
+                      </span>
+
+                      <div style="width: 8%">
+                        <button
+                          matTooltip="Delete"
+                          mat-raised-button
+                          type="button"
+                          (click)="onClickDeleteSubNotify(sub)"
+                          mat-raised-button
+                          class="btn btn-danger btn-round btn-sm p-1 m-0 ml-3"
+                        >
+                          <i class="material-icons">delete</i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </mat-expansion-panel>
+
+                <mat-expansion-panel class="nav-pills">
+                  <mat-expansion-panel-header>
+                    <mat-panel-title> Consignee Detail </mat-panel-title>
+                  </mat-expansion-panel-header>
+                  <customer-tag
+                    customerType="85"
+                    #viewConsignee
+                    (onValueChange)="
+                      onCustomerValueChange($event[0], $event[1])
+                    "
+                  ></customer-tag>
+
+                  <div class="row">
+                    <div class="col-md-6 subForm">
+                      <mat-form-field class="m-0 p-0">
+                        <input
+                          type="text"
+                          placeholder="Sub consignee"
+                          aria-label="consignee"
+                          formControlName="subConsignee"
+                          [(ngModel)]="subconsignee"
+                          matInput
+                          [matAutocomplete]="autoSubConsignee"
+                          (keyup.enter)="onClickAddSubConsignee()"
+                        />
+                        <mat-autocomplete
+                          #autoSubConsignee="matAutocomplete"
+                          [displayWith]="displayCustomer"
+                        >
+                          <mat-option
+                            *ngFor="let customer of filteredConsignee | async"
+                            [value]="customer"
+                          >
+                            {{ customer.name }}
+                          </mat-option>
+                        </mat-autocomplete>
+                      </mat-form-field>
+                    </div>
+
+                    <div class="col-md-6">
+                      <button
+                        matTooltip="Add Sub Consignee"
+                        mat-flat-button
+                        color="primary"
+                        (click)="onClickAddSubConsignee()"
+                        [disabled]="!subconsignee"
+                      >
+                        +Add
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="mb-4">
+                    <div
+                      class="row displaySub col-md-7 mb-2"
+                      *ngFor="let sub of subConsignee; let index = index"
+                    >
+                      <span style="width: 87%">
+                        {{ index + 1 }}.
+                        {{
+                          sub.subcustom != undefined ? sub.subcustom.name : ""
+                        }}
+                      </span>
+
+                      <div style="width: 8%">
+                        <button
+                          matTooltip="Delete"
+                          mat-raised-button
+                          type="button"
+                          (click)="onClickDeleteSubConee(sub)"
+                          mat-raised-button
+                          class="btn btn-danger btn-round btn-sm p-1 m-0 ml-3"
+                        >
+                          <i class="material-icons">delete</i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </mat-expansion-panel>
+
+                <mat-expansion-panel class="nav-pills">
+                  <mat-expansion-panel-header>
+                    <mat-panel-title> Shipment Information </mat-panel-title>
+                  </mat-expansion-panel-header>
+                  <div class="m-1" style="padding: 0 !important">
+                    <div class="row">
+                      <div class="col-md-6">
+                        <mat-form-field>
+                          <input
+                            matInput
+                            [(ngModel)]="booking.mbl"
+                            formControlName="BLNo"
+                            placeholder="MBL No"
+                          />
+                        </mat-form-field>
+                      </div>
+                      <div class="col-md-6">
+                        <mat-form-field>
+                          <input
+                            matInput
+                            [(ngModel)]="booking.hbl"
+                            formControlName="HBLNo"
+                            placeholder="HBL No"
+                          />
+                        </mat-form-field>
+                      </div>
+                    </div>
+
+                    <div class="row">
+                      <div class="col-md-6">
+                        <mat-form-field>
+                          <input
+                            type="text"
+                            placeholder="Airline/Carrier"
+                            formControlName="carrier"
+                            aria-label="carrier"
+                            matInput
+                            [matAutocomplete]="autocompleteCarrier"
+                          />
+                          <mat-autocomplete
+                            #autocompleteCarrier="matAutocomplete"
+                            [displayWith]="displayFnCarrier"
+                            (optionSelected)="onSelectionCarrierChanged($event)"
+                          >
+                            <mat-option
+                              *ngFor="let carrier of filteredCarrier | async"
+                              [value]="carrier"
+                            >
+                              {{
+                                carrier.iata
+                                  ? carrier.iata +
+                                    "-" +
+                                    (carrier.code ? carrier.code : "") +
+                                    "(" +
+                                    carrier.company +
+                                    ")"
+                                  : carrier.company
+                              }}
+                            </mat-option>
+                          </mat-autocomplete>
+                        </mat-form-field>
+                      </div>
+
+                      <div class="col-md-6">
+                        <div class="row">
+                          <div class="col-md-6">
+                            <mat-form-field>
+                              <input
+                                matInput
+                                [(ngModel)]="booking.bookingNumber"
+                                formControlName="bookingNumber"
+                                placeholder="Booking No"
+                              />
+                            </mat-form-field>
+                          </div>
+                          <div class="col-md-6">
+                            <mat-form-field>
+                              <input
+                                matInput
+                                [(ngModel)]="booking.jobNumber"
+                                formControlName="jobNumber"
+                                placeholder="Booking Ref/Job Number"
+                              />
+                            </mat-form-field>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- =================Container form copy && past=============== -->
+                    <div class="tbContainer">
+                      <container-tag
+                        [dataSource]="booking.container"
+                        [customer]="booking.customer"
+                      >
+                      </container-tag>
+                    </div>
+
+                    <!-- <div class="row">
+                      <div class="col-md-6">
+                        <div class="booking-location-wrap">
+                          <span class="loc-label">Pick Up Location</span>
+                          <div class="location-cell">
+                            <div class="loc-buttons">
+                              <button
+                                type="button"
+                                mat-icon-button
+                                class="loc-btn pin-btn"
+                                [class.pinned]="newLatitude"
+                                (click)="onClick_OpenMapForNewRow()"
+                                title="Pin on map"
+                              >
+                                <mat-icon>place</mat-icon>
+                              </button>
+                              <button
+                                *ngIf="newLatitude"
+                                type="button"
+                                mat-icon-button
+                                class="loc-btn gmaps-btn"
+                                (click)="onClick_OpenInGoogleMaps()"
+                                title="Open in Google Maps"
+                              >
+                                <mat-icon>open_in_new</mat-icon>
+                              </button>
+                              <button
+                                *ngIf="newLatitude"
+                                type="button"
+                                mat-icon-button
+                                class="loc-btn clear-coord-btn"
+                                (click)="onClick_ClearNewRowLocation()"
+                                title="Clear location"
+                              >
+                                <mat-icon>highlight_off</mat-icon>
+                              </button>
+                            </div>
+                            <div *ngIf="newLatitude" class="coord-badge">
+                              <mat-icon class="coord-icon"
+                                >location_on</mat-icon
+                              >
+                              <span class="coord-text">
+                                {{ newLatitude | number: "1.4-4" }},
+                                {{ newLongitude | number: "1.4-4" }}
+                              </span>
+                            </div>
+                            <span *ngIf="!newLatitude" class="no-location-hint"
+                              >No location set</span
+                            >
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div *ngIf="isMapOpen" class="booking-map-panel">
+                      <div class="map-header">
+                        <div class="map-header-left">
+                          <mat-icon class="map-header-icon">map</mat-icon>
+                          <div>
+                            <span class="map-header-title"
+                              >Pin Booking Location</span
+                            >
+                            <span class="map-header-sub">{{ mapTitle }}</span>
+                            <span
+                              *ngIf="isGeocodingAddress"
+                              class="map-header-address map-header-address--loading"
+                            >
+                              <mat-icon class="addr-spin-icon">sync</mat-icon>
+                              Fetching address...
+                            </span>
+                            <span
+                              *ngIf="mapAddress && !isGeocodingAddress"
+                              class="map-header-address"
+                              [matTooltip]="mapAddress"
+                              matTooltipPosition="below"
+                              matTooltipClass="addr-tooltip"
+                            >
+                              <mat-icon class="addr-icon">location_on</mat-icon
+                              >{{ mapAddress }}
+                            </span>
+                          </div>
+                        </div>
+                        <div class="map-header-right">
+                          <button
+                            type="button"
+                            mat-stroked-button
+                            color="warn"
+                            class="close-map-btn"
+                            (click)="onClick_CloseMap()"
+                            title="Close Map"
+                          >
+                            <mat-icon>close</mat-icon>
+                            Close Map
+                          </button>
+                        </div>
+                      </div>
+                      <div class="map-instructions">
+                        <mat-icon>info</mat-icon>
+                        <span
+                          >Click anywhere on the map or drag the pin to set the
+                          location</span
+                        >
+                      </div>
+                      <div id="booking-location-map"></div>
+                      <div class="coord-display" *ngIf="currentMapLat">
+                        <mat-icon>location_on</mat-icon>
+                        <span
+                          >Lat: <strong>{{ currentMapLat }}</strong></span
+                        >
+                        <span class="coord-sep">|</span>
+                        <span
+                          >Lng: <strong>{{ currentMapLng }}</strong></span
+                        >
+                        <a
+                          [href]="
+                            'https://www.google.com/maps?q=' +
+                            currentMapLat +
+                            ',' +
+                            currentMapLng
+                          "
+                          target="_blank"
+                          class="gmaps-link"
+                          mat-button
+                          color="primary"
+                        >
+                          <mat-icon>open_in_new</mat-icon> View in Google Maps
+                        </a>
+                      </div>
+                      <div
+                        class="coord-display coord-placeholder"
+                        *ngIf="!currentMapLat"
+                      >
+                        <mat-icon>location_searching</mat-icon>
+                        <span
+                          >Click or drag the pin to capture coordinates</span
+                        >
+                      </div>
+                    </div> -->
+
+                    <mat-divider class="title-divider mt-2"></mat-divider>
+
+                    <div class="row">
+                      <div class="col-md-6">
+                        <mat-form-field>
+                          <input
+                            matInput
+                            [(ngModel)]="booking.dimension"
+                            formControlName="dimension"
+                            placeholder="Dimension"
+                          />
+                        </mat-form-field>
+                      </div>
+                      <div class="col-md-6">
+                        <mat-form-field>
+                          <input
+                            type="text"
+                            placeholder="Overseas Agent"
+                            formControlName="agent"
+                            aria-label="Agent"
+                            matInput
+                            [matAutocomplete]="autoCompleteAgent"
+                          />
+                          <mat-autocomplete
+                            #autoCompleteAgent="matAutocomplete"
+                            [displayWith]="displayFnAgent"
+                            (optionSelected)="onSelectionAgentChanged($event)"
+                          >
+                            <mat-option
+                              *ngFor="
+                                let agent of filteredbusinessPartner | async
+                              "
+                              [value]="agent"
+                            >
+                              {{ agent.name }}
+                            </mat-option>
+                          </mat-autocomplete>
+                        </mat-form-field>
+                      </div>
+                    </div>
+                    <div class="row">
+                      <div class="col-md-6">
+                        <mat-form-field class="w-100">
+                          <mat-label>Shipping mode</mat-label>
+                          <mat-select
+                            [(ngModel)]="booking.modeID"
+                            formControlName="mode"
+                            name="mode"
+                          >
+                            <mat-option
+                              *ngFor="let mode of modeList"
+                              [value]="mode.ID"
+                              >{{ mode.value }}</mat-option
+                            >
+                          </mat-select>
+                        </mat-form-field>
+                      </div>
+
+                      <div class="col-md-6">
+                        <mat-form-field class="w-100">
+                          <mat-label>Incoterm</mat-label>
+                          <mat-select
+                            [(ngModel)]="booking.incotermID"
+                            formControlName="incoterm"
+                            name="Incoterm"
+                          >
+                            <mat-option
+                              *ngFor="let incoterm of incotermList"
+                              [value]="incoterm.ID"
+                              >{{ incoterm.value }}
+                            </mat-option>
+                          </mat-select>
+                        </mat-form-field>
+                      </div>
+                    </div>
+
+                    <div class="row">
+                      <div class="col-md-6">
+                        <p>
+                          <mat-form-field>
+                            <textarea
+                              matInput
+                              [(ngModel)]="booking.commodity"
+                              formControlName="commodity"
+                              placeholder="Commodity"
+                            ></textarea>
+                          </mat-form-field>
+                        </p>
+                      </div>
+
+                      <div class="col-md-6">
+                        <div class="row">
+                          <div class="col-md-6">
+                            <mat-form-field>
+                              <input
+                                type="text"
+                                placeholder="Broker1"
+                                formControlName="broker2"
+                                aria-label="Broker"
+                                matInput
+                                [matAutocomplete]="autoBroker2"
+                              />
+
+                              <button
+                                matTooltip="clear"
+                                mat-icon-button
+                                matSuffix
+                                *ngIf="bookingDetailForm.get('broker2')?.value"
+                                (click)="clearBroker2()"
+                                aria-label="Clear Broker1"
+                              >
+                                <mat-icon>close</mat-icon>
+                              </button>
+
+                              <mat-autocomplete
+                                #autoBroker2="matAutocomplete"
+                                [displayWith]="displayFnBroker"
+                                (optionSelected)="
+                                  onSelectionBroker2Changed($event)
+                                "
+                              >
+                                <mat-option
+                                  *ngFor="let broker of filteredBroker2 | async"
+                                  [value]="broker"
+                                >
+                                  {{ broker.name }}
+                                </mat-option>
+                              </mat-autocomplete>
+                            </mat-form-field>
+                          </div>
+
+                          <div class="col-md-6">
+                            <mat-form-field>
+                              <input
+                                type="text"
+                                placeholder="Broker2"
+                                formControlName="broker"
+                                aria-label="Broker"
+                                matInput
+                                [matAutocomplete]="autoBroker1"
+                              />
+
+                              <button
+                                matTooltip="clear"
+                                mat-icon-button
+                                matSuffix
+                                *ngIf="bookingDetailForm.get('broker')?.value"
+                                (click)="clearBroker1()"
+                                aria-label="Clear Broker2"
+                              >
+                                <mat-icon>close</mat-icon>
+                              </button>
+
+                              <mat-autocomplete
+                                #autoBroker1="matAutocomplete"
+                                [displayWith]="displayFnBroker"
+                                (optionSelected)="
+                                  onSelectionBrokerChanged($event)
+                                "
+                              >
+                                <mat-option
+                                  *ngFor="let broker of filteredBroker | async"
+                                  [value]="broker"
+                                >
+                                  {{ broker.name }}
+                                </mat-option>
+                              </mat-autocomplete>
+                            </mat-form-field>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="row">
+                      <div class="col-md-6">
+                        <mat-form-field>
+                          <input
+                            matInput
+                            placeholder="Selling Rate"
+                            formControlName="selling"
+                            [(ngModel)]="booking.selling"
+                          />
+                        </mat-form-field>
+                      </div>
+                    </div>
+                    <div class="row">
+                      <div class="col-sm-6">
+                        <mat-form-field>
+                          <input
+                            type="text"
+                            placeholder="Port of Loading (POL)"
+                            formControlName="pol"
+                            aria-label="pol"
+                            matInput
+                            [matAutocomplete]="autoPOL"
+                          />
+                          <mat-autocomplete
+                            #autoPOL="matAutocomplete"
+                            [displayWith]="displayFnPOL"
+                            (optionSelected)="onSelectionPOLChanged($event)"
+                          >
+                            <mat-option
+                              *ngFor="let port of filteredPOL | async"
+                              [value]="port"
+                            >
+                              {{
+                                port.code
+                                  ? port.port + " (" + port.code + ")"
+                                  : port.port
+                              }}
+                            </mat-option>
+                          </mat-autocomplete>
+                        </mat-form-field>
+                      </div>
+                      <div class="col-sm-6">
+                        <mat-form-field class="w-100 mr-1">
+                          <input
+                            [(ngModel)]="booking.etdPOL"
+                            (focus)="etdPOLpicker.open()"
+                            formControlName="etdPOL"
+                            name="etdPOL"
+                            placeholder="ETD POL"
+                            matInput
+                            [matDatepicker]="etdPOLpicker"
+                          />
+                          <mat-datepicker-toggle
+                            matSuffix
+                            [for]="etdPOLpicker"
+                          ></mat-datepicker-toggle>
+                          <mat-datepicker #etdPOLpicker></mat-datepicker>
+                        </mat-form-field>
+                      </div>
+                    </div>
+                    <div class="row">
+                      <div class="col-sm-6">
+                        <mat-form-field>
+                          <input
+                            type="text"
+                            placeholder="Port of Discharge (POD)"
+                            formControlName="pod"
+                            aria-label="pod"
+                            matInput
+                            [matAutocomplete]="autoPOD"
+                          />
+                          <mat-autocomplete
+                            #autoPOD="matAutocomplete"
+                            [displayWith]="displayFnPOD"
+                            (optionSelected)="onSelectionPODChanged($event)"
+                          >
+                            <mat-option
+                              *ngFor="let port of filteredPOD | async"
+                              [value]="port"
+                            >
+                              {{
+                                port.code
+                                  ? port.port + " (" + port.code + ")"
+                                  : port.port
+                              }}
+                            </mat-option>
+                          </mat-autocomplete>
+                        </mat-form-field>
+                      </div>
+                      <div class="col-sm-6">
+                        <mat-form-field class="w-100 mr-1">
+                          <!-- <input
+                            [(ngModel)]="booking.etaPOD"
+                            (focus)="ETAPODpicker.open()"
+                            formControlName="etaPOD"
+                            (dateChange)="onDateEtaPODChange()"
+                            name="etaPOD"
+                            placeholder="ETA POD"
+                            matInput
+                            [matDatepicker]="ETAPODpicker"
+                          /> -->
+                          <input
+                            [(ngModel)]="booking.etaPOD"
+                            (focus)="ETAPODpicker.open()"
+                            formControlName="etaPOD"
+                            name="etaPOD"
+                            placeholder="ETA POD"
+                            matInput
+                            [matDatepicker]="ETAPODpicker"
+                          />
+                          <mat-datepicker-toggle
+                            matSuffix
+                            [for]="ETAPODpicker"
+                          ></mat-datepicker-toggle>
+                          <mat-datepicker #ETAPODpicker> </mat-datepicker>
+                        </mat-form-field>
+                      </div>
+                    </div>
+                    <div class="row">
+                      <div class="col-md-6">
+                        <mat-form-field>
+                          <mat-label>Border</mat-label>
+                          <mat-select
+                            [(ngModel)]="booking.borderID"
+                            formControlName="border"
+                            name="border"
+                          >
+                            <mat-option
+                              *ngFor="let border of borderList"
+                              [(value)]="border.ID"
+                              >{{ border.value }}
+                            </mat-option>
+                          </mat-select>
+                        </mat-form-field>
+                      </div>
+                      <!-- <div class="col-sm-6">
+                        <mat-form-field class="w-100">
+                          <input
+                            id="etaBorder"
+                            name="etaBorder"
+                            (focus)="etaBorderpicker.open()"
+                            [(ngModel)]="booking.ETABorder"
+                            formControlName="etaBorder"
+                            placeholder="ETA Border"
+                            matInput
+                            [matDatepicker]="etaBorderpicker"
+                          />
+                          <mat-datepicker-toggle
+                            matSuffix
+                            [for]="etaBorderpicker"
+                          ></mat-datepicker-toggle>
+                          <mat-datepicker #etaBorderpicker></mat-datepicker>
+                        </mat-form-field>
+                      </div> -->
+                    </div>
+                    <div class="row">
+                      <div class="col-sm-6">
+                        <mat-form-field>
+                          <input
+                            matInput
+                            [(ngModel)]="booking.finalDestination"
+                            formControlName="distination"
+                            placeholder="Final Destination"
+                          />
+                        </mat-form-field>
+                        <!-- <mat-form-field class="w-100 ">
+                                                <mat-label>Final Destination</mat-label>
+                                                <mat-select  [(ngModel)]="booking.distinationID" formControlName="distination"    name="distination">
+                                                    <mat-option *ngFor="let dest of distinationList" [(value)]="dest.ID">
+                                                      {{dest.value}}
+                                                    </mat-option>
+                                                  </mat-select>
+                                        </mat-form-field> -->
+                      </div>
+                      <div class="col-sm-6">
+                        <mat-form-field class="w-100 mr-1">
+                          <input
+                            [(ngModel)]="booking.etaDestination"
+                            (focus)="etaDestinationpicker.open()"
+                            formControlName="etaDestination"
+                            name="etaDestination"
+                            placeholder="ETA Destination"
+                            matInput
+                            [matDatepicker]="etaDestinationpicker"
+                          />
+                          <mat-datepicker-toggle
+                            matSuffix
+                            [for]="etaDestinationpicker"
+                          ></mat-datepicker-toggle>
+                          <mat-datepicker #etaDestinationpicker>
+                          </mat-datepicker>
+                        </mat-form-field>
+                      </div>
+                    </div>
+
+                    <div class="row">
+                      <div class="col-md-6">
+                        <mat-form-field>
+                          <!-- <input
+                            class="w-100"
+                            [(ngModel)]="booking.dem"
+                            (input)="onDemurrageChange($event.target.value)"
+                            formControlName="dem"
+                            matInput
+                            placeholder="Demurrage"
+                          /> -->
+                          <input
+                            class="w-100"
+                            [(ngModel)]="booking.dem"
+                            formControlName="dem"
+                            matInput
+                            placeholder="Demurrage"
+                          />
+                        </mat-form-field>
+                      </div>
+                      <div class="col-md-6">
+                        <mat-form-field class="w-100">
+                          <input
+                            id="demDue"
+                            [(ngModel)]="booking.demDue"
+                            (dateChange)="onDateDemDueChange()"
+                            (focus)="demDueDatepicker.open()"
+                            formControlName="demDue"
+                            name="demDue"
+                            placeholder="Dem Due"
+                            matInput
+                            [matDatepicker]="demDueDatepicker"
+                          />
+                          <mat-datepicker-toggle
+                            matSuffix
+                            [for]="demDueDatepicker"
+                          ></mat-datepicker-toggle>
+                          <mat-datepicker #demDueDatepicker></mat-datepicker>
+                        </mat-form-field>
+                      </div>
+                    </div>
+                    <div class="row">
+                      <div class="col-md-6">
+                        <mat-checkbox
+                          [(ngModel)]="booking.combileDetWithDem"
+                          (change)="onCheckCombileChange($event)"
+                          formControlName="combileDetWithDem"
+                          >With Detention</mat-checkbox
+                        >
+                      </div>
+                    </div>
+                    <div class="row">
+                      <div class="col-md-6">
+                        <mat-form-field class="w-100">
+                          <!-- <input
+                            class="w-100"
+                            matInput
+                            [(ngModel)]="booking.det"
+                            (input)="onDetentionChange($event.target.value)"
+                            formControlName="det"
+                            placeholder="Detention"
+                          /> -->
+                          <input
+                            class="w-100"
+                            matInput
+                            [(ngModel)]="booking.det"
+                            formControlName="det"
+                            placeholder="Detention"
+                          />
+                        </mat-form-field>
+                      </div>
+                      <div class="col-md-6">
+                        <mat-form-field class="w-100">
+                          <input
+                            id="dateDetDue"
+                            name="dateDetDue"
+                            (focus)="dateDetDueDatepicker.open()"
+                            formControlName="dateDetDue"
+                            placeholder="Det Due"
+                            [(ngModel)]="booking.detDue"
+                            matInput
+                            [matDatepicker]="dateDetDueDatepicker"
+                          />
+                          <mat-datepicker-toggle
+                            matSuffix
+                            [for]="dateDetDueDatepicker"
+                          ></mat-datepicker-toggle>
+                          <mat-datepicker
+                            #dateDetDueDatepicker
+                          ></mat-datepicker>
+                        </mat-form-field>
+                      </div>
+                    </div>
+
+                    <div class="row mt-2">
+                      <div class="col-md-6">
+                        <div class="row">
+                          <div class="col-md-6">
+                            <span class="dutyTax-label">Buy Duty & Tax</span>
+                            <div class="radio-group">
+                              <mat-radio-group
+                                class="dutyTax-radio-group"
+                                formControlName="isBuyDutyTax"
+                                [(ngModel)]="booking.isBuyDutyTax"
+                              >
+                                <mat-radio-button
+                                  class="radio-button"
+                                  [value]="true"
+                                  >Yes</mat-radio-button
+                                >
+                                <mat-radio-button
+                                  class="radio-button"
+                                  [value]="false"
+                                  >No</mat-radio-button
+                                >
+                              </mat-radio-group>
+
+                              <mat-radio-group
+                                class="dutyTax-type"
+                                formControlName="isBuyDutyTaxType"
+                                [(ngModel)]="booking.isBuyDutyTaxType"
+                                [hidden]="!booking.isBuyDutyTax"
+                              >
+                                <mat-radio-button
+                                  class="radio-button"
+                                  [value]="true"
+                                  >CKSN</mat-radio-button
+                                >
+                                <mat-radio-button
+                                  class="radio-button ml-4"
+                                  [value]="false"
+                                  >Customer</mat-radio-button
+                                >
+                              </mat-radio-group>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="row">
+                      <div class="col-md-6">
+                        <div class="remarkInput">
+                          <mat-form-field appearance="outline">
+                            <mat-label>Booking Remark</mat-label>
+                            <textarea
+                              matInput
+                              [(ngModel)]="booking.bookingremark"
+                              formControlName="bookingremark"
+                              placeholder="Enter remark here..."
+                              tabindex="11"
+                            ></textarea>
+                            <button
+                              matTooltip="Copy Text"
+                              class="clipboardBtn"
+                              mat-icon-button
+                              (click)="copyToClipboard(booking.bookingremark)"
+                            >
+                              <mat-icon>content_copy</mat-icon>
+                            </button>
+                          </mat-form-field>
+                        </div>
+                      </div>
+                      <div class="col-md-6">
+                        <mat-form-field appearance="outline">
+                          <mat-label>Billing Reason(KPI)</mat-label>
+                          <textarea
+                            matInput
+                            [(ngModel)]="booking.remarks"
+                            formControlName="remark"
+                            placeholder="Reason"
+                            tabindex="12"
+                          ></textarea>
+                          <button
+                            matTooltip="Copy Text"
+                            class="clipboardBtn"
+                            mat-icon-button
+                            (click)="copyToClipboard(booking.remarks)"
+                          >
+                            <mat-icon>content_copy</mat-icon>
+                          </button>
+                        </mat-form-field>
+                      </div>
+                    </div>
+
+                    <!-- <mat-form-field class="w-100">
+                      <input
+                        formControlName="clearance"
+                        [(ngModel)]="booking.clearance"
+                        (focus)="clearancepicker.open()"
+                        name="clearance"
+                        placeholder="Clearance"
+                        matInput
+                        [matDatepicker]="clearancepicker"
+                      />
+                      <mat-datepicker-toggle
+                        matSuffix
+                        [for]="clearancepicker"
+                      ></mat-datepicker-toggle>
+                      <mat-datepicker #clearancepicker></mat-datepicker>
+                    </mat-form-field> -->
+                  </div>
+                </mat-expansion-panel>
+              </mat-accordion>
+            </mat-tab>
+
+            <mat-tab>
+              <ng-template mat-tab-label>
+                <span>Shipping Document</span>
+              </ng-template>
+              <mat-expansion-panel [expanded]="true">
+                <div class="m-1">
+                  <div class="row">
+                    <div class="col-md-6">
+                      <mat-form-field class="w-100">
+                        <mat-label>Permit By</mat-label>
+                        <mat-select
+                          [(ngModel)]="booking.permitByID"
+                          formControlName="permitBy"
+                          name="permitBy"
+                        >
+                          <mat-option
+                            *ngFor="let permitBy of permitByList"
+                            [value]="permitBy.ID"
+                            >{{ permitBy.name }}
+                          </mat-option>
+                        </mat-select>
+                      </mat-form-field>
+
+                      <mat-form-field class="w-100 ml-1">
+                        <input
+                          id="docSubmit"
+                          formControlName="docSubmitDate"
+                          (focus)="docSubmitDatepicker.open()"
+                          [(ngModel)]="booking.docSubmitDate"
+                          name="docSubmit"
+                          placeholder="Document Submit"
+                          matInput
+                          [matDatepicker]="docSubmitDatepicker"
+                        />
+                        <mat-datepicker-toggle
+                          matSuffix
+                          [for]="docSubmitDatepicker"
+                        ></mat-datepicker-toggle>
+                        <mat-datepicker #docSubmitDatepicker></mat-datepicker>
+                      </mat-form-field>
+                      <mat-form-field class="w-100 ml-1">
+                        <input
+                          id="docRLS"
+                          formControlName="docRLSDate"
+                          (focus)="docRLSDatepicker.open()"
+                          name="docRLS"
+                          [(ngModel)]="booking.docRLSDate"
+                          placeholder="Document Release"
+                          matInput
+                          [matDatepicker]="docRLSDatepicker"
+                        />
+                        <mat-datepicker-toggle
+                          matSuffix
+                          [for]="docRLSDatepicker"
+                        ></mat-datepicker-toggle>
+                        <mat-datepicker #docRLSDatepicker></mat-datepicker>
+                      </mat-form-field>
+                      <mat-form-field class="w-100 ml-1">
+                        <input
+                          id="docBroker"
+                          formControlName="docBrokerDate"
+                          (focus)="docBrokerDatepicker.open()"
+                          [(ngModel)]="booking.docBrokerDate"
+                          name="docBroker"
+                          placeholder="Document to Broker"
+                          matInput
+                          [matDatepicker]="docBrokerDatepicker"
+                        />
+                        <mat-datepicker-toggle
+                          matSuffix
+                          [for]="docBrokerDatepicker"
+                        ></mat-datepicker-toggle>
+                        <mat-datepicker #docBrokerDatepicker></mat-datepicker>
+                      </mat-form-field>
+                      <div class="d-flex justify-content-end">
+                        <button
+                          mat-raised-button
+                          color="primary"
+                          (click)="onClick_browseFile($event)"
+                        >
+                          <mat-icon>add</mat-icon>
+                          Add Documentation
+                        </button>
+                        <input
+                          #fileUpload
+                          type="file"
+                          class="input_fileupload--hidden"
+                          (input)="onInput($event)"
+                          multiple
+                          (change)="onFileSelected($event)"
+                        />
+                        <!-- [accept]="accept" -->
+                      </div>
+                    </div>
+                    <div class="col-md-6">
+                      <div class="table-responsive documentContainer">
+                        <div class="loader" [hidden]="invisbleImageLoading">
+                          <svg class="circular" viewBox="25 25 50 50">
+                            <circle
+                              class="path"
+                              cx="50"
+                              cy="50"
+                              r="20"
+                              fill="none"
+                              stroke-width="2"
+                              stroke-miterlimit="10"
+                            />
+                          </svg>
+                        </div>
+                        <table
+                          [hidden]="!invisbleImageLoading"
+                          class="table table-striped"
+                        >
+                          <thead class="thead-dark">
+                            <tr>
+                              <th scope="col">File</th>
+                              <th scope="col">Action</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            <tr *ngFor="let doc of documents">
+                              <!-- <td><img mat-card-image  style="width: 70px !important;height: 70px !important;"  [src]="'data:image/'+doc.ext+';base64,'+doc.file" alt="Unknow source"></td> -->
+                              <td>
+                                <a (click)="onClick_ViewFile(doc)">{{
+                                  doc.fileName
+                                }}</a>
+                              </td>
+                              <td>
+                                <button
+                                  (click)="onClick_deleteDocument(doc)"
+                                  class="btn btn-danger btn-sm"
+                                >
+                                  <i class="material-icons">delete</i>
+                                </button>
+                              </td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </mat-expansion-panel>
+            </mat-tab>
+
+            <mat-tab>
+              <ng-template mat-tab-label>
+                <span>Bill Info</span>
+              </ng-template>
+
+              <div class="mt-4">
+                <button
+                  matTooltip="Add Billing Invoice"
+                  mat-raised-button
+                  color="primary"
+                  class="mb-4"
+                  (click)="onAddBilling($event)"
+                  [disabled]="
+                    billingPermission == undefined || !billingPermission.isAdd
+                  "
+                >
+                  +Add
+                </button>
+
+                <mat-accordion [multi]="true" *ngIf="billingPermission">
+                  <mat-expansion-panel
+                    [disabled]="isDisabled"
+                    class="nav-pills"
+                    *ngFor="let bill of booking.billing"
+                  >
+                    <mat-expansion-panel-header class="billing-item">
+                      <mat-panel-title class="billingTitle">
+                        <span class="billingInvoice color_primary">{{
+                          bill.invoiceNumber ? bill.invoiceNumber : "N/A"
+                        }}</span>
+
+                        <span class="ml-5">{{
+                          bill.billingType != undefined
+                            ? bill.billingType.value
+                            : ""
+                        }}</span>
+
+                        <span
+                          class="ml-1"
+                          *ngIf="bill.billingType != undefined"
+                        >
+                          ({{ bill.billingType.type }})</span
+                        >
+                      </mat-panel-title>
+
+                      <td class="billingStatus">
+                        <p
+                          *ngIf="
+                            bill.billingStatus.code == billingStatusDraftID
+                          "
+                          class="onDraftstatus"
+                        >
+                          {{ bill.billingStatus.value }}
+                        </p>
+                        <p
+                          *ngIf="
+                            bill.billingStatus.code == billingStatusRejecttID
+                          "
+                          class="onRejectstatus"
+                        >
+                          {{ bill.billingStatus.value }}
+                        </p>
+                        <p
+                          *ngIf="
+                            bill.billingStatus.code == billingStatusSubmitID
+                          "
+                          class="onSubmitstatus"
+                        >
+                          {{ bill.billingStatus.value }}
+                        </p>
+                        <p
+                          *ngIf="
+                            bill.billingStatus.code == billingStatusApproveID
+                          "
+                          class="onApprovestatus"
+                        >
+                          {{ bill.billingStatus.value }}
+                        </p>
+                        <p
+                          *ngIf="
+                            bill.billingStatus.code == billingStatusCompleteID
+                          "
+                          class="onCompletestatus"
+                        >
+                          {{ bill.billingStatus.value }}
+                        </p>
+                      </td>
+
+                      <button
+                        matTooltip="Print"
+                        mat-raised-button
+                        type="button"
+                        (click)="onClick_printBilling(billing)"
+                        class="btn btn-info btn-link p-1 mr-4"
+                      >
+                        <i class="material-icons">print</i>
+                      </button>
+
+                      <!-- <button
+                        matTooltip="Delete"
+                        mat-raised-button
+                        type="button"
+                        (click)="onClick_remove(billing)"
+                        class="btn btn-danger btn-link p-0 mr-3"
+                      >
+                        <i class="material-icons">delete</i>
+                      </button> -->
+                    </mat-expansion-panel-header>
+
+                    <app-billing-tag
+                      [billing]="bill"
+                      (billingSaved)="onBillingSaved($event)"
+                      #viewBilling
+                    ></app-billing-tag>
+                  </mat-expansion-panel>
+                </mat-accordion>
+
+                <!-- <div class="row">
+                    <div class="col-md-6">
+                      <mat-form-field class="w-100">
+                        <mat-label>Bill Type</mat-label>
+                        <mat-select
+                          [(ngModel)]="booking.billTypeID"
+                          formControlName="billType"
+                          name="status"
+                        >
+                          <mat-option
+                            *ngFor="let billType of billTypeList"
+                            [value]="billType.ID"
+                            >{{ billType.value }}
+                          </mat-option>
+                        </mat-select>
+                      </mat-form-field>
+                    </div>
+                    <div class="col-md-6">
+                      <mat-form-field class="w-100">
+                        <input
+                          matInput
+                          [(ngModel)]="booking.contractNo"
+                          formControlName="contractNo"
+                          placeholder="Contract No"
+                        />
+                      </mat-form-field>
+                    </div>
+                  </div>
+                  <div class="row">
+                    <div class="col-md-6">
+                      <mat-form-field class="w-100">
+                        <input
+                          id="dateIssue"
+                          [(ngModel)]="booking.dateIssue"
+                          (focus)="dateIssueDatepicker.open()"
+                          name="dateIssue"
+                          placeholder="Date Issue"
+                          formControlName="dateIssue"
+                          matInput
+                          [matDatepicker]="dateIssueDatepicker"
+                        />
+                        <mat-datepicker-toggle
+                          matSuffix
+                          [for]="dateIssueDatepicker"
+                        ></mat-datepicker-toggle>
+                        <mat-datepicker #dateIssueDatepicker></mat-datepicker>
+                      </mat-form-field>
+                    </div>
+                  </div> -->
+              </div>
+            </mat-tab>
+          </mat-tab-group>
+
+          <div class="btnEvent mt-2" *ngIf="!isBilling">
+            <div class="d-flex justify-content-start">
+              <button
+                matTooltip="Print Page"
+                (click)="onClickPrint()"
+                mat-stroked-button
+                color="primary"
+                [disabled]="isEdit == '0' || isSaving"
+                class="button-hover"
+              >
+                <mat-icon class="action-icon">print</mat-icon>
+                Print
+              </button>
+              <button
+                matTooltip="Download"
+                (click)="onClickDownload()"
+                mat-stroked-button
+                class="button-hover ml-3"
+                color="accent"
+                [disabled]="isEdit == '0' || isSaving"
+              >
+                <mat-icon class="action-icon">download</mat-icon>
+                Download
+              </button>
+            </div>
+
+            <div class="d-flex justify-content-end">
+              <button
+                mat-raised-button
+                type="button"
+                routerLink="/bookings"
+                matTooltip="Cancel"
+                class="button-hover"
+              >
+                Cancel
+              </button>
+
+              <button
+                mat-raised-button
+                color="primary"
+                type="button"
+                (click)="onClick_save()"
+                class="ml-3 jenkins-save-btn"
+                [class.is-saving]="isSaving"
+                [disabled]="isSaving"
+                [hidden]="permission.isEdit"
+                [matTooltip]="isSaving ? 'Saving…' : 'Save'"
+              >
+                <span class="jbtn-shimmer"></span>
+                <span class="jbtn-inner">
+                  <mat-icon [hidden]="!isSaving" [class.jbtn-spin]="isSaving"
+                    >autorenew</mat-icon
+                  >
+                  <span>{{ isSaving ? "Saving…" : "Save" }}</span>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

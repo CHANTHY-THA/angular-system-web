@@ -1,0 +1,100 @@
+<div class="main-content p-0 m-0">
+  <div class="container-fluid">
+    <mat-progress-bar
+      [hidden]="!isSaving"
+      mode="indeterminate"
+    ></mat-progress-bar>
+    <form [formGroup]="bizDetailForm">
+      <div class="card p-0 m-0">
+        <div class="card-body">
+          <div class="cardHeader">
+            <div class="d-flex justify-content-start">
+              <h4 class="subHeaderTitle">Fleet Biz Form</h4>
+            </div>
+
+            <button
+              matTooltip="Close form"
+              type="button"
+              class="close square-btn"
+              routerLink="/fleet-bizPartner"
+            >
+              <i class="material-icons">clear</i>
+            </button>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6 title-container">
+                  <span class="main-text">ContainerNo</span>
+                  <h3 class="sub-text">
+                    {{
+                      fleetBiz.container
+                        ? fleetBiz.container.containerNo
+                        : "N/A"
+                    }}
+                  </h3>
+                </div>
+                <div class="col-md-6 title-container">
+                  <span class="main-text">CKSNFile Number</span>
+                  <h3 class="sub-text">
+                    {{
+                      fleetBiz.container
+                        ? fleetBiz.container.booking
+                          ? fleetBiz.container.booking.CKSNFile
+                          : "N/A"
+                        : "N/A"
+                    }}
+                  </h3>
+                </div>
+              </div>
+            </div>
+            <div class="col-md-6"></div>
+          </div>
+
+          <div class="row mt-3">
+            <div class="col-md-6">
+              <mat-form-field>
+                <input
+                  matInput
+                  [(ngModel)]="fleetBiz.plateNo"
+                  placeholder="PlateNo"
+                  formControlName="plateNo"
+                />
+              </mat-form-field>
+            </div>
+
+            <div class="col-md-6">
+              <mat-form-field>
+                <input
+                  matInput
+                  [(ngModel)]="fleetBiz.driverTel"
+                  placeholder="Driver Tel"
+                  formControlName="driverTel"
+                />
+              </mat-form-field>
+            </div>
+          </div>
+          <div class="d-flex justify-content-end">
+            <button
+              mat-raised-button
+              type="button"
+              routerLink="/fleet-bizPartner"
+            >
+              Cancel
+            </button>
+            <button
+              mat-raised-button
+              type="button"
+              color="primary"
+              class="ml-3"
+              (click)="onClickApprove()"
+            >
+              Approve
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

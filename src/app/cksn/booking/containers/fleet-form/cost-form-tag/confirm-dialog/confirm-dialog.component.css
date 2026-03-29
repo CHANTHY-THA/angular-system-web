@@ -1,0 +1,45 @@
+.dialog-container {
+  text-align: center;
+  padding: 20px;
+  border-radius: 12px;
+}
+
+.custom-warning-icon {
+  font-size: 50px;
+  width: 50px;
+  height: 50px;
+  line-height: 50px;
+  color: #f44336;
+}
+
+.dialog-title {
+  font-size: 22px;
+  font-weight: bold;
+  margin: 10px 0;
+  color: #333;
+}
+
+.dialog-message {
+  color: #666;
+  margin-bottom: 15px;
+  font-size: 16px;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: center;
+  gap: 25px;
+  margin-top: 15px;
+}
+
+.message-ask {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  font-size: 15px;
+}
+
+label {
+  cursor: pointer;
+}

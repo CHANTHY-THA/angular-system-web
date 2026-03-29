@@ -1,0 +1,509 @@
+// ─── Card ───────────────────────────────────────────────────────────────────
+
+.card {
+  margin: 0;
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+
+  .card-body {
+    padding: 10px 20px;
+  }
+}
+
+// ─── Keyframe Animations (component-specific) ──────────────────────────────
+
+@keyframes selectionFadeIn {
+  from {
+    opacity: 0;
+    transform: translateX(14px) scale(0.8);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0) scale(1);
+  }
+}
+
+@keyframes selectionPop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.15);
+  }
+  70% {
+    transform: scale(0.95);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes badgePop {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+th,
+.status-button {
+  text-transform: uppercase;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: #344563;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+
+td {
+  font-size: 13px !important;
+  color: #374151;
+}
+
+// ─── Column Widths ─────────────────────────────────────────────────────────
+
+.mat-column-checkbox {
+  width: 40px;
+  min-width: 40px;
+  max-width: 40px;
+  padding: 0 !important;
+  text-align: center !important;
+}
+.mat-column-voucherNo {
+  width: 120px;
+  min-width: 100px;
+  max-width: 130px;
+  white-space: nowrap;
+}
+.mat-column-VoucherRef {
+  width: 160px;
+  min-width: 140px;
+  max-width: 200px;
+  white-space: nowrap;
+}
+.mat-column-paymentTo {
+  width: 250px;
+  min-width: 200px;
+  max-width: 300px;
+}
+
+.payment-to-text {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+// Allow newlines in tooltip
+::ng-deep .multiline-tooltip {
+  white-space: pre-line;
+}
+.mat-column-fullName {
+  width: 120px;
+  min-width: 120px;
+  max-width: 130px;
+  white-space: nowrap;
+}
+.mat-column-voucher_date {
+  width: 95px;
+  min-width: 90px;
+  max-width: 105px;
+  white-space: nowrap;
+}
+.mat-column-modified_by {
+  width: 120px;
+  min-width: 120px;
+  max-width: 130px;
+  white-space: nowrap;
+}
+.mat-column-modified_at {
+  width: 95px;
+  min-width: 90px;
+  max-width: 105px;
+  white-space: nowrap;
+}
+.mat-column-amount {
+  width: 95px;
+  min-width: 90px;
+  max-width: 105px;
+  white-space: nowrap;
+}
+.mat-column-remark {
+  width: 100px;
+  min-width: 80px;
+  max-width: 120px;
+
+  .cell-ellipsis {
+    max-width: 110px;
+  }
+}
+
+.mat-column-status {
+  width: 100px;
+  min-width: 95px;
+  max-width: 110px;
+  padding: 0 6px !important;
+  text-align: center;
+}
+
+.mat-column-action {
+  width: 40px;
+  min-width: 40px;
+  max-width: 40px;
+  text-align: center;
+  padding: 0 !important;
+  white-space: nowrap;
+}
+
+// Modal Styling
+.modal-dialog {
+  max-width: 600px;
+  width: 100%;
+
+  @media (min-width: 576px) {
+    max-width: 600px;
+  }
+}
+
+.modal-content {
+  width: 100%;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e0e0e0;
+
+  .modal-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: #333;
+  }
+
+  .close {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    padding: 4px;
+
+    mat-icon {
+      color: #666;
+    }
+
+    &:hover mat-icon {
+      color: #333;
+    }
+  }
+}
+
+.modal-body {
+  padding: 20px;
+
+  .full-width {
+    width: 100%;
+  }
+}
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 12px 16px;
+  border-top: 1px solid #e0e0e0;
+  gap: 12px;
+
+  .filterBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 10px;
+
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+      line-height: 18px;
+    }
+  }
+}
+
+// ─── Toolbar groups (replace inline gap styles) ──────────────────────────────
+
+.toolbar-search-group {
+  gap: 8px;
+}
+
+.toolbar-right-group {
+  gap: 10px;
+}
+
+// ─── Status update bar always fills its column ───────────────────────────────
+
+.status-update-bar {
+  width: 100%;
+}
+
+// ─── Responsive Design ─────────────────────────────────────────────────────
+
+@media (max-width: 1200px) {
+  mat-table {
+    min-width: 900px;
+  }
+}
+
+@media (max-width: 992px) {
+  mat-table {
+    min-width: 800px;
+  }
+
+  .card .card-body {
+    padding: 10px 12px;
+  }
+}
+
+@media (max-width: 768px) {
+  .tbl-container {
+    height: 58vh;
+  }
+
+  mat-table {
+    min-width: 750px;
+  }
+
+  ::ng-deep .mat-header-cell {
+    padding: 0 6px !important;
+    font-size: 10px !important;
+  }
+
+  ::ng-deep .mat-cell {
+    padding: 0 6px !important;
+    font-size: 12px !important;
+  }
+
+  .card .card-body {
+    padding: 8px 10px;
+  }
+
+  .header-section .page-title {
+    font-size: 15px;
+  }
+
+  // Vertical gap between stacked toolbar rows
+  .toolbar-row {
+    row-gap: 8px;
+  }
+
+  // Right toolbar group stacks below — left-align and fill
+  .toolbar-right-group {
+    width: 100%;
+    justify-content: flex-start !important;
+  }
+
+  // Create button auto width (badge sits beside it)
+  .create-btn {
+    flex-shrink: 0;
+  }
+
+  // Search group fills full width when stacked
+  .toolbar-search-group {
+    width: 100%;
+  }
+
+  // Modal filter fields — stack to full width on tablet portrait
+  .modal-dialog .col-md-6 {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 576px) {
+  .tbl-container {
+    height: 52vh;
+  }
+
+  mat-table {
+    min-width: 620px;
+  }
+
+  .card .card-body {
+    padding: 6px 8px;
+  }
+
+  .header-section .page-title {
+    font-size: 14px;
+  }
+
+  .selection-badge {
+    font-size: 12px;
+    padding: 3px 10px 3px 6px;
+  }
+
+  // Release sticky columns — table scrolls horizontally on phones
+  ::ng-deep .mat-column-checkbox,
+  ::ng-deep .mat-column-voucherNo,
+  ::ng-deep .mat-column-status,
+  ::ng-deep .mat-column-action {
+    position: static !important;
+  }
+
+  // Compact column widths for horizontal scroll
+  .mat-column-voucherNo {
+    min-width: 90px;
+  }
+  .mat-column-VoucherRef {
+    min-width: 110px;
+  }
+  .mat-column-paymentTo {
+    min-width: 140px;
+  }
+  .mat-column-fullName {
+    min-width: 90px;
+  }
+  .mat-column-voucher_date,
+  .mat-column-modified_at {
+    min-width: 80px;
+  }
+  .mat-column-amount {
+    min-width: 80px;
+  }
+  .mat-column-remark {
+    min-width: 80px;
+  }
+  .mat-column-modified_by {
+    min-width: 90px;
+  }
+
+  // Paginator — compact on phones
+  ::ng-deep .mat-paginator-container {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 4px 8px;
+  }
+
+  ::ng-deep .mat-paginator-page-size {
+    margin-right: 0;
+  }
+
+  // Filter modal — full width on phones
+  .modal-dialog {
+    margin: 8px;
+    max-width: calc(100% - 16px);
+  }
+}
+
+// Material Menu Styling
+::ng-deep .mat-menu-panel {
+  min-width: 180px;
+}
+
+::ng-deep .mat-menu-item {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+
+  mat-icon {
+    margin-right: 12px;
+    color: #666;
+  }
+
+  &:hover mat-icon {
+    color: #333;
+  }
+}
+
+.row-action-btn {
+  display: flex;
+  align-items: center;
+}
+
+.action_icon {
+  display: flex;
+  align-items: center;
+  font-size: 18px;
+}
+
+.action_icon,
+.action_text {
+  opacity: 0.8;
+}
+
+/* Menu item hover */
+.mat-menu-item:hover .action_icon,
+.mat-menu-item:hover .action_text {
+  opacity: 1;
+  transform: scale(1.1);
+}
+
+.print-btn:hover .action_icon {
+  opacity: 1;
+  color: #0d47a1;
+}
+
+.edit-btn:hover .action_icon {
+  opacity: 1;
+  color: #1b5e20;
+}
+
+.delete-btn:hover .action_icon {
+  opacity: 1;
+  color: #f44336;
+}
+
+// ─── Spin Utility ───────────────────────────────────────────────────────────
+
+.spin {
+  display: inline-block;
+  animation: spin 0.8s linear infinite;
+}
+
+// ─── Selection Badge ────────────────────────────────────────────────────────
+
+.selection-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #1a73e8, #0d47a1);
+  color: #fff;
+  border-radius: 20px;
+  padding: 4px 14px 4px 8px;
+  font-size: 13px;
+  font-weight: 500;
+  box-shadow: 0 2px 8px rgba(26, 115, 232, 0.35);
+  animation: selectionFadeIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+
+  &.selection-pop {
+    animation: selectionPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
+  .selection-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    opacity: 0.9;
+  }
+
+  .selection-count {
+    font-size: 14px;
+    font-weight: 700;
+    min-width: 14px;
+    text-align: center;
+  }
+
+  .selection-label {
+    font-size: 12px;
+    opacity: 0.85;
+    letter-spacing: 0.3px;
+  }
+}

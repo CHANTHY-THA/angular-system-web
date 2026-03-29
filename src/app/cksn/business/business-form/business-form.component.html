@@ -1,0 +1,281 @@
+<div class="main-content p-0 m-0" [hidden]="!permission.isView">
+  <div class="container-fluid">
+    <mat-progress-bar
+      [hidden]="!isSaving"
+      mode="indeterminate"
+    ></mat-progress-bar>
+    <form [formGroup]="bizDetailForm" (ngSubmit)="onSubmitBizDetail()">
+      <div class="card p-0 m-0">
+        <div class="card-body">
+          <div class="cardHeader">
+            <div class="d-flex justify-content-start">
+              <h4 class="subHeaderTitle">Biz partner form</h4>
+            </div>
+
+            <button
+              matTooltip="Close form"
+              type="button"
+              class="close square-btn"
+              routerLink="/business"
+            >
+              <i class="material-icons">clear</i>
+            </button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <mat-form-field>
+                    <input
+                      matInput
+                      [(ngModel)]="business.name"
+                      placeholder="Name"
+                      formControlName="name"
+                      (ngModelChange)="
+                        business.name =
+                          business.name != undefined ? $event.toUpperCase() : ''
+                      "
+                    />
+                    <mat-error
+                      *ngFor="let validation of validation_messages.name"
+                    >
+                      <mat-error
+                        class="error-message"
+                        *ngIf="
+                          bizDetailForm.get('name').hasError(validation.type) &&
+                          (bizDetailForm.get('name').dirty ||
+                            bizDetailForm.get('name').touched)
+                        "
+                      >
+                        {{ validation.message }}
+                      </mat-error>
+                    </mat-error>
+                  </mat-form-field>
+                </div>
+                <div class="col-md-6">
+                  <mat-form-field>
+                    <input
+                      matInput
+                      [(ngModel)]="business.company"
+                      placeholder="Company"
+                      formControlName="company"
+                      (ngModelChange)="
+                        business.company =
+                          business.company != undefined
+                            ? $event.toUpperCase()
+                            : ''
+                      "
+                    />
+                    <mat-error
+                      *ngFor="let validation of validation_messages.company"
+                    >
+                      <mat-error
+                        class="error-message"
+                        *ngIf="
+                          bizDetailForm
+                            .get('company')
+                            .hasError(validation.type) &&
+                          (bizDetailForm.get('company').dirty ||
+                            bizDetailForm.get('company').touched)
+                        "
+                      >
+                        {{ validation.message }}
+                      </mat-error>
+                    </mat-error>
+                  </mat-form-field>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <mat-form-field>
+                    <input
+                      matInput
+                      [(ngModel)]="business.groupName"
+                      placeholder="Group name"
+                      formControlName="groupName"
+                    />
+                  </mat-form-field>
+                </div>
+                <div class="col-md-6">
+                  <mat-form-field>
+                    <input
+                      matInput
+                      [(ngModel)]="business.groupChatID"
+                      placeholder="Group chat id"
+                      formControlName="groupChatID"
+                    />
+                  </mat-form-field>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-sm-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <mat-form-field>
+                    <input
+                      matInput
+                      [(ngModel)]="business.telephone"
+                      placeholder="Telephone "
+                      formControlName="telephone"
+                    />
+                    <mat-error
+                      *ngFor="let validation of validation_messages.phone"
+                    >
+                      <mat-error
+                        class="error-message"
+                        *ngIf="
+                          bizDetailForm
+                            .get('telephone')
+                            .hasError(validation.type) &&
+                          (bizDetailForm.get('telephone').dirty ||
+                            bizDetailForm.get('telephone').touched)
+                        "
+                      >
+                        {{ validation.message }}
+                      </mat-error>
+                    </mat-error>
+                  </mat-form-field>
+                </div>
+                <div class="col-md-6">
+                  <mat-form-field>
+                    <input
+                      matInput
+                      [(ngModel)]="business.handPhone"
+                      placeholder="HP#"
+                      formControlName="handPhone"
+                    />
+                    <mat-error
+                      *ngFor="let validation of validation_messages.phone"
+                    >
+                      <mat-error
+                        class="error-message"
+                        *ngIf="
+                          bizDetailForm
+                            .get('handPhone')
+                            .hasError(validation.type) &&
+                          (bizDetailForm.get('handPhone').dirty ||
+                            bizDetailForm.get('handPhone').touched)
+                        "
+                      >
+                        {{ validation.message }}
+                      </mat-error>
+                    </mat-error>
+                  </mat-form-field>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-sm-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <mat-form-field>
+                    <input
+                      matInput
+                      [(ngModel)]="business.position"
+                      placeholder="Position"
+                      formControlName="position"
+                    />
+                  </mat-form-field>
+                </div>
+
+                <div class="col-md-6">
+                  <mat-form-field>
+                    <mat-label>Business Type</mat-label>
+                    <mat-select
+                      [(ngModel)]="business.businessTypeID"
+                      formControlName="businessType"
+                    >
+                      <mat-option
+                        *ngFor="let businessType of businessTypeList"
+                        [(value)]="businessType.ID"
+                        >{{ businessType.value }}
+                      </mat-option>
+                    </mat-select>
+                  </mat-form-field>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-sm-6">
+              <mat-form-field class="example-full-width">
+                <input
+                  matInput
+                  placeholder="Email"
+                  [(ngModel)]="business.email"
+                  formControlName="email"
+                />
+                <mat-error *ngFor="let validation of validation_messages.email">
+                  <mat-error
+                    class="error-message"
+                    *ngIf="
+                      bizDetailForm.get('email').hasError(validation.type) &&
+                      (bizDetailForm.get('email').dirty ||
+                        bizDetailForm.get('email').touched)
+                    "
+                  >
+                    {{ validation.message }}
+                  </mat-error>
+                </mat-error>
+              </mat-form-field>
+            </div>
+            <div class="col-sm-6">
+              <mat-form-field>
+                <input
+                  matInput
+                  [(ngModel)]="business.fax"
+                  placeholder="Fax"
+                  formControlName="fax"
+                />
+              </mat-form-field>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-sm-6">
+              <mat-form-field>
+                <input
+                  matInput
+                  id="website"
+                  [(ngModel)]="business.website"
+                  formControlName="website"
+                  name="website"
+                  placeholder="Website"
+                />
+              </mat-form-field>
+            </div>
+            <div class="col-sm-6">
+              <mat-form-field>
+                <input
+                  matInput
+                  [(ngModel)]="business.description"
+                  formControlName="description"
+                  name="description"
+                  id="description"
+                  placeholder="Description"
+                />
+              </mat-form-field>
+            </div>
+          </div>
+          <div class="d-flex justify-content-end">
+            <button
+              mat-raised-button
+              type="submit"
+              [disabled]="!permission.isAdd || isSaving"
+              color="primary"
+            >
+              Save
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

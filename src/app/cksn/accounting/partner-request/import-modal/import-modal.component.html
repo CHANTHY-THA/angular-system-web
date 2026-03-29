@@ -1,0 +1,57 @@
+<h2 mat-dialog-title>{{ data.title }}</h2>
+
+<mat-dialog-content>
+  <div class="file-upload dotted-border">
+    <input
+      matInput
+      type="file"
+      accept=".csv"
+      class="pointer"
+      (change)="onFileSelected($event)"
+    />
+  </div>
+
+  <div class="row mt-2" *ngIf="impSuccess > 0 || impFail > 0">
+    <ng-container *ngIf="impSuccess > 0">
+      <div class="col-sm-7 text-success">
+        Success : {{ impSuccess }} Records
+        <span class="text-info pointer" (click)="exportSuccessEvent()"
+          >(Download Report)</span
+        >
+      </div>
+    </ng-container>
+    <ng-container *ngIf="impFail > 0">
+      <div class="col-sm-7 text-danger">
+        Failed : {{ impFail }} Records
+        <span class="text-info pointer" (click)="exportFailEvent()"
+          >(Download Report)</span
+        >
+      </div>
+    </ng-container>
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="center" class="mt-3">
+  <ng-container *ngIf="importStatus == false">
+    <button mat-button mat-dialog-close>Close</button>
+    <button
+      mat-raised-button
+      color="primary"
+      (click)="onImport()"
+      [disabled]="!selectedFile"
+    >
+      Import
+    </button>
+  </ng-container>
+
+  <ng-container *ngIf="importStatus == true">
+    <button mat-raised-button color="primary" type="button" disabled>
+      <span
+        class="spinner-border spinner-border-sm"
+        role="status"
+        aria-hidden="true"
+      ></span>
+      Importing...
+    </button>
+  </ng-container>
+</mat-dialog-actions>

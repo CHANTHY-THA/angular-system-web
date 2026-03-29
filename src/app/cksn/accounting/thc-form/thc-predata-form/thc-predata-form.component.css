@@ -1,0 +1,53 @@
+.myHeader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+}
+
+table {
+    width: 100%;
+    margin-bottom: 1%;
+}
+
+thead,
+tbody {
+    border: 1px solid rgb(210, 204, 204);
+    border-collapse: collapse;
+}
+
+tr,
+th,
+td {
+    padding: 3px 4px;
+    border: 1px solid rgb(210, 204, 204);
+}
+
+input {
+    width: 100%;
+    border: 1px solid rgb(210, 204, 204);
+}
+
+th {
+    font-size: 12px;
+    font-weight: bold;
+    text-align: center;
+}
+
+.text_center {
+    text-align: center;
+}
+
+.no_color_no_border {
+    border: none;
+    background-color: white;
+}
+
+.no_border {
+    border: none;
+}
+
+.no_color {
+    background-color: white;
+}

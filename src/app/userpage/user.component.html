@@ -1,0 +1,670 @@
+<!-- <div class="main-content">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-md-8">
+        <div class="card">
+          <div class="card-header card-header-icon card-header-rose">
+            <div class="card-icon">
+              <i class="material-icons">perm_identity</i>
+            </div>
+            <h4 class="card-title">Edit Profile -
+              <small class="category">Complete your profile</small>
+            </h4>
+          </div>
+          <div class="card-body">
+            <form>
+              <div class="row">
+                <div class="col-md-5">
+                  <div class="form-group">
+                    <label class="bmd-label-floating">Company (disabled)</label>
+                    <input type="text" class="form-control" disabled>
+                  </div>
+                </div>
+                <div class="col-md-3">
+                  <div class="form-group">
+                    <label class="bmd-label-floating">Username</label>
+                    <input type="text" class="form-control">
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="form-group">
+                    <label class="bmd-label-floating">Email address</label>
+                    <input type="email" class="form-control">
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label class="bmd-label-floating">Fist Name</label>
+                    <input type="text" class="form-control">
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="form-group">
+                    <label class="bmd-label-floating">Last Name</label>
+                    <input type="text" class="form-control">
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="form-group">
+                    <label class="bmd-label-floating">Adress</label>
+                    <input type="text" class="form-control">
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-4">
+                  <div class="form-group">
+                    <label class="bmd-label-floating">City</label>
+                    <input type="text" class="form-control">
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="form-group">
+                    <label class="bmd-label-floating">Country</label>
+                    <input type="text" class="form-control">
+                  </div>
+                </div>
+                <div class="col-md-4">
+                  <div class="form-group">
+                    <label class="bmd-label-floating">Postal Code</label>
+                    <input type="text" class="form-control">
+                  </div>
+                </div>
+              </div>
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="form-group">
+                    <label>About Me</label>
+                    <div class="form-group">
+                      <label class="bmd-label-floating"> Lamborghini Mercy, Your chick she so thirsty, I'm in that two seat Lambo.</label>
+                      <textarea class="form-control" rows="5"></textarea>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <button mat-raised-button type="submit" class="btn btn-rose pull-right">Update Profile</button>
+              <div class="clearfix"></div>
+            </form>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="card card-profile">
+          <div class="card-avatar">
+            <a href="#pablo">
+              <img class="img" src="./assets/img/faces/marc.jpg" />
+            </a>
+          </div>
+          <div class="card-body">
+            <h6 class="card-category text-gray">CEO / Co-Founder</h6>
+            <h4 class="card-title">Alec Thompson</h4>
+            <p class="card-description">
+              Don't be scared of the truth because we need to restart the human foundation in truth And I love you like Kanye loves Kanye I love Rick Owens’ bed design but the back is...
+            </p>
+            <a href="#pablo" class="btn btn-rose btn-round">Follow</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+ -->
+
+<!-- <div class="main-content m-0 p-0">
+  <div class="container-fluid">
+    <div class="card">
+      <mat-progress-bar
+        [hidden]="!isSaving"
+        mode="indeterminate"
+      ></mat-progress-bar>
+      <div class="card-body">
+        <div class="cardHeader">
+          <h4>User Profile</h4>
+          <button
+            matTooltip="Close form"
+            type="button"
+            class="close square-btn"
+            data-dismiss="modal"
+            (click)="goToExit()"
+          >
+            <i class="material-icons">clear</i>
+          </button>
+        </div>
+
+        <form [formGroup]="userDetailForm" (ngSubmit)="updateProfile()">
+          <div class="row">
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <mat-form-field>
+                    <input
+                      matInput
+                      [(ngModel)]="user.lastName"
+                      formControlName="lastName"
+                      name="lastName"
+                      id="lastName"
+                      placeholder="Last Name (En)"
+                    />
+                  </mat-form-field>
+                </div>
+                <div class="col-md-6">
+                  <mat-form-field>
+                    <input
+                      matInput
+                      [(ngModel)]="user.firstName"
+                      formControlName="firstName"
+                      name="firstName"
+                      id="firstName"
+                      placeholder="First Name (En)"
+                    />
+                  </mat-form-field>
+                </div>
+              </div>
+
+              <mat-form-field>
+                <input
+                  matInput
+                  pattern="[^@\s]+@[^@\s]+"
+                  [(ngModel)]="user.email"
+                  formControlName="email"
+                  name="email"
+                  id="email"
+                  placeholder="Email"
+                  required
+                />
+                <mat-error *ngFor="let validation of validation_messages.email">
+                  <mat-error
+                    class="error-message"
+                    *ngIf="
+                      userDetailForm.get('email').hasError(validation.type) &&
+                      (userDetailForm.get('email').dirty ||
+                        userDetailForm.get('email').touched)
+                    "
+                  >
+                    {{ validation.message }}
+                  </mat-error>
+                </mat-error>
+              </mat-form-field>
+
+              <div class="row">
+                <div class="col-md-6">
+                  <mat-form-field>
+                    <mat-label>Gender</mat-label>
+                    <mat-select
+                      [(ngModel)]="user.gender"
+                      formControlName="gender"
+                      name="genderID"
+                      id="genderID"
+                    >
+                      <mat-option
+                        *ngFor="let gender of genderList"
+                        [(value)]="gender.ID"
+                        >{{ gender.value }}
+                      </mat-option>
+                    </mat-select>
+                  </mat-form-field>
+                </div>
+
+                <div class="col-md-6">
+                  <mat-form-field>
+                    <input
+                      id="dob"
+                      [(ngModel)]="user.dob"
+                      formControlName="dob"
+                      name="dob"
+                      placeholder="Date of Birth"
+                      (focus)="picker.open()"
+                      matInput
+                      [matDatepicker]="picker"
+                    />
+                    <mat-datepicker-toggle
+                      matSuffix
+                      [for]="picker"
+                    ></mat-datepicker-toggle>
+                    <mat-datepicker #picker></mat-datepicker>
+                  </mat-form-field>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-6">
+                  <mat-form-field>
+                    <input
+                      matInput
+                      [(ngModel)]="user.telephone1"
+                      pattern="^\+?[0-9]{3}-?[0-9]{6,12}$"
+                      value="000000000"
+                      formControlName="telephone1"
+                      name="telephone1"
+                      id="telephone1"
+                      placeholder="Telephone 1"
+                    />
+                    <mat-error
+                      *ngFor="let validation of validation_messages.phone"
+                    >
+                      <mat-error
+                        class="error-message"
+                        *ngIf="
+                          userDetailForm
+                            .get('telephone1')
+                            .hasError(validation.type) &&
+                          (userDetailForm.get('telephone1').dirty ||
+                            userDetailForm.get('telephone1').touched)
+                        "
+                      >
+                        {{ validation.message }}
+                      </mat-error>
+                    </mat-error>
+                  </mat-form-field>
+                </div>
+
+                <div class="col-md-6">
+                  <mat-form-field>
+                    <input
+                      matInput
+                      [(ngModel)]="user.telephone2"
+                      pattern="^\+?[0-9]{3}-?[0-9]{6,12}$"
+                      value="000000000"
+                      formControlName="telephone2"
+                      name="telephone2"
+                      id="telephone2"
+                      placeholder="Telephone 2"
+                    />
+                    <mat-error
+                      *ngFor="let validation of validation_messages.phone"
+                    >
+                      <mat-error
+                        class="error-message"
+                        *ngIf="
+                          userDetailForm
+                            .get('telephone2')
+                            .hasError(validation.type) &&
+                          (userDetailForm.get('telephone2').dirty ||
+                            userDetailForm.get('telephone2').touched)
+                        "
+                      >
+                        {{ validation.message }}
+                      </mat-error>
+                    </mat-error>
+                  </mat-form-field>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-6">
+                  <mat-form-field>
+                    <mat-label>Position</mat-label>
+                    <mat-select
+                      [(ngModel)]="user.positionID"
+                      formControlName="positionID"
+                      name="positionID"
+                      id="positionID"
+                      disabled
+                    >
+                      <mat-option
+                        *ngFor="let type of positionTypeList"
+                        [(value)]="type.ID"
+                        >{{ type.value }}
+                      </mat-option>
+                    </mat-select>
+                  </mat-form-field>
+                </div>
+                <div class="col-md-6">
+                  <mat-form-field>
+                    <mat-label>Office</mat-label>
+                    <mat-select
+                      [(ngModel)]="user.officeID"
+                      formControlName="officeID"
+                      name="officeID"
+                      id="officeID"
+                      disabled
+                    >
+                      <mat-option
+                        *ngFor="let type of officeList"
+                        [value]="type.ID"
+                        >{{ type.Name }}
+                      </mat-option>
+                    </mat-select>
+                  </mat-form-field>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-6">
+                  <mat-form-field>
+                    <input
+                      disabled
+                      id="dateofjoin"
+                      [(ngModel)]="user.dateJoined"
+                      formControlName="dateJoined"
+                      (focus)="pickerDateJoin.open()"
+                      (dateChange)="onDateJoinChange()"
+                      name="dateJoined"
+                      placeholder="Date of Join"
+                      matInput
+                      [matDatepicker]="pickerDateJoin"
+                    />
+                    <mat-datepicker-toggle
+                      matSuffix
+                      [for]="pickerDateJoin"
+                    ></mat-datepicker-toggle>
+                    <mat-datepicker #pickerDateJoin></mat-datepicker>
+                  </mat-form-field>
+                </div>
+                <div class="col-md-6">
+                  <mat-form-field>
+                    <input
+                      matInput
+                      [(ngModel)]="lengthOfService"
+                      formControlName="lengthOfService"
+                      name="user.lengthOfService"
+                      id="lengthOfService"
+                      placeholder="Length of service"
+                    />
+                  </mat-form-field>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <mat-form-field>
+                    <mat-label>Department</mat-label>
+                    <mat-select
+                      [(ngModel)]="departmentID"
+                      formControlName="departmentID"
+                      name="departmentID"
+                      disabled
+                    >
+                      <mat-option
+                        *ngFor="let type of departmentList"
+                        [value]="type.ID"
+                        >{{ type.name }}</mat-option
+                      >
+                    </mat-select>
+                  </mat-form-field>
+                </div>
+
+                <div class="col-md-6">
+                  <mat-form-field class="w-100">
+                    <mat-label>Group</mat-label>
+                    <mat-select
+                      [(ngModel)]="user.groupID"
+                      formControlName="groupID"
+                      name="groupID"
+                      disabled
+                    >
+                      <mat-option
+                        *ngFor="let type of groupList"
+                        [value]="type.ID"
+                        >{{ type.group }}</mat-option
+                      >
+                    </mat-select>
+                  </mat-form-field>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-6">
+                  <mat-form-field>
+                    <input
+                      matInput
+                      [(ngModel)]="user.streetNo"
+                      formControlName="streetNo"
+                      name="streetNo"
+                      id="streetNo"
+                      placeholder="Street No"
+                    />
+                  </mat-form-field>
+                </div>
+                <div class="col-md-6">
+                  <mat-form-field>
+                    <input
+                      matInput
+                      [(ngModel)]="user.homeNo"
+                      formControlName="homeNo"
+                      name="homeNo"
+                      id="homeNo"
+                      placeholder="HomeNo"
+                    />
+                  </mat-form-field>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-6">
+                  <mat-form-field>
+                    <input
+                      matInput
+                      [(ngModel)]="user.village"
+                      formControlName="village"
+                      name="village"
+                      id="village"
+                      placeholder="Village"
+                    />
+                  </mat-form-field>
+                </div>
+
+                <div class="col-md-6">
+                  <mat-form-field>
+                    <input
+                      matInput
+                      [(ngModel)]="user.commune"
+                      formControlName="commune"
+                      name="commune"
+                      id="commune"
+                      placeholder="Commune"
+                    />
+                  </mat-form-field>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col-md-6">
+                  <mat-form-field>
+                    <input
+                      matInput
+                      [(ngModel)]="user.district"
+                      formControlName="district"
+                      name="district"
+                      id="district"
+                      placeholder="District"
+                    />
+                  </mat-form-field>
+                </div>
+                <div class="col-md-6">
+                  <mat-form-field>
+                    <input
+                      matInput
+                      id="province"
+                      [(ngModel)]="user.province"
+                      formControlName="province"
+                      name="province"
+                      id="province"
+                      placeholder="Province"
+                    />
+                  </mat-form-field>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end">
+            <button mat-raised-button type="submit" color="primary">
+              Update
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div> -->
+
+<div class="main-content m-0 p-0">
+  <div class="loader" [hidden]="inviableLoading">
+    <svg class="circular" viewBox="25 25 50 50">
+      <circle class="path" cx="50" cy="50" r="20" fill="none" stroke-width="2" stroke-miterlimit="10" />
+    </svg>
+  </div>
+  <div class="container-fluid" [hidden]="!inviableLoading">
+    <div class="profile-container">
+      <div class="row">
+        <div class="col-md-3">
+          <div class="image-card">
+            <div class="profile-image">
+              <!-- Profile Image Upload -->
+              <div class="user-profile">
+                <div class="image-upload-container" (click)="fileInput.click()">
+                  <div class="avatar-wrapper">
+                    <!-- Loading spinner -->
+                    <div class="image-spinner" *ngIf="imageLoading">
+                      <mat-spinner diameter="40"></mat-spinner>
+                    </div>
+
+                    <!-- Profile image -->
+                    <img *ngIf="!imageLoading" [src]="previewUrl || './assets/img/male-user-profile.png'"
+                      class="preview-image" />
+
+                    <!-- Camera overlay (hover effect) -->
+                    <div class="avatar-overlay">
+                      <i class="material-icons">photo_camera</i>
+                      <span>Update</span>
+                    </div>
+                  </div>
+
+                  <input type="file" #fileInput hidden accept="image/jpeg,image/png" (change)="onSelectImage($event)" />
+                </div>
+
+                <div class="user-info">
+                  <p class="name">{{ user.lastName }} {{ user.firstName }}</p>
+                  <p class="dob">{{ user.dob | date : "dd-MMM-yyyy" }}</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-9">
+          <div class="profile-card">
+            <h3 class="profile-info">User Information</h3>
+            <form class="profile-form" (ngSubmit)="updateProfile()">
+              <div class="row">
+                <div class="col">
+                  <label>First Name</label>
+                  <input type="text" [(ngModel)]="user.firstName" name="fullname" disabled />
+                </div>
+                <div class="col">
+                  <label>Last Name</label>
+                  <input type="text" [(ngModel)]="user.lastName" name="nickname" disabled />
+                </div>
+
+                <div class="col">
+                  <label>Department</label>
+                  <input type="text" [value]="user.group?.department?.name" name="department" disabled />
+                </div>
+                <div class="col">
+                  <label>Position</label>
+                  <input type="text" [value]="user.position?.value" name="position" disabled />
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col">
+                  <label>Gender</label>
+                  <select [(ngModel)]="user.gender" name="gender">
+                    <option value="Female">Female</option>
+                    <option value="Male">Male</option>
+                  </select>
+                </div>
+
+                <div class="col">
+                  <label for="dob">Date of Birth</label>
+                  <input type="date" id="dob" name="dob" [(ngModel)]="user.dob" required />
+                </div>
+
+                <div class="col">
+                  <label>Join Date</label>
+                  <input type="date" [value]="user.dateJoined" name="dateJoined" disabled />
+                </div>
+
+                <div class="col">
+                  <label>Duration</label>
+                  <input type="text" [(ngModel)]="lengthOfService" name="duration" disabled />
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col">
+                  <label>Company Email</label>
+                  <input type="text" [(ngModel)]="user.email" name="company email" disabled />
+                </div>
+                <div class="col">
+                  <label>Personal Email</label>
+                  <input type="text" [(ngModel)]="user.personalEmail" name="personal email" />
+                </div>
+
+                <div class="col">
+                  <label>Primary Phone</label>
+                  <input type="text" [(ngModel)]="user.telephone1" name="primary phone" />
+                </div>
+                <div class="col">
+                  <label>Secondary Phone</label>
+                  <input type="text" [(ngModel)]="user.telephone2" name="secondary phone" />
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col">
+                  <label>ID Card</label>
+                  <input type="text" [(ngModel)]="user.nationalIDCard" name="id card" />
+                </div>
+                <div class="col">
+                  <label>Street No</label>
+                  <input type="text" [(ngModel)]="user.streetNo" name="streetNo" />
+                </div>
+                <div class="col">
+                  <label>Home No</label>
+                  <input type="text" [(ngModel)]="user.homeNo" name="homeNo" />
+                </div>
+                <div class="col">
+                  <label>Village</label>
+                  <input type="text" [(ngModel)]="user.village" name="village" />
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="col">
+                  <label>Commune</label>
+                  <input type="text" [(ngModel)]="user.commune" name="commune" />
+                </div>
+                <div class="col">
+                  <label>District</label>
+                  <input type="text" [(ngModel)]="user.district" name="district" />
+                </div>
+                <div class="col">
+                  <label>City</label>
+                  <input type="text" [(ngModel)]="user.city" name="city" />
+                </div>
+                <div class="col">
+                  <label>Province</label>
+                  <input type="text" [(ngModel)]="user.province" name="province" />
+                </div>
+              </div>
+
+              <div class="btn-action">
+                <button class="btn-update" mat-raised-button type="submit" color="primary">
+                  Update
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

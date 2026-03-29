@@ -1,0 +1,42 @@
+.card {
+  margin: 0;
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+
+  .card-body {
+    padding: 10px 20px;
+  }
+}
+
+th {
+  text-transform: uppercase;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  color: #344563;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+
+td {
+  font-size: 13px !important;
+  color: #374151;
+}
+
+.mat-column-Action {
+  width: 80px;
+  min-width: 80px;
+  max-width: 80px;
+  text-align: center;
+}
+
+.button-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.2s ease;
+}
+
+.khmer-font {
+  font-size: 15px !important;
+}

@@ -1,0 +1,73 @@
+.tbl-thcrequest {
+    height: 66vh;
+}
+
+table {
+    width: 100%;
+}
+
+/* .subHeaderTitle {
+    font-size: 15px;
+} */
+
+/* td {
+    font-size: 12px;
+} */
+.searchBar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border: 1px solid rgb(158, 153, 153);
+    border-radius: 2px;
+    padding: 3px;
+}
+
+.searchBtn {
+    margin-top: 1px;
+}
+
+.clearbtn {
+    width: 20%;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+}
+
+.searchIcon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 20px;
+    width: 20px;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+}
+
+.mat-row:hover {
+    background: whitesmoke;
+}
+
+.action_button {
+    display: flex;
+    align-items: center;
+}
+
+.action_icon {
+    display: flex;
+    align-items: center;
+    font-size: 18px;
+}
+
+.mat_manu_icon {
+    font-size: 20px;
+    color: gray;
+}
+
+.mat_manu_icon:hover {
+    color: black;
+}

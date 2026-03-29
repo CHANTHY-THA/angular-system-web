@@ -1,0 +1,57 @@
+table {
+  width: 100%;
+}
+
+tbody {
+  border: 1px solid rgb(210, 204, 204);
+  border-collapse: collapse;
+}
+
+th {
+  font-size: 13px;
+}
+
+th,
+td {
+  padding: 3px 4px;
+  border: 1px solid rgb(210, 204, 204);
+}
+
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card:hover {
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3) !important;
+  transform: translate3d(0, 0, 0);
+  transition: 0.4s cubic-bezier(0.25, 0.8, 0.25, 1),
+      box-shadow 280ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.no_color {
+  background-color: white;
+}
+
+.text_center {
+  text-align: center;
+}
+
+.text_end {
+  text-align: end;
+}
+
+.tableInput {
+  width: 100%;
+  padding: 1px 0px;
+  border: 1px solid rgb(210, 204, 204);
+}
+
+.khmerText {
+  font-family: "Khmer Os Battambang";
+}
+
+#rowDutyTaxService:hover {
+  background: whitesmoke;
+}

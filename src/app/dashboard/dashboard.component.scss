@@ -1,0 +1,91 @@
+// ─── Keyframe Animations ────────────────────────────────────────────────────
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes rowSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+// ─── Stat Cards (staggered) ──────────────────────────────────────────────────
+
+.col-md-3 .card {
+  animation: fadeInDown 0.4s ease-out both;
+}
+
+.col-md-3:nth-child(1) .card { animation-delay: 0ms; }
+.col-md-3:nth-child(2) .card { animation-delay: 80ms; }
+.col-md-3:nth-child(3) .card { animation-delay: 160ms; }
+.col-md-3:nth-child(4) .card { animation-delay: 240ms; }
+
+// ─── Table Cards ─────────────────────────────────────────────────────────────
+
+.col-md-6 .card {
+  animation: fadeInDown 0.4s ease-out 0.2s both;
+}
+
+// ─── Table Container ─────────────────────────────────────────────────────────
+
+.table-responsive {
+  animation: fadeInUp 0.35s ease-out 0.3s both;
+}
+
+// ─── Row Stagger ─────────────────────────────────────────────────────────────
+
+tr.row-animate {
+  animation: rowSlideIn 0.28s ease-out both;
+}
+
+@for $i from 1 through 5 {
+  tr.row-animate:nth-child(#{$i}) {
+    animation-delay: #{300 + ($i - 1) * 60}ms;
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+
+.card:hover {
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3) !important;
+  transform: translate3d(0, 0, 0);
+  transition: 0.4s cubic-bezier(0.25, 0.8, 0.25, 1),
+    box-shadow 280ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.hover-text {
+  position: absolute;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.7);
+  color: white;
+  width: 100%;
+  padding: 12px;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(100%);
+  transition: all 0.3s ease;
+}

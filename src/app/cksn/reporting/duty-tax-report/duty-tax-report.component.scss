@@ -1,0 +1,335 @@
+// ─── Design Tokens ─────────────────────────────────────────────────────────
+
+$primary:        #2c7be5;
+$primary-light:  #e8f4fd;
+$primary-border: #bee3f8;
+$success:        #28a745;
+$info:           #17a2b8;
+$header-bg:      #f1f5fb;
+$header-color:   #344563;
+$border-color:   #d0dbe8;
+$hover-bg:       #edf2fb;
+$even-row-bg:    #f8fafd;
+$text-muted:     #6c757d;
+$card-shadow:    0 2px 12px rgba(0, 0, 0, 0.08);
+
+// ─── Keyframe Animations ───────────────────────────────────────────────────
+
+@keyframes badgePop {
+  0%   { transform: scale(1); }
+  50%  { transform: scale(1.2); }
+  100% { transform: scale(1); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+// ─── Card ───────────────────────────────────────────────────────────────────
+
+.card {
+  margin: 0;
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+}
+
+.table-card {
+  border: none !important;
+  box-shadow: $card-shadow !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+}
+
+// ─── Page Title ─────────────────────────────────────────────────────────────
+
+.page-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+
+  h4 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: $header-color;
+  }
+
+  .page-title-icon {
+    color: $primary;
+    font-size: 22px;
+    width: 22px;
+    height: 22px;
+  }
+}
+
+// ─── Duration Chip Strip ────────────────────────────────────────────────────
+
+.step-chip-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 4px;
+}
+
+.duration-chip-strip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  margin-bottom: 6px;
+}
+
+.duration-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 14px;
+  border: 1px solid $border-color;
+  border-radius: 20px;
+  background: transparent;
+  font-size: 12px;
+  font-weight: 500;
+  color: $text-muted;
+  cursor: pointer;
+  transition:
+    border-color 0.18s ease,
+    color 0.18s ease,
+    background-color 0.18s ease;
+
+  .chip-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    border: 2px solid currentColor;
+    flex-shrink: 0;
+    transition: background-color 0.18s ease;
+  }
+
+  &.active {
+    background-color: $primary-light;
+    border-color: $primary;
+    color: $primary;
+
+    .chip-dot {
+      background-color: $primary;
+      border-color: $primary;
+    }
+  }
+
+  &:hover:not(.active) {
+    border-color: $primary-border;
+    color: $primary;
+  }
+}
+
+.range-hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  color: $text-muted;
+
+  .range-icon {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+    color: $primary;
+  }
+}
+
+.field-icon {
+  font-size: 18px;
+  color: $text-muted;
+  opacity: 0.6;
+}
+
+.prefix-icon {
+  margin-right: 4px;
+}
+
+// ─── Checkbox + Field ────────────────────────────────────────────────────────
+
+.filterCKSNFile {
+  display: flex;
+  align-items: center;
+
+  .cksn-checkbox {
+    margin-bottom: 8px;
+    flex-shrink: 0;
+  }
+}
+
+// ─── Record Badge ────────────────────────────────────────────────────────────
+
+.record-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background-color: $primary-light;
+  border: 1px solid $primary-border;
+  border-radius: 20px;
+  padding: 4px 14px;
+  font-size: 13px;
+  font-weight: 500;
+  color: $primary;
+  margin-right: auto;
+  transition: transform 0.2s ease;
+
+  .record-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+  }
+}
+
+.record-badge-pop {
+  animation: badgePop 0.4s ease-out;
+}
+
+// ─── Buttons ────────────────────────────────────────────────────────────────
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: none;
+  border-radius: 6px;
+  padding: 6px 18px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    transform 0.18s ease,
+    box-shadow 0.18s ease,
+    opacity 0.18s ease;
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    transform: none !important;
+    box-shadow: none !important;
+  }
+}
+
+.btn-info:not(:disabled):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(23, 162, 184, 0.4);
+}
+
+.btn-success:not(:disabled):hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(40, 167, 69, 0.4);
+}
+
+.btn-icon {
+  font-size: 16px;
+  width: 16px;
+  height: 16px;
+}
+
+.spin {
+  display: inline-block;
+  animation: spin 0.8s linear infinite;
+}
+
+// ─── Table Container ─────────────────────────────────────────────────────────
+
+.tbl-container {
+  overflow: auto;
+  max-height: 600px;
+  scroll-behavior: smooth;
+}
+
+// ─── Table Styles ─────────────────────────────────────────────────────────────
+
+::ng-deep #dutyTaxReport {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+
+  thead tr {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+  }
+
+  th {
+    font-size: 13px !important;
+    font-weight: 600;
+    background-color: $header-bg;
+    color: $header-color;
+    white-space: nowrap;
+    padding: 10px 14px !important;
+    border-bottom: 2px solid $border-color !important;
+  }
+
+  td {
+    font-size: 13px;
+    padding: 8px 14px !important;
+    vertical-align: middle !important;
+    white-space: nowrap;
+    max-width: 250px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: default;
+    border-bottom: 1px solid #f0f0f0 !important;
+
+    &[title]:hover {
+      cursor: help;
+    }
+  }
+
+  tbody tr {
+    transition: background-color 0.15s ease;
+
+    &:hover {
+      background-color: $hover-bg;
+    }
+
+    &:nth-child(even) {
+      background-color: $even-row-bg;
+    }
+  }
+}
+
+// ─── Row Stagger Animation ────────────────────────────────────────────────────
+
+::ng-deep .row-animate {
+  opacity: 0;
+  animation: rowSlideIn 0.3s ease-out forwards;
+  animation-delay: var(--row-delay, 0ms);
+}
+
+// ─── No Results State ─────────────────────────────────────────────────────────
+
+.no-result-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 48px 24px;
+  margin-top: 8px;
+  background: #fff;
+  border-radius: 8px;
+  box-shadow: $card-shadow;
+  animation: fadeIn 0.3s ease-out;
+
+  .no-result-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+    color: #c5cdd8;
+    margin-bottom: 12px;
+  }
+
+  p {
+    color: $text-muted;
+    font-size: 14px;
+    margin: 0;
+  }
+}

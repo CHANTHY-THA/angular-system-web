@@ -1,0 +1,84 @@
+.card {
+  margin: 0;
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+
+  .card-body {
+    padding: 10px 20px;
+  }
+}
+
+th {
+  text-transform: uppercase;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: #344563;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+
+td {
+  font-size: 13px !important;
+  color: #374151;
+}
+
+.action_button {
+  display: flex;
+  align-items: center;
+}
+
+.action_icon {
+  display: flex;
+  align-items: center;
+  font-size: 18px;
+}
+
+// ─── Table Width ─────────────────────────────────────────────────────────────
+
+table {
+  min-width: 800px;
+}
+
+@media (max-width: 768px) {
+  table {
+    min-width: 600px;
+  }
+}
+
+// ─── Column Widths ───────────────────────────────────────────────────────────
+
+.mat-column-No {
+  width: 50px;
+  min-width: 50px;
+  max-width: 50px;
+}
+
+.mat-column-type {
+  width: 120px;
+  min-width: 120px;
+  max-width: 120px;
+  white-space: nowrap;
+}
+
+.mat-column-cost {
+  width: 140px;
+  min-width: 140px;
+  max-width: 140px;
+  white-space: nowrap;
+}
+
+.mat-column-Acc_code {
+  width: 130px;
+  min-width: 130px;
+  max-width: 130px;
+  white-space: nowrap;
+}
+
+.mat-column-action {
+  width: 60px;
+  min-width: 60px;
+  max-width: 60px;
+  text-align: center;
+  white-space: nowrap;
+}

@@ -1,0 +1,204 @@
+<div class="main-content p-0 m-0" [hidden]="!permission.isView">
+  <div class="loader" [hidden]="inviableLoading">
+    <svg class="circular" viewBox="25 25 50 50">
+      <circle
+        class="path"
+        cx="50"
+        cy="50"
+        r="20"
+        fill="none"
+        stroke-width="2"
+        stroke-miterlimit="10"
+      />
+    </svg>
+  </div>
+  <div class="container-fluid" [hidden]="!inviableLoading">
+    <div class="row">
+      <div class="col-md-12">
+        <div class="card m-0">
+          <div class="card-body">
+            <div class="d-flex justify-content-start">
+              <h4 class="subHeaderTitle">THC Predata</h4>
+              <div style="margin-top: -8px">
+                <button
+                  matTooltip="THC Predata Menu"
+                  mat-icon-button
+                  [matMenuTriggerFor]="menu"
+                  aria-label="Example icon-button with a menu"
+                >
+                  <mat-icon>more_vert</mat-icon>
+                </button>
+                <mat-menu #menu="matMenu">
+                  <button mat-menu-item routerLink="/thc-predata-form">
+                    <mat-icon>dialpad</mat-icon>
+                    <span>New</span>
+                  </button>
+                </mat-menu>
+              </div>
+            </div>
+
+            <div class="row header">
+              <div class="searchBar col-md-2">
+                <input
+                  class="searchBtn"
+                  matInput
+                  type="search"
+                  placeholder="search"
+                  name="criterial"
+                  aria-label="Search"
+                  (keyup)="applyFilter($event.target.value)"
+                  (keyup.enter)="onClick_Search(criterial)"
+                  [(ngModel)]="criterial"
+                />
+
+                <div class="clearbtn">
+                  <button
+                    type="button"
+                    class="close mr-1"
+                    (click)="refreshData(refresh)"
+                    *ngIf="criterial"
+                    aria-label="Clear"
+                    (click)="criterial = ''"
+                  >
+                    <i class="material-icons" style="font-size: 15px">clear</i>
+                  </button>
+
+                  <button
+                    mat-icon-button
+                    class="searchIcon"
+                    [disabled]="!criterial"
+                  >
+                    <mat-icon
+                      style="font-size: 17px"
+                      (click)="onClick_Search(criterial)"
+                      >search
+                    </mat-icon>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="tbl-thcrequest table-responsive">
+              <table
+                mat-table
+                #tblThcPredata
+                [(dataSource)]="dataSourceThcPredata"
+              >
+                <!-- <ng-container matColumnDef="No">
+                  <th mat-header-cell class="text-primary" *matHeaderCellDef>
+                    No
+                  </th>
+                  <td
+                    mat-cell
+                    matRipple
+                    *matCellDef="let element; let i = index"
+                  >
+                    {{ i + 1 }}
+                  </td>
+                </ng-container> -->
+
+                <ng-container matColumnDef="Carrier">
+                  <th mat-header-cell class="text-primary" *matHeaderCellDef>
+                    Carrier Name
+                  </th>
+                  <td mat-cell matRipple *matCellDef="let element">
+                    {{ element.carrier.name }}
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="CreatedDate">
+                  <th mat-header-cell class="text-primary" *matHeaderCellDef>
+                    Created Date
+                  </th>
+                  <td mat-cell matRipple *matCellDef="let element">
+                    {{ element.createdDate }}
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="modifyDate">
+                  <th mat-header-cell class="text-primary" *matHeaderCellDef>
+                    Modify Date
+                  </th>
+                  <td mat-cell matRipple *matCellDef="let element">
+                    {{ element.modifyDate }}
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="lastmodify_by">
+                  <th mat-header-cell class="text-primary" *matHeaderCellDef>
+                    Modify By
+                  </th>
+                  <td mat-cell matRipple *matCellDef="let element">
+                    {{ element.lastmodify_by }}
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="Action">
+                  <th
+                    mat-header-cell
+                    class="text-primary text-center"
+                    *matHeaderCellDef
+                  >
+                    Actions
+                  </th>
+                  <td mat-cell *matCellDef="let element">
+                    <div class="d-flex justify-content-center">
+                      <button
+                        button
+                        mat-button
+                        [matMenuTriggerFor]="beforeMenu"
+                      >
+                        <mat-icon class="mat_manu_icon">more_vert</mat-icon>
+                      </button>
+                      <mat-menu #beforeMenu="matMenu" xPosition="before">
+                        <button
+                          mat-menu-item
+                          (click)="onClick_edit(element)"
+                          [hidden]="!permission.isUpdate"
+                          class="action_button"
+                        >
+                          <mat-icon class="action_icon">edit</mat-icon>
+                          <span>Edit</span>
+                        </button>
+                        <button
+                          mat-menu-item
+                          (click)="onClick_remove(element)"
+                          [hidden]="!permission.isDelete"
+                          class="action_button"
+                        >
+                          <mat-icon class="action_icon">delete</mat-icon>
+                          <span>Delete</span>
+                        </button>
+                      </mat-menu>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <tr
+                  mat-header-row
+                  *matHeaderRowDef="displayedColumns; sticky: true"
+                ></tr>
+                <tr
+                  class="mat-row"
+                  mat-row
+                  *matRowDef="let row; columns: displayedColumns"
+                ></tr>
+                <tr class="mat-row" *matNoDataRow>
+                  <td class="mat-cell text-center" colspan="5">No Record</td>
+                </tr>
+              </table>
+            </div>
+            <mat-paginator
+              [length]="pageLength"
+              [pageSize]="pageSize"
+              [pageSizeOptions]="pageSizeOptions"
+              showFirstLastButtons
+              (page)="paginatorEvent($event)"
+            >
+            </mat-paginator>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

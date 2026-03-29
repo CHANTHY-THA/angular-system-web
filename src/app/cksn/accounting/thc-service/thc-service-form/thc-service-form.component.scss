@@ -1,0 +1,105 @@
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+tbody,
+th,
+td {
+  border: 1px solid rgb(210, 204, 204);
+}
+
+thead tr th {
+  font-size: 13px !important;
+  padding: 6px 6px !important;
+  font-weight: bold;
+}
+
+tbody tr td {
+  padding: 5px 5px !important;
+}
+
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.input-row {
+  background-color: #ffffff !important;
+}
+
+.input-row:hover {
+  background-color: #ffffff !important;
+}
+
+table td input {
+  width: 100%;
+  padding: 5px 5px;
+  box-sizing: border-box;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: white;
+}
+
+table td input:focus,
+.currency-input.focused {
+  box-shadow: 0 0 5px rgba(63, 81, 181, 0.3);
+  border-color: #1a73e8;
+}
+
+.no_color_no_border {
+  border: none;
+  background-color: white;
+}
+
+.no_border {
+  border: none;
+}
+
+.no_color {
+  background-color: white;
+}
+
+.no-spinner::-webkit-outer-spin-button,
+.no-spinner::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.no-spinner {
+  -moz-appearance: textfield;
+}
+
+.square-btn {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 35px;
+  height: 35px;
+  border: 1px solid #ccc;
+  background-color: white;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: background 0.2s ease;
+}
+
+.square-btn:hover {
+  background-color: #f0f0f0;
+}
+
+.square-btn:focus {
+  outline: none;
+  border: 1px solid #3f51b5;
+  box-shadow: 0 0 5px rgba(63, 81, 181, 0.3);
+}
+
+.invisible-button {
+  visibility: hidden;
+}
+
+#rowThcService:hover {
+  background: whitesmoke;
+}

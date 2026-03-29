@@ -1,0 +1,119 @@
+// ─── Card ───────────────────────────────────────────────────────────────────
+
+.card {
+  margin: 0;
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+
+  .card-body {
+    padding: 10px 20px;
+  }
+}
+
+// ─── Table ───────────────────────────────────────────────────────────────────
+
+th {
+  text-transform: uppercase;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: #344563;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+
+td {
+  font-size: 13px !important;
+  color: #374151;
+}
+
+// ─── Action Column ────────────────────────────────────────────────────────────
+
+.mat-column-action {
+  width: 60px;
+  min-width: 60px;
+  max-width: 60px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+// ─── Modal ───────────────────────────────────────────────────────────────────
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e0e0e0;
+
+  .modal-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: #333;
+  }
+
+  .close {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    padding: 4px;
+
+    mat-icon {
+      color: #666;
+    }
+
+    &:hover mat-icon {
+      color: #333;
+    }
+  }
+}
+
+.modal-body {
+  padding: 20px;
+
+  .full-width {
+    width: 100%;
+  }
+}
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 12px 16px;
+  border-top: 1px solid #e0e0e0;
+  gap: 12px;
+
+  .filterBtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 10px;
+
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+      line-height: 18px;
+    }
+  }
+}
+
+.khmer-font {
+  font-family: "Hanuman", "Khmer OS", serif;
+  font-size: 15px !important;
+}
+
+// ─── Responsive ──────────────────────────────────────────────────────────────
+
+@media (max-width: 900px) {
+  table {
+    min-width: 700px;
+  }
+
+  .search-field {
+    max-width: 100%;
+  }
+}

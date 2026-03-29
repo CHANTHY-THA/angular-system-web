@@ -1,0 +1,35 @@
+table {
+    width: 100%;
+}
+
+.mat-row:hover {
+    background: whitesmoke;
+}
+
+.cusor-pointer {
+    cursor: pointer;
+}
+
+.text_center {
+    text-align: center;
+}
+
+.font_bold {
+    font-weight: bold;
+}
+
+.numberNo {
+    width: 7%;
+}
+
+.title {
+    width: 65%;
+}
+
+/* .created_date {
+    width: 20%;
+} */
+
+/* .status {
+    width: 10%;
+} */

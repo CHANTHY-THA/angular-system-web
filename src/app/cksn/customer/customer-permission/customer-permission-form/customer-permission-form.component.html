@@ -1,0 +1,76 @@
+<div class="main-content p-0 m-0">
+  <mat-progress-bar
+    [hidden]="!isSaving"
+    mode="indeterminate"
+  ></mat-progress-bar>
+  <div class="container-fluid">
+    <form [formGroup]="customerDetailForm" (ngSubmit)="onSubmitCustomer()">
+      <div class="card p-0 m-0">
+        <div class="card-body">
+          <div class="cardHeader">
+            <div class="d-flex justify-content-start">
+              <h4 class="subHeaderTitle">Customer Expense form</h4>
+            </div>
+
+            <button
+              matTooltip="Close form"
+              type="button"
+              class="close square-btn"
+              routerLink="/customer-permission"
+            >
+              <i class="material-icons">clear</i>
+            </button>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <mat-form-field>
+                <input
+                  type="text"
+                  formControlName="customer"
+                  placeholder="Customer"
+                  aria-label="Customer"
+                  matInput
+                  [matAutocomplete]="autoCustomer"
+                />
+                <mat-autocomplete
+                  #autoCustomer="matAutocomplete"
+                  panelClass="autocomplete-panel"
+                  [displayWith]="displayCustomer"
+                  (optionSelected)="onSelectionCustomerChanged($event)"
+                >
+                  <mat-option
+                    *ngFor="let customer of filteredCustomer | async"
+                    [value]="customer"
+                  >
+                    {{ customer.name }}
+                  </mat-option>
+                </mat-autocomplete>
+              </mat-form-field>
+            </div>
+            <div class="col-md-6"></div>
+          </div>
+
+          <div class="d-flex justify-content-end">
+            <button
+              mat-raised-button
+              type="button"
+              routerLink="/customer-permission"
+            >
+              Cancel
+            </button>
+            <button
+              mat-raised-button
+              type="submit"
+              color="primary"
+              class="ml-3"
+              [disabled]="customerDetailForm.valid == false"
+            >
+              Save
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

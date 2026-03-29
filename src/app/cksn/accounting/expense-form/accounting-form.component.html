@@ -1,0 +1,895 @@
+<div class="main-content" [hidden]="!permission.isView">
+  <div class="container-fluid">
+    <div class="card">
+      <mat-progress-bar
+        [hidden]="!isSaving"
+        mode="indeterminate"
+      ></mat-progress-bar>
+
+      <div class="card-body">
+        <div class="leftBtn">
+          <h4 class="subHeaderTitle">Expense Request Form</h4>
+          <button
+            *ngIf="!templateButton"
+            matTooltip="Close form"
+            type="button"
+            class="close square-btn"
+            routerLink="/expense-request"
+          >
+            <i class="material-icons">clear</i>
+          </button>
+          <button
+            *ngIf="templateButton"
+            matTooltip="Close form"
+            type="button"
+            class="close square-btn"
+            routerLink="/template"
+          >
+            <i class="material-icons">clear</i>
+          </button>
+        </div>
+
+        <div class="row mb-2">
+          <div class="col-md-2"></div>
+          <div class="col-md-8">
+            <textarea
+              matInput
+              class="title"
+              [(ngModel)]="savetemplate"
+              cdkTextareaAutosize
+              #autosize="cdkTextareaAutosize"
+              cdkAutosizeMinRows="1"
+              cdkAutosizeMaxRows="5"
+              placeholder="Title"
+            ></textarea>
+          </div>
+          <div class="col-md-2"></div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <div class="tbPreExpense">
+              <form [formGroup]="expenseDetailForm">
+                <div class="row">
+                  <div class="col-md-4">
+                    <mat-form-field appearance="outline">
+                      <mat-label>CKSNFile</mat-label>
+                      <input
+                        type="text"
+                        placeholder="Select one"
+                        aria-label="cksnfile"
+                        matInput
+                        required
+                        [matAutocomplete]="autoCKfile"
+                        formControlName="CKSNFile"
+                        (keyup.enter)="onSearchfile()"
+                        [(ngModel)]="criterial"
+                        class="cksnfileNo color_primary"
+                      />
+
+                      <button
+                        id="iconBtn"
+                        matTooltip="Find CKSNFile"
+                        type="button"
+                        aria-label="search"
+                        mat-icon-button
+                        matSuffix
+                        mat-button
+                        (click)="onSearchfile()"
+                        [disabled]="!criterial"
+                      >
+                        <mat-icon>search</mat-icon>
+                      </button>
+
+                      <mat-autocomplete
+                        #autoCKfile="matAutocomplete"
+                        [displayWith]="displayFnCKSNfile"
+                        (optionSelected)="onSelectionCKSNfileChanged($event)"
+                      >
+                        <mat-option
+                          *ngFor="let ck of filtercksnfile | async"
+                          [value]="ck"
+                        >
+                          {{ ck.CKSNFile }}
+                        </mat-option>
+                      </mat-autocomplete>
+                    </mat-form-field>
+                  </div>
+
+                  <div class="col-md-4">
+                    <mat-form-field appearance="outline">
+                      <mat-label>Consignee</mat-label>
+                      <input
+                        matInput
+                        formControlName="consignee"
+                        placeholder="consignee"
+                        class="consignee color_primary"
+                      />
+                    </mat-form-field>
+                  </div>
+
+                  <!-- <div class="col-md-4" [hidden]="!expenseRequest.isCommodity">
+                    <mat-form-field appearance="outline">
+                      <mat-label>Commodity</mat-label>
+                      <input
+                        matInput
+                        formControlName="commodity"
+                        placeholder="commodity"
+                        class="commodity color_primary"
+                      />
+                    </mat-form-field>
+                  </div> -->
+
+                  <div class="col-md-2" [hidden]="expenseRequest.isClearance">
+                    <mat-form-field appearance="outline">
+                      <mat-label>Clearance Date</mat-label>
+                      <input
+                        [readonly]="true"
+                        id="clearanceDate"
+                        class="dateDisplay color_primary"
+                        matInput
+                        (focus)="clearanceDatePciker.open()"
+                        formControlName="clearanceDate"
+                        [ngModel]="expenseRequest.clearanceDate"
+                        [matDatepicker]="clearanceDatePciker"
+                        [min]="minDate"
+                        [max]="maxDate"
+                        name="clearance"
+                        placeholder="Clearance date"
+                        (dateChange)="onDateChange($event)"
+                      />
+
+                      <mat-datepicker-toggle
+                        matSuffix
+                        [for]="clearanceDatePciker"
+                      ></mat-datepicker-toggle>
+                      <mat-datepicker #clearanceDatePciker></mat-datepicker>
+                    </mat-form-field>
+                  </div>
+
+                  <div class="col-md-2">
+                    <mat-form-field appearance="outline">
+                      <mat-label>Submit Date</mat-label>
+                      <input
+                        id="submitDate"
+                        class="dateDisplay color_primary"
+                        matInput
+                        (focus)="submitDatePciker.open()"
+                        formControlName="submitDate"
+                        [ngModel]="expenseRequest.submitDate"
+                        [matDatepicker]="submitDatePciker"
+                        name="submitDate"
+                        placeholder="Submit date"
+                      />
+                      <mat-datepicker-toggle
+                        matSuffix
+                        [for]="submitDatePciker"
+                      ></mat-datepicker-toggle>
+                      <mat-datepicker #submitDatePciker></mat-datepicker>
+                    </mat-form-field>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <div class="col-md-4">
+                    <mat-form-field appearance="outline">
+                      <mat-label>Memo</mat-label>
+                      <textarea
+                        matInput
+                        formControlName="memo"
+                        placeholder="Memo"
+                        class="expenseMemo color_primary"
+                      ></textarea>
+                    </mat-form-field>
+                  </div>
+
+                  <!-- <div class="col-md-4" [hidden]="!expenseRequest.isCustomer">
+                    <mat-form-field appearance="outline">
+                      <mat-label>Consignee</mat-label>
+                      <textarea
+                        matInput
+                        formControlName="consignee"
+                        placeholder="consignee"
+                        class="consignee color_primary"
+                      ></textarea>
+                    </mat-form-field>
+                  </div> -->
+
+                  <div class="col-md-4" [hidden]="expenseRequest.isCustomer">
+                    <mat-form-field appearance="outline">
+                      <mat-label>Customer</mat-label>
+                      <input
+                        matInput
+                        formControlName="customer"
+                        placeholder="customer"
+                        class="customer color_primary"
+                      />
+                    </mat-form-field>
+                  </div>
+
+                  <div class="col-md-4" [hidden]="expenseRequest.isShipper">
+                    <mat-form-field appearance="outline">
+                      <mat-label>Shipper</mat-label>
+                      <input
+                        matInput
+                        formControlName="shipper"
+                        placeholder="shipper"
+                        class="shipper color_primary"
+                      />
+                    </mat-form-field>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-md-4"></div>
+                  <div class="col-md-4">
+                    <p>
+                      Biz Partner:
+                      <span class="bizPartner color_primary">{{
+                        bizPartner ? bizPartner : "N/A"
+                      }}</span>
+                    </p>
+                  </div>
+                  <div class="col-md-4">
+                    <p>
+                      Truck No:
+                      <span class="truckNo color_primary">{{
+                        truckNo ? truckNo : "N/A"
+                      }}</span>
+                    </p>
+                  </div>
+                </div>
+
+                <div class="row mt-2">
+                  <div class="col-md-12 table-responsive">
+                    <table class="table table-striped">
+                      <thead class="thead-dark">
+                        <tr>
+                          <th style="width: 3%" class="txt_center number">
+                            NO
+                          </th>
+                          <th id="serviceName">PRODUCT/SERVICE</th>
+                          <th id="description">DESCRIPTION</th>
+                          <th id="quantityHeader" class="text-center">QTY</th>
+                          <th id="costHeader">COST</th>
+                          <th id="amountHeader">AMOUNT</th>
+                          <th id="action" class="text-center">ACTION</th>
+                        </tr>
+                      </thead>
+
+                      <tbody>
+                        <tr class="input-row">
+                          <td></td>
+                          <td>
+                            <input
+                              (keyup.enter)="onClick_AddExpTem()"
+                              required
+                              type="text"
+                              placeholder="Service name"
+                              formControlName="sop"
+                              [(ngModel)]="serviceops"
+                              matInput
+                              [matAutocomplete]="autoExpense"
+                              tabindex="3"
+                            />
+                            <mat-autocomplete
+                              #autoExpense="matAutocomplete"
+                              [displayWith]="displayFnServiceOps"
+                              (optionSelected)="
+                                onSelectionServiceChanged($event, Cost)
+                              "
+                            >
+                              <mat-option
+                                *ngFor="let tem of filterTempalte | async"
+                                [value]="tem"
+                              >
+                                <!-- {{ tem.Kh_name }} {{ tem.En_name }} -->
+                                <span class="khmer-font mr-1">{{
+                                  tem.Kh_name
+                                }}</span>
+                                <span>{{ tem.En_name }}</span>
+                              </mat-option>
+                            </mat-autocomplete>
+                          </td>
+
+                          <td>
+                            <input
+                              (keyup.enter)="onClick_AddExpTem()"
+                              matInput
+                              formControlName="description"
+                              [(ngModel)]="Description"
+                              type="text"
+                              tabindex="4"
+                              placeholder="Description"
+                            />
+                          </td>
+
+                          <td>
+                            <input
+                              required
+                              (keyup.enter)="onClick_AddExpTem()"
+                              matInput
+                              formControlName="qty"
+                              [(ngModel)]="qty"
+                              type="number"
+                              tabindex="5"
+                              placeholder="Quantity"
+                              class="text-center no-spinner"
+                            />
+                          </td>
+                          <td>
+                            <input
+                              class="no-spinner"
+                              (keyup.enter)="onClick_AddExpTem()"
+                              matInput
+                              type="number"
+                              formControlName="Cost"
+                              [(ngModel)]="Cost"
+                              tabindex="6"
+                              placeholder="Cost"
+                            />
+                          </td>
+                          <td>
+                            <div class="numAmount">
+                              <div>$</div>
+                              <div>
+                                {{ Cost * qty | number }}
+                              </div>
+                            </div>
+                          </td>
+
+                          <td id="action" class="text-center">
+                            <button
+                              mat-raised-button
+                              type="button"
+                              matTooltip="Add+"
+                              tabindex="8"
+                              (click)="onClick_AddExpTem()"
+                              [disabled]="
+                                expenseDetailForm.value.qty % 1 != 0 ||
+                                serviceops == undefined
+                              "
+                              id="onAction"
+                              class="btn btn-success btn-round btn-sm m-0 p-1"
+                            >
+                              <i class="material-icons">add</i>
+                            </button>
+                          </td>
+                        </tr>
+
+                        <!-- =======================Loop to display the lists================ -->
+                        <tr
+                          id="rowPreExpense"
+                          *ngFor="
+                            let row of expenseRequest.expensetemplate;
+                            let i = index
+                          "
+                        >
+                          <td>
+                            <div class="noselect txt_center">
+                              {{ i + 1 }}
+                            </div>
+                          </td>
+
+                          <td
+                            (dblclick)="onEditEven(row)"
+                            (click)="onCellClick(row)"
+                          >
+                            <ng-preExpense
+                              *ngIf="
+                                row.editing == undefined || row.editing == false
+                              "
+                              [hidden]="row.serviceops.ID == undefined"
+                            >
+                              <div class="d-flex">
+                                <span class="khmer-font mr-1 serviceName">{{
+                                  row.serviceops.Kh_name
+                                }}</span>
+                                <span class="serviceName">{{
+                                  row.serviceops.En_name
+                                }}</span>
+                              </div>
+                            </ng-preExpense>
+
+                            <ng-preExpense *ngIf="row.editing == true">
+                              <input
+                                (keyup.enter)="onEnter(row)"
+                                type="text"
+                                placeholder="Service name"
+                                formControlName="serviceName"
+                                [(ngModel)]="row.serviceops"
+                                matInput
+                                tabindex="9"
+                                [matAutocomplete]="autoExpense"
+                              />
+                              <mat-autocomplete
+                                #autoExpense="matAutocomplete"
+                                [displayWith]="displayFnServiceOps"
+                                (optionSelected)="
+                                  onSelectionServiceChanged($event, row)
+                                "
+                              >
+                                <mat-option
+                                  *ngFor="let tem of filterTempalte | async"
+                                  [value]="tem"
+                                >
+                                  <!-- {{ tem.Kh_name }} {{ tem.En_name }} -->
+
+                                  <span class="khmer-font mr-1">{{
+                                    tem.Kh_name
+                                  }}</span>
+                                  <span>{{ tem.En_name }}</span>
+                                </mat-option>
+                              </mat-autocomplete>
+                            </ng-preExpense>
+                          </td>
+
+                          <td
+                            (dblclick)="onEditEven(row)"
+                            (click)="onCellClick(row)"
+                          >
+                            <ng-preExpense
+                              *ngIf="
+                                row.editing == undefined || row.editing == false
+                              "
+                            >
+                              <div>{{ row.Description }}</div>
+                            </ng-preExpense>
+
+                            <ng-preExpense *ngIf="row.editing == true">
+                              <input
+                                matInput
+                                [(ngModel)]="row.Description"
+                                tabindex="10"
+                                (keyup.enter)="onEnter(row)"
+                                placeholder="Description"
+                                [ngModelOptions]="{ standalone: true }"
+                              />
+                            </ng-preExpense>
+                          </td>
+                          <td
+                            (dblclick)="onEditEven(row)"
+                            (click)="onCellClick(row)"
+                            class="text-center"
+                          >
+                            <ng-preExpense
+                              *ngIf="
+                                row.editing == undefined || row.editing == false
+                              "
+                            >
+                              {{ row.quantity }}
+                            </ng-preExpense>
+
+                            <ng-preExpense *ngIf="row.editing == true">
+                              <input
+                                matInput
+                                type="number"
+                                required
+                                [(ngModel)]="row.quantity"
+                                tabindex="11"
+                                (keyup.enter)="onEnter(row)"
+                                placeholder="Quantity"
+                                class="no-spinner"
+                                [ngModelOptions]="{ standalone: true }"
+                              />
+                            </ng-preExpense>
+                          </td>
+                          <td
+                            (dblclick)="onEditEven(row)"
+                            (click)="onCellClick(row)"
+                          >
+                            <ng-preExpense
+                              *ngIf="
+                                row.editing == undefined || row.editing == false
+                              "
+                            >
+                              <div class="numAmount">
+                                <div>$</div>
+                                <div>
+                                  {{ row.Cost | number }}
+                                </div>
+                              </div>
+                            </ng-preExpense>
+
+                            <ng-preExpense *ngIf="row.editing == true">
+                              <input
+                                *ngIf="row.isFlexible == true"
+                                matInput
+                                type="number"
+                                [(ngModel)]="row.Cost"
+                                tabindex="12"
+                                (keyup.enter)="onEnter(row)"
+                                placeholder="Cost"
+                                class="no-spinner"
+                                [ngModelOptions]="{ standalone: true }"
+                              />
+
+                              <div
+                                class="numAmount"
+                                *ngIf="
+                                  row.isFlexible == false ||
+                                  row.isFlexible == null
+                                "
+                              >
+                                <div>$</div>
+                                <div>
+                                  {{ row.Cost | number }}
+                                </div>
+                              </div>
+                            </ng-preExpense>
+                          </td>
+                          <td
+                            (dblclick)="onEditEven(row)"
+                            (click)="onCellClick(row)"
+                          >
+                            <ng-preExpense>
+                              <div class="numAmount">
+                                <div>$</div>
+                                <div>
+                                  {{ row.Cost * row.quantity | number }}
+                                </div>
+                              </div>
+                            </ng-preExpense>
+                          </td>
+
+                          <td class="text-center">
+                            <ng-container
+                              *ngIf="row.editing"
+                              class="d-flex justify-content-center"
+                            >
+                              <button
+                                *ngIf="row.editing"
+                                matTooltip="Save"
+                                mat-raised-button
+                                type="button"
+                                (click)="onEnter(row)"
+                                mat-raised-button
+                                type="button"
+                                class="btn btn-primary btn-round btn-sm p-1 m-0"
+                              >
+                                <i class="material-icons">save</i>
+                              </button>
+                              <button
+                                mat-raised-button
+                                type="button"
+                                mat-raised-button
+                                type="button"
+                                class="btn btn-primary btn-sm p-1 m-0 ml-2 invisible-button"
+                              >
+                                <i class="material-icons">save</i>
+                              </button>
+                            </ng-container>
+
+                            <ng-container
+                              *ngIf="!row.editing"
+                              class="d-flex justify-content-center"
+                            >
+                              <button
+                                matTooltip="Edit"
+                                mat-raised-button
+                                type="button"
+                                mat-raised-button
+                                type="button"
+                                (click)="onEditEven(row)"
+                                class="btn btn-success btn-round btn-sm p-1 m-0"
+                              >
+                                <i class="material-icons">edit</i>
+                              </button>
+
+                              <button
+                                matTooltip="Delete"
+                                mat-raised-button
+                                type="button"
+                                (click)="onClick_deleteexpense(row)"
+                                mat-raised-button
+                                class="btn btn-danger btn-round btn-sm p-1 m-0 ml-2"
+                              >
+                                <i class="material-icons">delete</i>
+                              </button>
+                            </ng-container>
+                          </td>
+                        </tr>
+                      </tbody>
+                      <tfoot style="width: auto">
+                        <tr
+                          class="table-primary"
+                          style="border: none !important"
+                        >
+                          <td class="no_color_no_border"></td>
+                          <td class="no_color_no_border"></td>
+                          <td class="no_color_no_border"></td>
+                          <td class="no_color_no_border"></td>
+                          <td id="amount">Total Amount</td>
+                          <td id="total" class="totalAmount">
+                            <div class="numAmount">
+                              <div>$</div>
+                              <div>
+                                {{ totalExpense | number }}
+                              </div>
+                            </div>
+                          </td>
+                          <td id="action" class="no_color_no_border"></td>
+                        </tr>
+                      </tfoot>
+                    </table>
+                  </div>
+                </div>
+              </form>
+
+              <div class="row">
+                <div class="col-md-6">
+                  <mat-form-field appearance="outline">
+                    <mat-label>Remark</mat-label>
+                    <textarea
+                      matInput
+                      [(ngModel)]="expenseRequest.feedback"
+                      placeholder="Remark"
+                    ></textarea>
+                    <button
+                      matTooltip="Copy Text"
+                      class="clipboardBtn"
+                      mat-icon-button
+                      (click)="copyText(expenseRequest.feedback)"
+                    >
+                      <mat-icon class="action-icon">content_copy</mat-icon>
+                    </button>
+                  </mat-form-field>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row confirmbtn">
+          <div class="col-md-6 d-flex">
+            <button
+              (click)="onClickPrint()"
+              matTooltip="Print Page"
+              mat-stroked-button
+              color="primary"
+            >
+              <mat-icon class="action-icon">print</mat-icon>
+              Print
+            </button>
+
+            <button
+              (click)="onClickDownload()"
+              matTooltip="Download"
+              mat-stroked-button
+              class="ml-3"
+              color="accent"
+            >
+              <mat-icon class="action-icon">download</mat-icon>
+              Download
+            </button>
+          </div>
+
+          <div
+            class="conBtn col-md-6"
+            [hidden]="
+              (!permission.isUpdate && isEdit == '1') ||
+              (!permission.isViewAll &&
+                !permission.isVerify &&
+                expenseStatusID != expStatusDraftID &&
+                expenseStatusID != expStatusRejectID &&
+                isEdit == '1') ||
+              (!permission.isViewAll &&
+                !permission.isApprove &&
+                expenseStatusID != expStatusDraftID &&
+                expenseStatusID != expStatusSubmitID &&
+                expenseStatusID != expStatusRejectID &&
+                isEdit == '1')
+            "
+            *ngIf="permissionLIst.length >= 3"
+          >
+            <button
+              [disabled]="
+                expenseRequest.expensetemplate.length == 0 ||
+                permissionLIst.length == 0 ||
+                savetemplate == ''
+              "
+              data-toggle="modal"
+              data-target="#expenseModal"
+              mat-raised-button
+              color="primary"
+              *ngIf="expenseRequest.expenseStatusID == expStatusRejectID"
+            >
+              Confirm
+            </button>
+
+            <button
+              [disabled]="
+                expenseRequest.expensetemplate.length == 0 ||
+                permissionLIst.length == 0 ||
+                savetemplate == ''
+              "
+              (click)="onClick_save()"
+              mat-raised-button
+              color="primary"
+              *ngIf="expenseRequest.expenseStatusID != expStatusRejectID"
+            >
+              Confirm
+            </button>
+
+            <div class="col-md-3">
+              <mat-form-field>
+                <mat-select
+                  placeholder="Save As"
+                  [(ngModel)]="expenseStatus"
+                  (selectionChange)="onClick_SelectStatus($event.value)"
+                >
+                  <mat-option
+                    *ngFor="let status of permissionLIst"
+                    [value]="status"
+                  >
+                    {{ status }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+          </div>
+
+          <!---------------------Display Button-------------------->
+          <div
+            class="conBtn col-md-6"
+            [hidden]="
+              (!permission.isUpdate && isEdit == '1') ||
+              (!permission.isViewAll &&
+                (permission.isDraft || permission.isSubmit) &&
+                expenseStatusID != expStatusDraftID &&
+                expenseStatusID != expStatusRejectID &&
+                expenseStatusID != expStatusSubmitID &&
+                isEdit == '1') ||
+              (!permission.isViewAll &&
+                permission.isVerify &&
+                expenseStatusID != expStatusSubmitID &&
+                isEdit == '1') ||
+              (permission.isViewAll &&
+                permission.isVerify &&
+                expenseStatusID != expStatusSubmitID &&
+                isEdit == '1') ||
+              (permission.isViewAll &&
+                permission.isApprove &&
+                expenseStatusID != expStatusSubmitID &&
+                expenseStatusID != expStatusVeryfyID &&
+                expenseStatusID != expStatusApproveID &&
+                expenseStatusID != expStatusCompleteID &&
+                isEdit == '1') ||
+              (permission.isViewAll &&
+                permission.isComplete &&
+                expenseStatusID != expStatusApproveID &&
+                isEdit == '1')
+            "
+            *ngIf="
+              permissionLIst.length < 3 &&
+              permissionLIst.length > 0 &&
+              expenseRequest.expensetemplate.length > 0
+            "
+          >
+            <div>
+              <button
+                mat-raised-button
+                matTooltip="{{ user }}"
+                color="warn"
+                data-toggle="modal"
+                data-target="#expenseModal"
+                [hidden]="user == undefined"
+                [disabled]="
+                  expenseRequest.expensetemplate.length == 0 ||
+                  permissionLIst.length == 0 ||
+                  savetemplate == ''
+                "
+                *ngIf="user == expReject"
+              >
+                {{ user }}
+              </button>
+
+              <button
+                mat-raised-button
+                (click)="onClick_BtnStatus(user)"
+                [hidden]="user == undefined"
+                [disabled]="
+                  expenseRequest.expensetemplate.length == 0 ||
+                  permissionLIst.length == 0 ||
+                  savetemplate == ''
+                "
+                *ngIf="user != expReject"
+              >
+                {{ user }}
+              </button>
+
+              <button
+                mat-raised-button
+                class="ml-3"
+                color="primary"
+                (click)="onClick_BtnStatus(groupuser)"
+                [disabled]="
+                  permission.isViewAll &&
+                  permission.isApprove &&
+                  expenseStatusID != expStatusSubmitID &&
+                  expenseStatusID != expStatusVeryfyID &&
+                  isEdit == '1'
+                "
+              >
+                {{ groupuser }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============Remark Dialog============= -->
+  <div
+    class="modal fade modal-mini modal-primary"
+    id="expenseModal"
+    tabindex="-1"
+    role="dialog"
+    aria-labelledby="myModalLabel"
+    aria-hidden="true"
+  >
+    <div class="modal-dialog modal-large">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h4 class="modal-title">Expense Remark</h4>
+          <button
+            mat-button
+            type="button"
+            class="close"
+            data-dismiss="modal"
+            aria-hidden="true"
+          >
+            <i class="material-icons">clear</i>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="row">
+            <div class="col">
+              <mat-form-field class="fullWidth">
+                <input
+                  class="no_border"
+                  matInput
+                  type="text"
+                  placeholder="Remark"
+                  [(ngModel)]="historyRemark"
+                />
+
+                <button
+                  *ngIf="historyRemark"
+                  matSuffix
+                  mat-icon-button
+                  aria-label="Clear"
+                  (click)="historyRemark = ''"
+                >
+                  <mat-icon>close</mat-icon>
+                </button>
+              </mat-form-field>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer justify-content-center">
+          <button
+            mat-raised-button
+            type="button"
+            class="btn btn-link"
+            data-dismiss="modal"
+          >
+            Cancel
+          </button>
+
+          <button
+            [disabled]="!historyRemark || historyRemark == ''"
+            mat-raised-button
+            cdkFocusInitial
+            type="button"
+            class="btn btn-success btn-link"
+            data-dismiss="modal"
+            (click)="onClick_BtnStatus(expReject)"
+          >
+            Save
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

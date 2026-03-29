@@ -1,0 +1,22 @@
+.items-container {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.item-badge {
+  border: 1px solid #1976d2;
+  border-radius: 4px;
+  padding: 2px 8px;
+  font-size: 12px;
+  color: #1976d2;
+  font-weight: 500;
+  background: #e3f2fd;
+}
+
+[mat-dialog-actions] {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}

@@ -1,0 +1,69 @@
+.card {
+  margin: 0;
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+}
+
+table {
+  width: 100%;
+}
+
+th {
+  text-transform: uppercase;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: #344563;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+
+td {
+  font-size: 13px !important;
+  color: #374151;
+}
+
+.tbl-container {
+  height: auto;
+}
+
+@media (max-width: 900px) {
+  .mat-table.mat-table {
+    min-width: 950px;
+  }
+
+  .mat-header-row,
+  .mat-footer-row,
+  .mat-row {
+    min-width: 700px;
+    /* 7 columns, 100px each */
+  }
+}
+
+.mat-column-action {
+  width: 60px;
+  min-width: 60px;
+  max-width: 60px;
+  text-align: center;
+  padding: 0 !important;
+  white-space: nowrap;
+}
+
+.exchange-toolbar mat-form-field,
+.exchange-toolbar {
+  height: 56px;
+}
+
+.exchange-toolbar {
+  display: flex;
+  align-items: center;
+  font-weight: 500;
+
+  .action-btn:hover {
+    background-color: #f0f0f0;
+  }
+
+  mat-icon {
+    font-size: 20px;
+  }
+}

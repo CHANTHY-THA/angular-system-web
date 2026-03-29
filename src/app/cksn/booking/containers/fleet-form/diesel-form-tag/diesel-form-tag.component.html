@@ -1,0 +1,404 @@
+<div class="row">
+  <div class="col-md-4">
+    <p class="title-section">
+      Drop off Laden:
+      <span class="color_primary" title="{{ container.ladenDepo }}">{{
+        container.ladenDepo
+          ? container.ladenDepo.length >= 30
+            ? container.ladenDepo.substr(0, 30) + "..."
+            : container.ladenDepo
+          : "N/A"
+      }}</span>
+    </p>
+  </div>
+
+  <div class="col-md-4">
+    <p class="title-section">
+      Drop off Empty:
+      <span class="color_primary" title="{{ container.emptyDepo }}">{{
+        container.emptyDepo
+          ? container.emptyDepo.length >= 30
+            ? container.emptyDepo.substr(0, 30) + "..."
+            : container.emptyDepo
+          : "N/A"
+      }}</span>
+    </p>
+  </div>
+  <div class="col-md-4">
+    <p class="title-section">
+      Location:
+      <span
+        class="color_primary"
+        title=" {{ container.multiDelivery[0]?.address }}"
+        >{{
+          container.multiDelivery.length > 0
+            ? container.multiDelivery[0]?.address.length >= 45
+              ? container.multiDelivery[0]?.address.substr(0, 45) + "..."
+              : container.multiDelivery[0]?.address
+            : "N/A"
+        }}</span
+      >
+    </p>
+  </div>
+</div>
+
+<form [formGroup]="dieselDetailForm" (keydown.enter)="$event.preventDefault()">
+  <div class="table-responsive">
+    <table class="table table-striped mt-2">
+      <thead class="thead-dark">
+        <tr>
+          <th id="no" class="text-center">NO</th>
+          <th id="fileNumber">File#</th>
+          <th id="dieselLocation">Diesel Location</th>
+          <th id="litter">Litter</th>
+          <th id="extraLitter">Extra Litter</th>
+          <th id="totalLitter">Total</th>
+          <th id="unitPrice">Unit Price</th>
+          <th id="remark">Remarks</th>
+          <th id="date">Date</th>
+          <th id="status" class="text-center">Status</th>
+          <th id="action" class="text-center">Actions</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        <tr class="input-row">
+          <td class="text-center"></td>
+          <td>
+            <input
+              type="text"
+              placeholder="File#"
+              formControlName="CKSNFile"
+              [matAutocomplete]="autoFileNo"
+              required
+            />
+            <mat-autocomplete
+              #autoFileNo="matAutocomplete"
+              [displayWith]="displayFnCKSNFile"
+            >
+              <mat-option
+                *ngFor="let ck of filterCKSNFile | async"
+                [value]="ck"
+              >
+                {{ ck.CKSNFile }}
+              </mat-option>
+            </mat-autocomplete>
+          </td>
+          <td>
+            <input
+              type="text"
+              formControlName="location"
+              placeholder="Diesel Location"
+              [matAutocomplete]="autoLocation"
+              (keyup.enter)="addNewDiesel()"
+              required
+            />
+            <mat-autocomplete
+              #autoLocation="matAutocomplete"
+              [displayWith]="displayDieselLocation"
+            >
+              <mat-option
+                *ngFor="let dl of filterDieselLocation | async"
+                [value]="dl"
+              >
+                {{ dl.location }}
+              </mat-option>
+            </mat-autocomplete>
+          </td>
+          <td>
+            <input
+              type="number"
+              formControlName="litter"
+              placeholder="Litter"
+              class="no-spinner"
+              min="0"
+              (keyup.enter)="addNewDiesel()"
+              required
+            />
+          </td>
+          <td>
+            <input
+              type="number"
+              formControlName="extraLitter"
+              placeholder="Extra Litter"
+              class="no-spinner"
+              min="0"
+              (keyup.enter)="addNewDiesel()"
+            />
+          </td>
+
+          <td>
+            {{
+              (dieselDetailForm.get("litter")?.value || 0) +
+                (dieselDetailForm.get("extraLitter")?.value || 0)
+            }}
+            L
+          </td>
+
+          <td>
+            <input
+              type="number"
+              formControlName="unitPrice"
+              placeholder="Unit Price"
+              class="no-spinner"
+              min="0"
+              (keyup.enter)="addNewDiesel()"
+            />
+          </td>
+
+          <td>
+            <input
+              type="text"
+              formControlName="remark"
+              placeholder="Remarks"
+              name="remark"
+              (keyup.enter)="addNewDiesel()"
+            />
+          </td>
+
+          <td>
+            <input
+              type="datetime-local"
+              id="pickupDate"
+              class="no_border"
+              formControlName="date"
+              required
+              (keyup.enter)="addNewDiesel()"
+            />
+          </td>
+
+          <td></td>
+          <td class="text-center">
+            <button
+              (click)="addNewDiesel()"
+              [disabled]="!dieselDetailForm.valid"
+              mat-raised-button
+              matTooltip="Add+"
+              type="button"
+              class="btn btn-success btn-round btn-sm p-1 m-0"
+            >
+              <i class="material-icons">add</i>
+            </button>
+          </td>
+        </tr>
+
+        <tr id="rowDiesel" *ngFor="let row of dataSource; let i = index">
+          <td class="text-center">{{ i + 1 }}</td>
+          <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+            <span *ngIf="!row.editing">{{ row.CKSNFile }}</span>
+            <input
+              *ngIf="row.editing"
+              type="text"
+              placeholder="File#"
+              formControlName="fileEdit"
+              [(ngModel)]="row.booking"
+              [matAutocomplete]="autoFileNo"
+              (keyup.enter)="onEnter(row)"
+              required
+            />
+            <mat-autocomplete
+              #autoFileNo="matAutocomplete"
+              [displayWith]="displayFnCKSNFile"
+              (optionSelected)="onSelectionFileChanged($event, row)"
+            >
+              <mat-option
+                *ngFor="let ck of filterCKSNFile | async"
+                [value]="ck"
+              >
+                {{ ck.CKSNFile }}
+              </mat-option>
+            </mat-autocomplete>
+          </td>
+
+          <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+            <span *ngIf="!row.editing">{{ row.dieselLocation?.location }}</span>
+            <input
+              *ngIf="row.editing"
+              type="text"
+              formControlName="locationEdit"
+              [(ngModel)]="row.dieselLocation"
+              placeholder="Diesel Location"
+              [matAutocomplete]="autoLocation"
+              (keyup.enter)="onEnter(row)"
+              required
+            />
+            <mat-autocomplete
+              #autoLocation="matAutocomplete"
+              [displayWith]="displayDieselLocation"
+              (optionSelected)="onSelectLocationChanged($event, row)"
+            >
+              <mat-option
+                *ngFor="let dl of filterDieselLocation | async"
+                [value]="dl"
+              >
+                {{ dl.location }}
+              </mat-option>
+            </mat-autocomplete>
+          </td>
+
+          <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+            <span *ngIf="!row.editing">{{ row.litter }} L</span>
+            <input
+              *ngIf="row.editing"
+              type="number"
+              class="no-spinner"
+              placeholder="Litter"
+              [(ngModel)]="row.litter"
+              (keyup.enter)="onEnter(row)"
+              [ngModelOptions]="{ standalone: true }"
+            />
+          </td>
+
+          <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+            <span *ngIf="!row.editing">{{ row.extraLitter }} L</span>
+            <input
+              *ngIf="row.editing"
+              type="number"
+              class="no-spinner"
+              placeholder="Extra Litter"
+              [(ngModel)]="row.extraLitter"
+              (keyup.enter)="onEnter(row)"
+              [ngModelOptions]="{ standalone: true }"
+            />
+          </td>
+
+          <td>{{ row.litter + row.extraLitter }} L</td>
+          <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+            <ng-container *ngIf="!row.editing">
+              <div class="numAmount">
+                <div>$</div>
+                <div>
+                  {{ row.unitPrice | number }}
+                </div>
+              </div></ng-container
+            >
+            <ng-container *ngIf="row.editing">
+              <input
+                type="number"
+                class="no-spinner"
+                placeholder="Unit Price"
+                [(ngModel)]="row.unitPrice"
+                (keyup.enter)="onEnter(row)"
+                [ngModelOptions]="{ standalone: true }"
+              />
+            </ng-container>
+          </td>
+
+          <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+            <span *ngIf="!row.editing">{{ row.remark }}</span>
+            <input
+              *ngIf="row.editing"
+              type="text"
+              placeholder="Remark"
+              [(ngModel)]="row.remark"
+              (keyup.enter)="onEnter(row)"
+              [ngModelOptions]="{ standalone: true }"
+            />
+          </td>
+
+          <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+            <ng-container *ngIf="row.editing == true">
+              <input
+                type="datetime-local"
+                name="date"
+                class="no-border"
+                [value]="row.date | dateFilter : 'dd-MMM-yyyy'"
+                [(ngModel)]="row.date"
+                [ngModelOptions]="{ standalone: true }"
+              />
+            </ng-container>
+            <ng-container
+              *ngIf="row.editing == undefined || row.editing == false"
+            >
+              <div class="noselect">
+                {{ row.date | date : "dd-MMM-yyyy" }}
+              </div>
+            </ng-container>
+          </td>
+
+          <td class="text-center">
+            <p
+              *ngIf="row.status?.value == dieselPendingStatus"
+              class="status pendingStatus"
+            >
+              {{ row.status.value }}
+            </p>
+            <p
+              *ngIf="row.status?.value == dieselPaidStatus"
+              class="status paidStatus"
+            >
+              {{ row.status.value }}
+            </p>
+          </td>
+
+          <td class="text-center">
+            <ng-container
+              class="d-flex justify-content-center"
+              *ngIf="row.editing"
+            >
+              <button
+                type="button"
+                mat-icon-button
+                matTooltip="Save"
+                color="accent"
+                (click)="onEnter(row)"
+              >
+                <mat-icon class="custom-icon-size">save</mat-icon>
+              </button>
+              <button type="button" mat-icon-button class="invisible-button">
+                <mat-icon class="custom-icon-size">save</mat-icon>
+              </button>
+            </ng-container>
+
+            <ng-container
+              class="d-flex justify-content-center"
+              *ngIf="!row.editing"
+            >
+              <button
+                mat-icon-button
+                matTooltip="Edit"
+                color="primary"
+                (click)="onEditEven(row)"
+              >
+                <mat-icon class="custom-icon-size">edit</mat-icon>
+              </button>
+              <button
+                mat-icon-button
+                matTooltip="Delete"
+                color="warn"
+                (click)="onClick_delete(row)"
+              >
+                <mat-icon class="custom-icon-size">delete</mat-icon>
+              </button>
+            </ng-container>
+          </td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr class="table-primary" style="border: none !important">
+          <td class="no_color_no_border"></td>
+          <td class="no_color_no_border"></td>
+          <td class="no_color_no_border"></td>
+          <td class="no_color_no_border"></td>
+          <td class="text-end font-bold">Total:</td>
+          <td class="font-bold">{{ getTotalLiters() }} L</td>
+          <td class="no_color_no_border"></td>
+          <td class="no_color_no_border"></td>
+          <td class="no_color_no_border"></td>
+          <td class="no_color_no_border"></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</form>
+
+<div class="row btnFooter">
+  <button
+    class="mr-3"
+    mat-raised-button
+    color="primary"
+    (click)="onClickSave_Diesel()"
+  >
+    Save
+  </button>
+</div>

@@ -1,0 +1,311 @@
+// ─── Card ───────────────────────────────────────────────────────────────────
+
+.card {
+  margin: 0;
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+
+  .card-body {
+    padding: 10px 20px;
+  }
+}
+
+table {
+  width: 100%;
+}
+
+th,
+.status-button {
+  text-transform: uppercase;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: #344563;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+
+td {
+  font-size: 13px !important;
+  color: #374151;
+}
+
+.mat-table.mat-table {
+  min-width: 2000px;
+}
+
+@media (max-width: 1300px) {
+  .mat-table.mat-table {
+    min-width: 1700px;
+  }
+}
+
+@media (max-width: 900px) {
+  .mat-table.mat-table {
+    min-width: 950px;
+  }
+
+  .mat-header-row,
+  .mat-footer-row,
+  .mat-row {
+    min-width: 700px;
+  }
+}
+
+.newBookingStatus {
+  background-color: rgba(53, 172, 160, 0.883);
+}
+
+.pendingBookingStatus {
+  background-color: rgba(227, 27, 37, 0.75);
+}
+
+.rejectBookingStatus {
+  background-color: rgba(206, 155, 46, 0.97);
+}
+
+.doneBookingStatus {
+  background-color: rgba(24, 125, 23, 0.75);
+}
+
+.action_button {
+  display: flex;
+  align-items: center;
+}
+
+.action_icon {
+  display: flex;
+  align-items: center;
+  font-size: 18px;
+}
+
+
+// ---- Table Loading Bar ----
+// Sits between search row and table; margin pulls it flush against the table top
+.table-loading-bar {
+  margin-bottom: -4px;
+  border-radius: 2px;
+}
+
+.status-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.status-button {
+  display: flex;
+  gap: 8px;
+  padding: 2px 10px;
+  transition: 0.2s;
+  text-transform: uppercase;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: #555;
+}
+
+.arrow-icon {
+  margin-bottom: 2px;
+  transition: transform 0.2s ease;
+
+  &.rotate {
+    transform: rotate(180deg);
+  }
+}
+
+
+// ---- Row Action Button (hidden until row hover) ----
+.row-actions {
+  opacity: 0;
+  transition: opacity 0.2s ease-in-out;
+}
+
+.mat-row:hover .row-actions {
+  opacity: 1;
+}
+
+// ---- Action Menu Items ----
+.row-action-btn {
+  display: flex;
+  align-items: center;
+}
+
+.action_icon {
+  display: flex;
+  align-items: center;
+  font-size: 18px;
+  opacity: 0.75;
+}
+
+.action_text {
+  opacity: 0.85;
+}
+
+.mat-menu-item:hover .action_icon,
+.mat-menu-item:hover .action_text {
+  opacity: 1;
+}
+
+.copy-btn:hover .action_icon {
+  color: #6200ea;
+}
+
+.print-btn:hover .action_icon {
+  color: #0d47a1;
+}
+
+.transfer-btn:hover .action_icon {
+  color: #e65100;
+}
+
+.edit-btn:hover .action_icon {
+  color: #1b5e20;
+}
+
+.delete-btn:hover .action_icon {
+  color: #f44336;
+}
+
+// ---- Modal Styling ----
+.modal-dialog {
+  max-width: 550px;
+  width: 100%;
+
+  @media (min-width: 576px) {
+    max-width: 550px;
+  }
+}
+
+.modal-content {
+  width: 100%;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e0e0e0;
+
+  .modal-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    color: #333;
+  }
+
+  .close {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    padding: 4px;
+
+    mat-icon {
+      color: #666;
+    }
+
+    &:hover mat-icon {
+      color: #333;
+    }
+  }
+}
+
+.modal-body {
+  padding: 20px;
+
+  .full-width {
+    width: 100%;
+  }
+}
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 12px 16px;
+  // border-top: 1px solid #e0e0e0;
+  gap: 10px;
+
+  .filterBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+      line-height: 18px;
+    }
+  }
+}
+
+// ---- Column Widths ----
+.mat-column-CKSNFile {
+  width: 120px;
+  min-width: 120px;
+  max-width: 120px;
+}
+
+.mat-column-customer,
+.mat-column-consignee,
+.mat-column-shipper {
+  width: 180px;
+  min-width: 180px;
+  max-width: 180px;
+}
+
+.mat-column-broker1,
+.mat-column-broker2 {
+  width: 140px;
+  min-width: 140px;
+  max-width: 140px;
+}
+
+.mat-column-BookingNo,
+.mat-column-MBL {
+  width: 150px;
+  min-width: 150px;
+  max-width: 150px;
+}
+
+.mat-column-Commodity {
+  width: 120px;
+  min-width: 120px;
+  max-width: 120px;
+}
+
+.mat-column-ETD_POL,
+.mat-column-ETAPOD {
+  width: 100px;
+  min-width: 100px;
+  max-width: 100px;
+}
+
+.mat-column-user {
+  width: 130px;
+  min-width: 130px;
+  max-width: 130px;
+}
+
+.mat-column-Remark {
+  width: 160px;
+  min-width: 160px;
+  max-width: 160px;
+}
+
+.mat-column-status {
+  width: 85px;
+  min-width: 85px;
+  max-width: 85px;
+  padding: 0 !important;
+}
+
+.mat-column-action {
+  width: 40px;
+  min-width: 40px;
+  max-width: 40px;
+  text-align: center;
+  padding: 0 !important;
+  white-space: nowrap;
+}

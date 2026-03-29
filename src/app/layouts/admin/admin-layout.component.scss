@@ -1,0 +1,7 @@
+@media print {
+  app-sidebar-cmp,
+//   app-fixedplugin,
+  app-footer-cmp {
+    display: none;
+  }
+}

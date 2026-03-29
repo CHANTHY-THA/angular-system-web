@@ -1,0 +1,54 @@
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  padding: 10px 20px;
+  //   border-bottom: 1px solid #e0e0e0;
+}
+
+.dialog-title {
+  font-size: 20px;
+  font-weight: 600;
+  margin: 0;
+  text-align: center;
+}
+
+.close-btn {
+  position: absolute;
+  right: 12px;
+  top: 20%;
+  transform: translateY(-50%);
+}
+
+.dialog-content {
+  padding: 20px 24px;
+}
+
+.dialog-actions {
+  padding: 16px 24px;
+  border-top: 1px solid #e0e0e0;
+}
+
+.color_primary {
+  color: blue;
+}
+
+.info-list {
+  width: 18.5%;
+  height: 100%;
+}
+.info-list-details {
+  width: 81.5%;
+  height: 100%;
+}
+
+.info-text {
+  font-size: 12px;
+  margin: 2px 0px;
+}
+
+.info-value {
+  font-size: 13px;
+  margin: 2px 0px;
+}

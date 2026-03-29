@@ -1,0 +1,364 @@
+<div class="main-content p-0 m-0">
+  <div class="container-fluid">
+    <div class="card m-0">
+      <mat-progress-bar
+        [hidden]="!loading"
+        mode="indeterminate"
+      ></mat-progress-bar>
+      <div class="card-body">
+        <div class="myHeader">
+          <div class="d-flex justify-content-start">
+            <h4>Fleet Cost Form</h4>
+          </div>
+
+          <button
+            matTooltip="Close form"
+            type="button"
+            class="close square-btn"
+            routerLink="/fleet-cost"
+          >
+            <i class="material-icons">clear</i>
+          </button>
+        </div>
+
+        <div class="header-container mt-2">
+          <div class="row">
+            <div class="column">
+              <div class="field-group">
+                <span class="field-label">Container:</span>
+                <div class="field-value">
+                  {{ costRequest?.container?.containerNo || "N/A" }}
+                </div>
+              </div>
+              <div class="field-group">
+                <span class="field-label">Booking File:</span>
+                <div class="field-value">
+                  {{ booking?.CKSNFile || "N/A" }}
+                </div>
+              </div>
+              <div class="field-group">
+                <span class="field-label">PlateNo:</span>
+                <div class="field-value">
+                  {{ costRequest?.container?.truck?.plateNo || "N/A" }}
+                </div>
+              </div>
+              <div class="field-group">
+                <span class="field-label">Biz Partner:</span>
+                <div class="field-value">
+                  {{ costRequest?.container?.bizpartner?.name || "N/A" }}
+                </div>
+              </div>
+              <div class="field-group">
+                <span class="field-label">Driver Name:</span>
+                <div class="field-value">
+                  {{ costRequest?.container?.driverName || "N/A" }}
+                </div>
+              </div>
+            </div>
+            <div class="column">
+              <div class="field-group">
+                <span class="field-label">GW:</span>
+                <div class="field-value">
+                  {{ costRequest?.container?.gw || "N/A" }}
+                  {{ costRequest?.container?.gw > 0 ? "KG" : "" }}
+                </div>
+              </div>
+              <div class="field-group">
+                <span class="field-label">Size:</span>
+                <div class="field-value">
+                  {{ costRequest?.container?.containerSize || "N/A" }}
+                </div>
+              </div>
+              <div class="field-group">
+                <span class="field-label">Drop off Laden:</span>
+                <div class="field-value">
+                  {{ costRequest?.container?.ladenDepo || "N/A" }}
+                </div>
+              </div>
+              <div class="field-group">
+                <span class="field-label">Drop off Empty:</span>
+                <div class="field-value">
+                  {{ costRequest?.container?.emptyDepo || "N/A" }}
+                </div>
+              </div>
+              <div class="field-group">
+                <span class="field-label">Driver Tel:</span>
+                <div class="field-value">
+                  {{ costRequest?.container?.driverTel || "N/A" }}
+                </div>
+              </div>
+            </div>
+            <div class="column">
+              <div class="field-group">
+                <span class="field-label">Location:</span>
+                <div class="field-value">
+                  <span
+                    title="{{ costRequest?.container?.multiDelivery?.[0]?.address || 'N/A' }}"
+                  >
+                    {{
+                      costRequest?.container?.multiDelivery?.length > 0
+                        ? costRequest?.container.multiDelivery[0].address
+                            ?.length >= 45
+                          ? (costRequest?.container.multiDelivery[0].address
+                              | slice : 0 : 45) + "..."
+                          : costRequest?.container.multiDelivery[0].address
+                        : "N/A"
+                    }}
+                  </span>
+                </div>
+              </div>
+              <div class="field-group">
+                <span class="field-label">Shipping mode:</span>
+                <div class="field-value">
+                  {{ booking?.mode?.value || "N/A" }}
+                </div>
+              </div>
+              <div class="field-group">
+                <span class="field-label">Booking remarks:</span>
+                <div class="field-value">
+                  {{ booking?.bookingremark || "N/A" }}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row mt-2">
+          <div class="col-md-12">
+            <div class="table-responsive">
+              <table class="table table-striped">
+                <thead class="thead-dark">
+                  <tr>
+                    <th class="text-center" style="width: 3%">No</th>
+                    <th style="width: 50%">Cost Service</th>
+                    <th style="width: 20%">Amount</th>
+                    <th style="width: 20%">Remarks</th>
+                    <th
+                      class="text-center"
+                      style="width: 7%"
+                      [hidden]="!permission.isUpdate"
+                    >
+                      Actions
+                    </th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  <tr
+                    id="rowCost"
+                    *ngFor="let row of costRequest?.costServices; let i = index"
+                  >
+                    <td class="text-center">{{ i + 1 }}</td>
+                    <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+                      <ng-container
+                        *ngIf="row.editing == undefined || row.editing == false"
+                      >
+                        {{ row.costServiceItem?.serviceKhmer }}
+                        {{ row.costServiceItem?.serviceEnglish }}
+                      </ng-container>
+
+                      <ng-container *ngIf="row.editing == true">
+                        <input
+                          (keyup.enter)="onEnter(row)"
+                          type="text"
+                          matInput
+                          placeholder="Select cost"
+                          [(ngModel)]="row.costServiceItem"
+                          [matAutocomplete]="autoEditCost"
+                        />
+
+                        <mat-autocomplete
+                          #autoEditCost="matAutocomplete"
+                          [displayWith]="displayCostServiceItem"
+                          (optionSelected)="
+                            onEditCostSelected($event.option.value, row)
+                          "
+                        >
+                          <mat-option
+                            *ngFor="let costService of costServiceItemList"
+                            [value]="costService"
+                          >
+                            {{ costService?.serviceKhmer }}
+                            {{ costService?.serviceEnglish }}
+                          </mat-option>
+                        </mat-autocomplete>
+                      </ng-container>
+                    </td>
+                    <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+                      <ng-container
+                        *ngIf="row.editing == undefined || row.editing == false"
+                      >
+                        <div class="numAmount">
+                          <div>$</div>
+                          <div>
+                            {{ row.amount | number }}
+                          </div>
+                        </div>
+                      </ng-container>
+
+                      <ng-container *ngIf="row.editing == true">
+                        <input
+                          (keyup.enter)="onEnter(row)"
+                          type="number"
+                          [(ngModel)]="row.amount"
+                          class="form-control"
+                        />
+                      </ng-container>
+                    </td>
+                    <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+                      <ng-container
+                        *ngIf="row.editing == undefined || row.editing == false"
+                      >
+                        {{ row.remark }}
+                      </ng-container>
+
+                      <ng-container *ngIf="row.editing == true">
+                        <input
+                          (keyup.enter)="onEnter(row)"
+                          type="text"
+                          [(ngModel)]="row.remark"
+                          class="form-control"
+                        />
+                      </ng-container>
+                    </td>
+                    <td class="text-center" [hidden]="!permission.isUpdate">
+                      <ng-container
+                        class="d-flex justify-content-center"
+                        *ngIf="row.editing"
+                      >
+                        <button
+                          matTooltip="Save"
+                          mat-raised-button
+                          type="button"
+                          (click)="onEnter(row)"
+                          mat-raised-button
+                          type="button"
+                          class="btn btn-primary btn-round btn-sm p-1 m-0"
+                        >
+                          <i class="material-icons">save</i>
+                        </button>
+                        <button
+                          mat-raised-button
+                          type="button"
+                          mat-raised-button
+                          type="button"
+                          class="btn btn-primary btn-sm p-1 m-0 ml-2 invisible-button"
+                        >
+                          <i class="material-icons">save</i>
+                        </button>
+                      </ng-container>
+
+                      <ng-container
+                        class="d-flex justify-content-center"
+                        *ngIf="!row.editing"
+                      >
+                        <button
+                          mat-raised-button
+                          type="button"
+                          class="btn btn-success btn-round btn-sm p-1 m-0"
+                          (click)="onEditEven(row)"
+                        >
+                          <i class="material-icons">
+                            {{ row.editing ? "check" : "edit" }}
+                          </i>
+                        </button>
+
+                        <button
+                          mat-raised-button
+                          type="button"
+                          (click)="deleteCostService(row)"
+                          class="btn btn-danger btn-round btn-sm p-1 m-0 ml-2"
+                        >
+                          <i class="material-icons">delete</i>
+                        </button>
+                      </ng-container>
+                    </td>
+                  </tr>
+                </tbody>
+
+                <tfoot>
+                  <tr>
+                    <td></td>
+                    <td colspan="1" class="text-end font-bold">
+                      Total Amount :
+                    </td>
+                    <td class="font-bold">
+                      <div class="numAmount">
+                        <div>$</div>
+                        <div>
+                          {{ totalAmount | number }}
+                        </div>
+                      </div>
+                    </td>
+                    <td></td>
+                    <td [hidden]="!permission.isUpdate"></td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="row mt-3">
+          <div class="col-md-6">
+            <mat-form-field appearance="outline">
+              <mat-label>Remark</mat-label>
+              <textarea
+                matInput
+                [(ngModel)]="costRequest.remark"
+                placeholder="Remark"
+              ></textarea>
+              <button
+                matTooltip="Copy Text"
+                class="clipboardBtn"
+                mat-icon-button
+                (click)="copyText(costRequest.remark)"
+              >
+                <mat-icon>content_copy</mat-icon>
+              </button>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <div class="row mt-2">
+          <div class="col-md-6">
+            <!-- <button
+              (click)="onClickPrint()"
+              mat-stroked-button
+              color="primary"
+              matTooltip="Print Page"
+            >
+              <mat-icon class="action-icon">print</mat-icon>
+              Print
+            </button> -->
+          </div>
+
+          <div
+            class="col-md-6 d-flex justify-content-end"
+            [hidden]="!permission.isApprove"
+          >
+            <button
+              mat-raised-button
+              class="btn-update"
+              type="button"
+              (click)="onClick_save()"
+              [hidden]="costRequest.status?.value == costPaidStatus"
+            >
+              Paid
+            </button>
+            <button
+              mat-raised-button
+              class="btn-update"
+              type="button"
+              (click)="onClick_save()"
+              [hidden]="costRequest.status?.value != costPaidStatus"
+              [disabled]="costRequest.status?.value == costPaidStatus"
+            >
+              {{ costRequest.status?.value }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

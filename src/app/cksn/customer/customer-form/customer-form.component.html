@@ -1,0 +1,611 @@
+<div class="main-content" [hidden]="!permission.isView">
+  <div class="container-fluid">
+    <div class="card">
+      <mat-progress-bar
+        [hidden]="!isSaving"
+        mode="indeterminate"
+      ></mat-progress-bar>
+      <form [formGroup]="customerDetailForm" (ngSubmit)="onSubmitCustomer()">
+        <div class="card-body">
+          <div class="cardHeader">
+            <div class="d-flex justify-content-start">
+              <h4 class="subHeaderTitle">Customer Form</h4>
+            </div>
+            <div>
+              <button
+                matTooltip="Close form"
+                type="button"
+                class="close square-btn"
+                routerLink="/customers"
+              >
+                <i class="material-icons">clear</i>
+              </button>
+            </div>
+          </div>
+
+          <mat-tab-group>
+            <mat-tab mat-align-tabs="start" label="Customer Form">
+              <div class="col mt-3">
+                <div class="row">
+                  <div class="col-sm-6">
+                    <mat-form-field>
+                      <mat-select
+                        placeholder="Client Type"
+                        [formControl]="clientType"
+                        multiple
+                        required
+                      >
+                        <mat-option
+                          *ngFor="let clientType of clientTypeList"
+                          [value]="clientType.ID"
+                        >
+                          {{ clientType.value }}</mat-option
+                        >
+                      </mat-select>
+                      <mat-error *ngIf="clientType.hasError('required')"
+                        >Please Choose Client Type
+                      </mat-error>
+                    </mat-form-field>
+                  </div>
+
+                  <div class="col-sm-6">
+                    <div class="row">
+                      <div class="col-md-6">
+                        <mat-form-field>
+                          <input
+                            matInput
+                            required
+                            [(ngModel)]="customer.VATNo"
+                            placeholder="VAT No"
+                            formControlName="VATNo"
+                          />
+                          <mat-error
+                            *ngFor="let validation of validation_messages.VATNo"
+                          >
+                            <mat-error
+                              class="error-message"
+                              *ngIf="
+                                customerDetailForm
+                                  .get('VATNo')
+                                  .hasError(validation.type) &&
+                                (customerDetailForm.get('VATNo').dirty ||
+                                  customerDetailForm.get('VATNo').touched)
+                              "
+                            >
+                              {{ validation.message }}
+                            </mat-error>
+                          </mat-error>
+                        </mat-form-field>
+                      </div>
+                      <div class="col-md-6">
+                        <mat-form-field>
+                          <input
+                            matInput
+                            [(ngModel)]="customer.VATNo2"
+                            placeholder="VAT No 2(optional)"
+                            formControlName="VATNo2"
+                          />
+                        </mat-form-field>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-sm-6">
+                    <mat-form-field>
+                      <input
+                        matInput
+                        [(ngModel)]="customer.name"
+                        required
+                        placeholder="Name/Company EN"
+                        formControlName="nameEn"
+                        class="customer-name english-font"
+                        (ngModelChange)="
+                          customer.name =
+                            customer.name != undefined
+                              ? $event.toUpperCase()
+                              : ''
+                        "
+                      />
+                      <mat-error
+                        *ngFor="let validation of validation_messages.nameEn"
+                      >
+                        <mat-error
+                          class="error-message"
+                          *ngIf="
+                            customerDetailForm
+                              .get('nameEn')
+                              .hasError(validation.type) &&
+                            (customerDetailForm.get('nameEn').dirty ||
+                              customerDetailForm.get('nameEn').touched)
+                          "
+                        >
+                          {{ validation.message }}
+                        </mat-error>
+                      </mat-error>
+                    </mat-form-field>
+                  </div>
+                  <div class="col-sm-6">
+                    <mat-form-field>
+                      <input
+                        matInput
+                        required
+                        [(ngModel)]="customer.nameKH"
+                        placeholder="Name/Company KH"
+                        formControlName="nameKH"
+                        class="customer-name khmer-font"
+                      />
+                      <mat-error
+                        *ngFor="let validation of validation_messages.nameKH"
+                      >
+                        <mat-error
+                          class="error-message"
+                          *ngIf="
+                            customerDetailForm
+                              .get('nameKH')
+                              .hasError(validation.type) &&
+                            (customerDetailForm.get('nameKH').dirty ||
+                              customerDetailForm.get('nameKH').touched)
+                          "
+                        >
+                          {{ validation.message }}
+                        </mat-error>
+                      </mat-error>
+                    </mat-form-field>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="row">
+                      <div class="col-md-6">
+                        <mat-form-field>
+                          <input
+                            matInput
+                            [(ngModel)]="customer.telephone1"
+                            pattern="^\+?[0-9]{3}-?[0-9]{6,12}$"
+                            placeholder="Telephone 1"
+                            formControlName="telephone1"
+                          />
+                          <mat-error
+                            *ngFor="let validation of validation_messages.phone"
+                          >
+                            <mat-error
+                              class="error-message"
+                              class="error-message"
+                              *ngIf="
+                                customerDetailForm
+                                  .get('telephone1')
+                                  .hasError(validation.type) &&
+                                (customerDetailForm.get('telephone1').dirty ||
+                                  customerDetailForm.get('telephone1').touched)
+                              "
+                            >
+                              {{ validation.message }}
+                            </mat-error>
+                          </mat-error>
+                        </mat-form-field>
+                      </div>
+                      <div class="col-md-6">
+                        <mat-form-field>
+                          <input
+                            matInput
+                            [(ngModel)]="customer.telephone2"
+                            pattern="^\+?[0-9]{3}-?[0-9]{6,12}$"
+                            value="000000000"
+                            placeholder="Telephone 2(optional)"
+                            formControlName="telephone2"
+                          />
+                          <mat-error
+                            *ngFor="let validation of validation_messages.phone"
+                          >
+                            <mat-error
+                              class="error-message"
+                              class="error-message"
+                              *ngIf="
+                                customerDetailForm
+                                  .get('telephone2')
+                                  .hasError(validation.type) &&
+                                (customerDetailForm.get('telephone2').dirty ||
+                                  customerDetailForm.get('telephone2').touched)
+                              "
+                            >
+                              {{ validation.message }}
+                            </mat-error>
+                          </mat-error>
+                        </mat-form-field>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-sm-6">
+                    <mat-form-field>
+                      <input
+                        type="number"
+                        matInput
+                        [(ngModel)]="customer.duration"
+                        placeholder="Duration"
+                        formControlName="duration"
+                      />
+                    </mat-form-field>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-sm-6">
+                    <mat-form-field class="example-full-width">
+                      <input
+                        matInput
+                        required
+                        type="email"
+                        pattern="[^@\s]+@[^@\s]+"
+                        placeholder="Email"
+                        [(ngModel)]="customer.email1"
+                        formControlName="email1"
+                      />
+                      <mat-error
+                        *ngFor="let validation of validation_messages.email"
+                      >
+                        <mat-error
+                          class="error-message"
+                          class="error-message"
+                          *ngIf="
+                            customerDetailForm
+                              .get('email1')
+                              .hasError(validation.type) &&
+                            (customerDetailForm.get('email1').dirty ||
+                              customerDetailForm.get('email1').touched)
+                          "
+                        >
+                          {{ validation.message }}
+                        </mat-error>
+                      </mat-error>
+                    </mat-form-field>
+                  </div>
+                  <div class="col-sm-6">
+                    <mat-form-field>
+                      <input
+                        matInput
+                        type="email"
+                        pattern="[^@\s]+@[^@\s]+"
+                        [(ngModel)]="customer.email2"
+                        placeholder="Email (optional)"
+                        formControlName="email2"
+                      />
+                      <mat-error
+                        *ngFor="let validation of validation_messages.email"
+                      >
+                        <mat-error
+                          class="error-message"
+                          *ngIf="
+                            customerDetailForm
+                              .get('email2')
+                              .hasError(validation.type) &&
+                            (customerDetailForm.get('email2').dirty ||
+                              customerDetailForm.get('email2').touched)
+                          "
+                        >
+                          {{ validation.message }}
+                        </mat-error>
+                      </mat-error>
+                    </mat-form-field>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-sm-6">
+                    <mat-form-field>
+                      <input
+                        matInput
+                        [(ngModel)]="customer.contactName"
+                        placeholder="Contact Name"
+                        formControlName="contactName"
+                      />
+                    </mat-form-field>
+                  </div>
+
+                  <div class="col-sm-6">
+                    <mat-form-field>
+                      <input
+                        matInput
+                        [(ngModel)]="customer.contactPhone"
+                        pattern="^\+?[0-9]{3}-?[0-9]{6,12}$"
+                        placeholder="Contact Phone"
+                        formControlName="contactPhone"
+                      />
+                      <mat-error
+                        *ngFor="let validation of validation_messages.phone"
+                      >
+                        <mat-error
+                          class="error-message"
+                          *ngIf="
+                            customerDetailForm
+                              .get('contactPhone')
+                              .hasError(validation.type) &&
+                            (customerDetailForm.get('contactPhone').dirty ||
+                              customerDetailForm.get('contactPhone').touched)
+                          "
+                        >
+                          {{ validation.message }}
+                        </mat-error>
+                      </mat-error>
+                    </mat-form-field>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-sm-6">
+                    <mat-form-field>
+                      <input
+                        type="text"
+                        formControlName="country"
+                        placeholder="Country"
+                        matInput
+                        [matAutocomplete]="autoCountry"
+                      />
+                      <mat-autocomplete
+                        #autoCountry="matAutocomplete"
+                        [displayWith]="displayCountry"
+                        (optionSelected)="onSelectionCountryChanged($event)"
+                      >
+                        <mat-option
+                          *ngFor="let country of filteredCountry | async"
+                          [value]="country"
+                        >
+                          {{ country.description }}
+                        </mat-option>
+                      </mat-autocomplete>
+                    </mat-form-field>
+                  </div>
+                  <div class="col-sm-6">
+                    <div class="row">
+                      <div class="col-sm-6">
+                        <mat-form-field>
+                          <input
+                            matInput
+                            [(ngModel)]="customer.countryCode"
+                            formControlName="countryCode"
+                            name="countryCode"
+                            id="countryCode"
+                            placeholder="Country Code"
+                          />
+                        </mat-form-field>
+                      </div>
+                      <div class="col-sm-6">
+                        <mat-form-field>
+                          <input
+                            matInput
+                            [(ngModel)]="customer.city"
+                            formControlName="city"
+                            name="city"
+                            id="city"
+                            placeholder="City"
+                          />
+                        </mat-form-field>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-sm-6">
+                    <mat-form-field>
+                      <textarea
+                        matInput
+                        [(ngModel)]="customer.address1"
+                        formControlName="address1"
+                        placeholder="Address EN"
+                      ></textarea>
+                    </mat-form-field>
+                  </div>
+                  <div class="col-sm-6">
+                    <mat-form-field>
+                      <textarea
+                        matInput
+                        [(ngModel)]="customer.address2"
+                        formControlName="address2"
+                        placeholder="Address KH"
+                        class="khmer-font"
+                      ></textarea>
+                    </mat-form-field>
+                  </div>
+                </div>
+              </div>
+            </mat-tab>
+            <mat-tab label="Mandatory Data">
+              <table class="table table-striped custom-row-height mt-3">
+                <thead class="thead-dark">
+                  <tr>
+                    <th class="text-center" style="width: 3%">No</th>
+                    <th>Item Name</th>
+                    <th>Module</th>
+                    <th>Description</th>
+                    <th>Required</th>
+                    <th class="text-center" style="width: 7%">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="input-row">
+                    <td></td>
+                    <td>
+                      <input
+                        type="text"
+                        formControlName="itemName"
+                        placeholder="Item name"
+                      />
+                    </td>
+                    <td class="text-center">
+                      <select class="table-select" formControlName="module">
+                        <option
+                          *ngFor="let module of customerModuleList"
+                          [value]="module.value"
+                        >
+                          {{ module.value }}
+                        </option>
+                      </select>
+                    </td>
+                    <td>
+                      <input
+                        type="text"
+                        formControlName="description"
+                        placeholder="Description"
+                      />
+                    </td>
+                    <td>
+                      <mat-checkbox
+                        formControlName="requiredItem"
+                        class="check-box"
+                        >Required Item</mat-checkbox
+                      >
+                    </td>
+                    <td class="text-center">
+                      <button
+                        matTooltip="Add Item"
+                        mat-raised-button
+                        type="button"
+                        (click)="onClickAdd()"
+                        [disabled]="!customerDetailForm.value.itemName"
+                        class="btn btn-success btn-round btn-sm p-1 m-0"
+                      >
+                        <i class="material-icons">add</i>
+                      </button>
+                    </td>
+                  </tr>
+                  <tr
+                    *ngFor="let row of customer.mandatoryData; let i = index"
+                    class="row-hover"
+                  >
+                    <td class="text-center">{{ i + 1 }}</td>
+                    <td (dblclick)="onEditEven(row)">
+                      <ng-container
+                        *ngIf="row.editing == undefined || row.editing == false"
+                      >
+                        <div>{{ row.name }}</div>
+                      </ng-container>
+
+                      <ng-container *ngIf="row.editing == true">
+                        <input
+                          type="text"
+                          [(ngModel)]="row.name"
+                          (keyup.enter)="onClick_Save(row)"
+                          placeholder="name"
+                          [ngModelOptions]="{ standalone: true }"
+                        />
+                      </ng-container>
+                    </td>
+
+                    <td (dblclick)="onEditEven(row)">
+                      <ng-container
+                        *ngIf="row.editing == undefined || row.editing == false"
+                      >
+                        <div>{{ row.module }}</div>
+                      </ng-container>
+
+                      <ng-container *ngIf="row.editing == true">
+                        <select
+                          class="table-select"
+                          [(ngModel)]="row.module"
+                          [ngModelOptions]="{ standalone: true }"
+                        >
+                          <option
+                            *ngFor="let module of customerModuleList"
+                            [value]="module.value"
+                          >
+                            {{ module.value }}
+                          </option>
+                        </select>
+                      </ng-container>
+                    </td>
+
+                    <td (dblclick)="onEditEven(row)">
+                      <ng-container
+                        *ngIf="row.editing == undefined || row.editing == false"
+                      >
+                        <div>{{ row.description }}</div>
+                      </ng-container>
+
+                      <ng-container *ngIf="row.editing == true">
+                        <input
+                          type="text"
+                          [(ngModel)]="row.description"
+                          (keyup.enter)="onClick_Save(row)"
+                          placeholder="description"
+                          [ngModelOptions]="{ standalone: true }"
+                        />
+                      </ng-container>
+                    </td>
+
+                    <td>
+                      <mat-checkbox
+                        class="check-box"
+                        [(ngModel)]="row.requiredItem"
+                        [ngModelOptions]="{ standalone: true }"
+                        >Required Item</mat-checkbox
+                      >
+                    </td>
+
+                    <td class="text-center">
+                      <ng-container
+                        *ngIf="row.editing == undefined || row.editing == false"
+                      >
+                        <button
+                          matTooltip="Edit"
+                          mat-raised-button
+                          (click)="onEditEven(row)"
+                          type="button"
+                          class="btn btn-success btn-round btn-sm p-1 m-0"
+                        >
+                          <i class="material-icons">edit</i>
+                        </button>
+                        <button
+                          matTooltip="Delete"
+                          mat-raised-button
+                          type="button"
+                          (click)="onClick_delete(row)"
+                          class="btn btn-danger btn-round btn-sm p-1 m-0 ml-2"
+                        >
+                          <i class="material-icons">delete</i>
+                        </button>
+                      </ng-container>
+
+                      <ng-container *ngIf="row.editing == true">
+                        <button
+                          matTooltip="Save"
+                          mat-raised-button
+                          (click)="onClick_Save(row)"
+                          mat-raised-button
+                          type="button"
+                          class="btn btn-primary btn-round btn-sm m-0 p-1"
+                        >
+                          <i class="material-icons">save</i>
+                        </button>
+                        <span class="p-1 ml-4"></span>
+                      </ng-container>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </mat-tab>
+          </mat-tab-group>
+
+          <div
+            class="col-md-12 d-flex justify-content-end p-0 mt-2"
+            [hidden]="!permission.isUpdate"
+          >
+            <button
+              type="button"
+              mat-raised-button
+              class="mr-3"
+              routerLink="/customers"
+            >
+              Cancel
+            </button>
+
+            <button
+              mat-raised-button
+              type="submit"
+              color="primary"
+              [disabled]="customerDetailForm.valid == false"
+            >
+              Save
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

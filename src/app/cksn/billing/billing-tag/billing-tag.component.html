@@ -1,0 +1,1540 @@
+<mat-progress-bar [hidden]="!isSaving" mode="indeterminate"></mat-progress-bar>
+<div class="row mt-2 mb-2">
+  <div class="col-md-4 d-flex justify-content-start">
+    <h4 class="subHeaderTitle">Billing Form</h4>
+    <div style="margin-top: -9px">
+      <button mat-icon-button [matMenuTriggerFor]="menu">
+        <mat-icon class="head-menu-icon">more_vert</mat-icon>
+      </button>
+      <mat-menu #menu="matMenu">
+        <button
+          (click)="onChangeBillType($event)"
+          [disabled]="checkInvoiceNumber"
+          [hidden]="!permission.isUpdate"
+          mat-menu-item
+        >
+          <mat-icon>repeat</mat-icon>
+          <span>Change Billing Type</span>
+        </button>
+      </mat-menu>
+    </div>
+  </div>
+  <div class="col-md-4">
+    <h4
+      class="billTypeName"
+      *ngIf="
+        billingRequest.billingType != undefined &&
+        billingRequest.billingType.type != 'DE'
+      "
+    >
+      {{ billingRequest.billingType.value }}
+    </h4>
+
+    <div
+      class="d-flex justify-content-center"
+      *ngIf="
+        billingRequest.billingType != undefined &&
+        billingRequest.billingType.type == 'DE'
+      "
+    >
+      <mat-form-field class="col-md-6">
+        <mat-select
+          style="font-size: 16px; font-weight: bold !important"
+          [(ngModel)]="billingRequest.title"
+          name="title"
+        >
+          <mat-option *ngFor="let title of titleList" [value]="title.value"
+            >{{ title.value }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </div>
+  <div class="col-md-4"></div>
+</div>
+
+<form [formGroup]="billingDetailForm" (keydown.enter)="$event.preventDefault()">
+  <div class="row">
+    <div class="col-md-4">
+      <p class="col-md-10 m-0 p-0">
+        <mat-form-field>
+          <mat-label class="billingTo">BILLING TO</mat-label>
+          <input
+            class="customer color_primary"
+            type="text"
+            placeholder="BILLING TO"
+            aria-label="customerName"
+            matInput
+            required
+            [matAutocomplete]="autoCustomer"
+            formControlName="billingTo"
+            [(ngModel)]="billingRequest.billingTo"
+            (keyup.enter)="onSearchCustomerByName()"
+            tabindex="1"
+          />
+
+          <button
+            style="font-size: 15px"
+            matTooltip="Find Customer"
+            type="button"
+            aria-label="search"
+            mat-icon-button
+            matSuffix
+            mat-button
+            (click)="onSearchCustomerByName()"
+            [disabled]="!billingRequest.billingTo"
+          >
+            <mat-icon>search</mat-icon>
+          </button>
+
+          <mat-autocomplete
+            #autoCustomer="matAutocomplete"
+            [displayWith]="displayCustomer"
+            (optionSelected)="onSelectionCustomerChanged($event)"
+          >
+            <mat-option
+              *ngFor="let customer of filteredCustomer | async"
+              [value]="customer"
+            >
+              {{ customer.name }}
+            </mat-option>
+          </mat-autocomplete>
+        </mat-form-field>
+      </p>
+      <p
+        *ngIf="
+          billingRequest.billingType != undefined &&
+          (billingRequest.billingType.type == 'CN' ||
+            billingRequest.billingType.type == 'CR' ||
+            billingRequest.billingType.type == 'CRN')
+        "
+        class="col-md-10 m-0 p-0"
+      >
+        <mat-form-field>
+          <mat-label>REFERENCE</mat-label>
+          <input
+            matInput
+            type="text"
+            formControlName="reference"
+            [(ngModel)]="billingRequest.reference"
+            class="reference color_primary"
+            placeholder="Reference"
+          />
+        </mat-form-field>
+      </p>
+      <p class="col-md-10 m-0 p-0">
+        <mat-form-field>
+          <mat-label>ATTENTION</mat-label>
+          <input
+            matInput
+            type="text"
+            [(ngModel)]="billingRequest.attention"
+            formControlName="attention"
+            class="reference color_primary"
+            placeholder="attention"
+          />
+        </mat-form-field>
+      </p>
+      <p class="col-md-10 m-0 p-0">
+        <mat-form-field>
+          <mat-label>TELEPHONE</mat-label>
+          <input
+            matInput
+            type="tel"
+            [(ngModel)]="billingRequest.telephone"
+            formControlName="telephone"
+            class="reference color_primary"
+            placeholder="0123456789"
+            pattern="^\+?[0-9]{3}-?[0-9]{6,12}$"
+            value="000000000"
+          />
+          <mat-error *ngFor="let validation of validation_messages.telephone">
+            <mat-error
+              class="error-message"
+              class="error-message"
+              *ngIf="
+                billingDetailForm.get('telephone').hasError(validation.type) &&
+                (billingDetailForm.get('telephone').dirty ||
+                  billingDetailForm.get('telephone').touched)
+              "
+            >
+              {{ validation.message }}
+            </mat-error>
+          </mat-error>
+        </mat-form-field>
+      </p>
+      <p
+        *ngIf="
+          billingRequest.billingType != undefined &&
+          billingRequest.billingType.code == 2 &&
+          vatNoList.length <= 1
+        "
+      >
+        VAT NO:
+        <span class="color_primary">{{
+          billingRequest.vatNo ? billingRequest.vatNo : "N/A"
+        }}</span>
+      </p>
+      <p
+        class="col-md-10 m-0 p-0"
+        *ngIf="
+          billingRequest.billingType != undefined &&
+          billingRequest.billingType.code == 2 &&
+          vatNoList.length > 1
+        "
+      >
+        <mat-form-field>
+          <mat-label>VAT NO</mat-label>
+          <mat-select
+            [(ngModel)]="billingRequest.vatNo"
+            formControlName="vatNo"
+            name="vatNo"
+          >
+            <mat-option *ngFor="let vat of vatNoList" [value]="vat.value"
+              >{{ vat.value }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </p>
+      <p>
+        EMAIL:
+        <span class="color_primary">{{
+          billingRequest.billingTo
+            ? billingRequest.billingTo.email1
+              ? billingRequest.billingTo.email1
+              : "N/A"
+            : "N/A"
+        }}</span>
+      </p>
+      <p>
+        POL: <span class="color_primary">{{ pol }}</span>
+      </p>
+      <p>
+        POD: <span class="color_primary">{{ pod }}</span>
+      </p>
+      <p>
+        TERM: <span class="color_primary">{{ term }}</span>
+      </p>
+      <p>
+        SHIPPING MODE:
+        <span class="color_primary">{{ mode }}</span>
+      </p>
+      <p *ngIf="modeType != 'Export' && modeType != ''">
+        MBL:
+        <span class="color_primary">{{ mbl }}</span>
+      </p>
+      <div *ngIf="modeType != 'Import' && modeType != ''">
+        <div *ngIf="checkShippingMode">
+          <p>
+            MBL:
+            <span class="color_primary">{{ mbl }}</span>
+          </p>
+          <p>
+            HBL:
+            <span class="color_primary">{{ hbl }}</span>
+          </p>
+        </div>
+      </div>
+      <p *ngIf="modeType != 'Import' && modeType != '' && !checkShippingMode">
+        BOOKING NO:
+        <span class="color_primary">{{ bookingNumber }}</span>
+      </p>
+
+      <p class="col-md-10 m-0 p-0" [hidden]="!billingRequest.isBankAccount">
+        <mat-form-field>
+          <mat-label>Bank Account</mat-label>
+          <mat-select
+            [(ngModel)]="billingRequest.bankAccountID"
+            formControlName="bankAccount"
+            name="bankAccount"
+            (selectionChange)="onChangeBankAccount($event)"
+          >
+            <mat-option
+              *ngFor="let bankAccount of bankAccountList"
+              [value]="bankAccount.ID"
+              >{{ bankAccount.bank_name }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </p>
+
+      <p class="col-md-10 m-0 p-0" *ngIf="isCustomerMaersk.length > 0">
+        <mat-form-field>
+          <mat-label>Format Type</mat-label>
+          <mat-select
+            [(ngModel)]="billingRequest.formatTypeID"
+            formControlName="formatType"
+            name="format type"
+            (selectionChange)="onChangeFormatType($event)"
+          >
+            <mat-option
+              *ngFor="let formatType of billingFormatList"
+              [value]="formatType.ID"
+              >{{ formatType.value }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </p>
+    </div>
+
+    <div class="col-md-5 mt-2">
+      <p *ngIf="showConsignee">
+        CONSIGNEE: <span class="color_primary">{{ consignee }}</span>
+      </p>
+      <p *ngIf="showShipper">
+        SHIPPER: <span class="color_primary">{{ shipper }}</span>
+      </p>
+      <P
+        >CONTAINER SIZE:
+        <span class="color_primary">{{ containerSize }}</span>
+      </P>
+      <p>
+        CTNR#:
+        <span
+          class="color_primary"
+          title="{{
+            billingRequest.container ? billingRequest.container : 'N/A'
+          }}"
+          >{{
+            billingRequest.container
+              ? billingRequest.container.length >= 200
+                ? billingRequest.container.substr(0, 200) + "..."
+                : billingRequest.container
+              : "N/A"
+          }}</span
+        >
+      </p>
+      <p>
+        COMMODITY: <span class="color_primary">{{ commodity }}</span>
+      </p>
+      <p>
+        {{ modeType == "Import" ? "ETD POL" : "ETA POD" }}:
+        <span class="color_primary">{{
+          modeType == "Import" ? etdPOL : etaPOD
+        }}</span>
+      </p>
+      <p>
+        {{ modeType == "Import" ? "ETA POD" : "ETD POL" }}:
+        <span class="color_primary">{{
+          modeType == "Import" ? etaPOD : etdPOL
+        }}</span>
+      </p>
+      <p>
+        DEM DUE:
+        <span class="color_primary">{{ demDue }}</span>
+      </p>
+      <p>
+        DET DUE:
+        <span class="color_primary">{{ detDue }}</span>
+      </p>
+      <p>
+        DELIVERY DATE:
+        <span class="color_primary">{{ billingRequest.delivery_date }}</span>
+      </p>
+      <p>
+        CLEARANCE DATE:
+        <span class="color_primary">{{ billingRequest.clearance_date }}</span>
+      </p>
+      <p class="col-md-7 d-flex m-0 p-0">
+        <mat-form-field>
+          <mat-label>JOB NUMBER</mat-label>
+          <input
+            matInput
+            type="text"
+            formControlName="jobNumber"
+            [(ngModel)]="billingRequest.jobNumber"
+            class="jobNumber color_primary"
+            placeholder="Job number"
+          />
+        </mat-form-field>
+
+        <button
+          (click)="onUpdateJobNumber()"
+          matTooltip="Update Job Number"
+          class="btn btn-primary btn-sm ml-3"
+          mat-raised-button
+          type="button"
+          [hidden]="
+            billingStatusID != billingStatusSubmitID ||
+            modeType != 'Export' ||
+            isEdit != '1'
+          "
+        >
+          Save
+        </button>
+      </p>
+      <p class="col-md-7 m-0 p-0">
+        <mat-form-field>
+          <mat-label>INVOICE NUMBER</mat-label>
+          <input
+            matInput
+            type="text"
+            formControlName="incNumber"
+            [(ngModel)]="billingRequest.incNumber"
+            class="incNumber color_primary"
+            placeholder="Inc number"
+          />
+        </mat-form-field>
+      </p>
+    </div>
+
+    <div class="col-md-3">
+      <p>
+        <mat-form-field class="quotInput">
+          <mat-label>QUOT NO</mat-label>
+          <input
+            matInput
+            type="number"
+            formControlName="quotNo"
+            [(ngModel)]="billingRequest.quotNo"
+            class="quotno color_primary"
+            placeholder="0"
+          />
+        </mat-form-field>
+      </p>
+      <p>
+        <mat-form-field>
+          <mat-label>Revision</mat-label>
+          <input
+            matInput
+            type="number"
+            formControlName="revision"
+            [(ngModel)]="billingRequest.numOfReject"
+            class="revision color_primary no-spinner"
+            placeholder="0"
+          />
+        </mat-form-field>
+      </p>
+
+      <div class="file-container">
+        <span class="label">INVOICE NO:</span>
+        <div
+          class="d-flex m-0"
+          (mouseenter)="showCopy = true"
+          (mouseleave)="showCopy = false"
+        >
+          <span class="color_primary file-number">
+            {{
+              billingRequest.invoiceNumber
+                ? billingRequest.invoiceNumber
+                : "N/A"
+            }}
+          </span>
+          <span
+            class="copy-text"
+            [class.visible]="showCopy"
+            (click)="copyText(billingRequest.invoiceNumber)"
+          >
+            Copy
+          </span>
+        </div>
+      </div>
+
+      <p>
+        <mat-form-field>
+          <input
+            matInput
+            (focus)="billDatePciker.open()"
+            formControlName="billing_date"
+            [matDatepicker]="billDatePciker"
+            class="billing_date color_primary"
+            name="billing_date"
+            [min]="minDate"
+            [max]="maxDate"
+            placeholder="BILLING DATE"
+            (dateChange)="onChangeBillingDate($event)"
+          />
+          <mat-datepicker-toggle
+            matSuffix
+            [for]="billDatePciker"
+          ></mat-datepicker-toggle>
+          <mat-datepicker #billDatePciker></mat-datepicker>
+        </mat-form-field>
+      </p>
+      <p>
+        <mat-form-field>
+          <input
+            matInput
+            (focus)="dueDatePciker.open()"
+            formControlName="due_date"
+            [(ngModel)]="billingRequest.due_date"
+            [min]="minDueDate"
+            (dateChange)="onDueDateChange()"
+            class="due_date color_primary"
+            [matDatepicker]="dueDatePciker"
+            name="due_date"
+            placeholder="DUE DATE"
+          />
+          <mat-datepicker-toggle
+            matSuffix
+            [for]="dueDatePciker"
+          ></mat-datepicker-toggle>
+          <mat-datepicker #dueDatePciker></mat-datepicker>
+        </mat-form-field>
+      </p>
+
+      <p>
+        <mat-form-field>
+          <input
+            matInput
+            formControlName="durations"
+            [(ngModel)]="durations"
+            (ngModelChange)="durationsChange($event)"
+            type="number"
+            class="duration color_primary no-spinner"
+            placeholder="DURATIONS"
+          />
+        </mat-form-field>
+      </p>
+
+      <p>
+        CKSNFile: <span class="color_primary">{{ CKSNFile }}</span>
+      </p>
+
+      <div
+        class="mt-2"
+        [hidden]="
+          billingStatusID != billingStatusDraftID ||
+          (billingRequest.operationID != user.ID && isEdit == '0') ||
+          billingRequest.invoiceNumber != ''
+        "
+      >
+        <div class="d-flex">
+          <button
+            type="button"
+            matTooltip="Get Invoice Number"
+            mat-stroked-button
+            color="primary"
+            class="mr-3"
+            (click)="onGetInvoice()"
+          >
+            Get Invoice
+          </button>
+          <button
+            [hidden]="
+              billingRequest.billingType != undefined &&
+              billingRequest.billingType.code != 1
+            "
+            type="button"
+            matTooltip="Get Invoice For Previous Month"
+            mat-stroked-button
+            color="primary"
+            (click)="onGetPreviousMonthInvoice()"
+            *ngIf="isPreviousInvoice()"
+          >
+            Get Previous Month Invoice
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row mt-2">
+    <div class="col-md-12">
+      <table class="table table-responsive table-striped">
+        <thead class="thead-dark">
+          <tr>
+            <th style="width: 5%" class="text-center">NO</th>
+            <th>PRODUCT/SERVICE</th>
+            <th style="width: 20%">DESCRIPTION</th>
+            <th style="width: 5%">QTY</th>
+            <th style="width: 10%">SELLING RATE</th>
+            <th style="width: 10%">AMOUNT</th>
+            <th
+              style="width: 10%"
+              *ngIf="
+                billingRequest.billingType != undefined &&
+                billingRequest.billingType.typeCode == 2
+              "
+            >
+              <div class="nav-item dropdown">
+                <a
+                  class="nav-item dropdown-toggle cursor_pointer"
+                  id="vatDropdown"
+                  data-toggle="dropdown"
+                  aria-haspopup="true"
+                  aria-expanded="false"
+                >
+                  VAT {{ vatSelection }}%
+                </a>
+                <div class="dropdown-menu" aria-labelledby="vatDropdown">
+                  <a
+                    class="dropdown-item cursor_pointer"
+                    *ngFor="let vat of vatList"
+                    (click)="onCalculateVatAmount(vat.value)"
+                  >
+                    {{ vat.value }}%
+                  </a>
+                </div>
+              </div>
+            </th>
+            <th
+              style="width: 10%"
+              *ngIf="
+                billingRequest.billingType != undefined &&
+                billingRequest.billingType.typeCode == 2
+              "
+            >
+              TOTAL
+            </th>
+            <th style="width: 7%" class="text-center">ACTIONS</th>
+          </tr>
+        </thead>
+
+        <tbody
+          cdkDropList
+          [cdkDropListData]="billingRequest.rateService"
+          (cdkDropListDropped)="onDropRow($event)"
+          cdkDropListLockAxis="y"
+        >
+          <tr class="input-row">
+            <td class="no_color"></td>
+            <td>
+              <input
+                required
+                matInput
+                type="text"
+                tabindex="1"
+                placeholder="Service name"
+                class="khmer-font"
+                formControlName="rateName"
+                [(ngModel)]="ratesBilling"
+                [matAutocomplete]="autoBilling"
+                (keyup.enter)="onAddRateService()"
+              />
+              <mat-autocomplete
+                #autoBilling="matAutocomplete"
+                [displayWith]="displayFnRate"
+                (optionSelected)="onSelectionServiceChanged($event, Cost)"
+              >
+                <mat-option
+                  *ngFor="let rate of filterRate | async"
+                  [value]="rate"
+                  class="khmer-font"
+                >
+                  {{ rate.En_name }}
+                  {{ rate.main_service ? "(" + rate.main_service + ")" : "" }}
+                </mat-option>
+              </mat-autocomplete>
+            </td>
+
+            <td>
+              <input
+                (keyup.enter)="onAddRateService()"
+                matInput
+                type="text"
+                tabindex="2"
+                placeholder="Description"
+                formControlName="description"
+                [(ngModel)]="Description"
+              />
+            </td>
+
+            <td>
+              <input
+                (keyup.enter)="onAddRateService()"
+                (keyup)="onValidateVatAmountItem()"
+                (change)="onValidateVatAmountItem()"
+                required
+                matInput
+                type="number"
+                class="no-spinner text-center"
+                tabindex="3"
+                placeholder="Quantity"
+                formControlName="qty"
+                [(ngModel)]="qty"
+              />
+            </td>
+
+            <td>
+              <input
+                (keyup.enter)="onAddRateService()"
+                (keyup)="onValidateVatAmountItem()"
+                (change)="onValidateVatAmountItem()"
+                class="no-spinner"
+                matInput
+                type="number"
+                tabindex="4"
+                placeholder="Cost"
+                formControlName="Cost"
+                [(ngModel)]="Cost"
+              />
+            </td>
+            <td>
+              <div class="numAmount">
+                <div>$</div>
+                <div>{{ qty * Cost | number }}</div>
+              </div>
+            </td>
+            <td
+              *ngIf="
+                billingRequest.billingType != undefined &&
+                billingRequest.billingType.typeCode == 2
+              "
+            >
+              <div class="numAmount">
+                <div>$</div>
+                <div>{{ vatAmount | number }}</div>
+              </div>
+            </td>
+            <td
+              *ngIf="
+                billingRequest.billingType != undefined &&
+                billingRequest.billingType.typeCode == 2
+              "
+            >
+              <div class="numAmount">
+                <div>$</div>
+                <div>
+                  {{ Cost * qty + vatAmount | number: "1.2-2" }}
+                </div>
+              </div>
+            </td>
+
+            <td class="noselect no_color text-center">
+              <button
+                (click)="onAddRateService()"
+                matTooltip="+Add"
+                mat-raised-button
+                type="button"
+                tabindex="6"
+                [disabled]="
+                  billingDetailForm.value.qty % 1 != 0 ||
+                  ratesBilling == undefined
+                "
+                class="btn btn-success btn-round btn-sm p-1 m-0"
+              >
+                <i class="material-icons">add</i>
+              </button>
+            </td>
+          </tr>
+
+          <!-- =======================Loop to display the lists================ -->
+          <tr
+            *ngFor="let row of billingRequest.rateService; let i = index"
+            class="data-row-interactive"
+            cdkDrag
+            [cdkDragData]="row"
+            [cdkDragDisabled]="row.editing"
+            [style.--row-delay]="(i * 35 > 600 ? 600 : i * 35) + 'ms'"
+          >
+            <td
+              class="text-center drag-cell"
+              [class.clickable-cell]="isMaerskTrucking"
+              (click)="isMaerskTrucking && onMultipleContainer(row, $event)"
+            >
+              <div class="drag-cell-content">
+                <span
+                  cdkDragHandle
+                  class="drag-handle"
+                  title="Drag to reorder"
+                  (click)="$event.stopPropagation()"
+                >
+                  <mat-icon class="drag-icon">drag_indicator</mat-icon>
+                </span>
+                <span
+                  class="row-index"
+                  [class.row-index--clickable]="isMaerskTrucking"
+                >{{ i + 1 }}</span>
+                <span
+                  *ngIf="isMaerskTrucking"
+                  class="ctnr-badge"
+                  [class.ctnr-badge--active]="getActiveContainerCount(row) > 0"
+                  [title]="getActiveContainerCount(row) + ' container(s) linked'"
+                >
+                  <mat-icon class="ctnr-badge-icon">widgets</mat-icon>{{ getActiveContainerCount(row) }}
+                </span>
+              </div>
+            </td>
+
+            <td (dblclick)="onEditEven(row)">
+              <ng-billing
+                *ngIf="row.editing == undefined || row.editing == false"
+                [hidden]="row.ratesBilling.ID == undefined"
+              >
+                <span class="khmer-font serviceNameKh mr-1">{{
+                  row.ratesBilling.Kh_name
+                }}</span>
+                <span class="serviceName">{{ row.ratesBilling.En_name }}</span>
+              </ng-billing>
+
+              <ng-billing *ngIf="row.editing == true">
+                <input
+                  class="khmer-font"
+                  (keyup.enter)="onEnter(row)"
+                  type="text"
+                  placeholder="Service name"
+                  formControlName="rateNameEdit"
+                  [(ngModel)]="row.ratesBilling"
+                  matInput
+                  tabindex="9"
+                  [matAutocomplete]="autoExpense"
+                />
+                <mat-autocomplete
+                  #autoExpense="matAutocomplete"
+                  [displayWith]="displayFnRate"
+                  (optionSelected)="onSelectionServiceChanged($event, row)"
+                >
+                  <mat-option
+                    *ngFor="let rate of filterRate | async"
+                    [value]="rate"
+                    class="khmer-font"
+                  >
+                    {{ rate.En_name }}
+                    {{ rate.main_service ? "(" + rate.main_service + ")" : "" }}
+                  </mat-option>
+                </mat-autocomplete>
+              </ng-billing>
+            </td>
+
+            <td (dblclick)="onEditEven(row)">
+              <ng-billing
+                *ngIf="row.editing == undefined || row.editing == false"
+              >
+                <div>{{ row.Description }}</div>
+              </ng-billing>
+
+              <ng-billing *ngIf="row.editing == true">
+                <input
+                  matInput
+                  [(ngModel)]="row.Description"
+                  tabindex="10"
+                  (keyup.enter)="onEnter(row)"
+                  placeholder="Description"
+                  [ngModelOptions]="{ standalone: true }"
+                />
+              </ng-billing>
+            </td>
+            <td (dblclick)="onEditEven(row)">
+              <ng-billing
+                *ngIf="row.editing == undefined || row.editing == false"
+              >
+                <div class="text-center">{{ row.quantity }}</div>
+              </ng-billing>
+
+              <ng-billing *ngIf="row.editing == true">
+                <input
+                  class="no-spinner text-center"
+                  matInput
+                  type="number"
+                  required
+                  [(ngModel)]="row.quantity"
+                  tabindex="11"
+                  (keyup.enter)="onEnter(row)"
+                  (keyup)="onValidateVatAmount(row)"
+                  (change)="onValidateVatAmount(row)"
+                  placeholder="Quantity"
+                  [ngModelOptions]="{ standalone: true }"
+                />
+              </ng-billing>
+            </td>
+
+            <td (dblclick)="onEditEven(row)">
+              <ng-billing
+                *ngIf="row.editing == undefined || row.editing == false"
+              >
+                <div class="numAmount">
+                  <div>$</div>
+                  <div>
+                    {{ row.Cost | number: "1.2-3" }}
+                  </div>
+                </div>
+              </ng-billing>
+
+              <ng-billing *ngIf="row.editing == true">
+                <input
+                  class="no-spinner"
+                  matInput
+                  type="number"
+                  [(ngModel)]="row.Cost"
+                  tabindex="12"
+                  (keyup.enter)="onEnter(row)"
+                  (keyup)="onValidateVatAmount(row)"
+                  (change)="onValidateVatAmount(row)"
+                  placeholder="Cost"
+                  [ngModelOptions]="{ standalone: true }"
+                />
+              </ng-billing>
+            </td>
+
+            <td (dblclick)="onEditEven(row)">
+              <ng-billing>
+                <div class="numAmount">
+                  <div>$</div>
+                  <div>
+                    {{ row.Cost * row.quantity | number: "1.2-3" }}
+                  </div>
+                </div>
+              </ng-billing>
+            </td>
+
+            <td
+              (dblclick)="onEditEven(row)"
+              *ngIf="
+                billingRequest.billingType != undefined &&
+                billingRequest.billingType.typeCode == 2
+              "
+            >
+              <ng-billing
+                *ngIf="row.editing == undefined || row.editing == false"
+              >
+                <div class="numAmount">
+                  <div>$</div>
+                  <div>
+                    {{ row.vatAmount | number: "1.2-2" }}
+                  </div>
+                </div>
+              </ng-billing>
+
+              <ng-billing *ngIf="row.editing == true">
+                <input
+                  class="no-spinner"
+                  matInput
+                  type="number"
+                  [(ngModel)]="row.vatAmount"
+                  tabindex="13"
+                  (keyup.enter)="onEnter(row)"
+                  placeholder="vat amount"
+                  [ngModelOptions]="{ standalone: true }"
+                />
+              </ng-billing>
+            </td>
+
+            <td
+              (dblclick)="onEditEven(row)"
+              *ngIf="
+                billingRequest.billingType != undefined &&
+                billingRequest.billingType.typeCode == 2
+              "
+            >
+              <ng-billing>
+                <div class="numAmount">
+                  <div>$</div>
+                  <div>
+                    {{
+                      row.Cost * row.quantity + row.vatAmount | number: "1.2-2"
+                    }}
+                  </div>
+                </div>
+              </ng-billing>
+            </td>
+
+            <td class="text-center">
+              <ng-container
+                class="d-flex justify-content-center"
+                *ngIf="row.editing"
+              >
+                <button
+                  matTooltip="Save"
+                  mat-raised-button
+                  type="button"
+                  (click)="onEnter(row)"
+                  mat-raised-button
+                  type="button"
+                  class="btn btn-primary btn-round btn-sm p-1 m-0"
+                >
+                  <i class="material-icons">save</i>
+                </button>
+                <button
+                  mat-raised-button
+                  type="button"
+                  mat-raised-button
+                  type="button"
+                  class="btn btn-primary btn-sm p-1 m-0 ml-2 invisible-button"
+                >
+                  <i class="material-icons">save</i>
+                </button>
+              </ng-container>
+
+              <ng-container
+                class="d-flex justify-content-center"
+                *ngIf="!row.editing"
+              >
+                <button
+                  matTooltip="Edit"
+                  mat-raised-button
+                  type="button"
+                  mat-raised-button
+                  type="button"
+                  (click)="onEditEven(row)"
+                  class="btn btn-success btn-round btn-sm p-1 m-0"
+                >
+                  <i class="material-icons">edit</i>
+                </button>
+                <button
+                  matTooltip="Delete"
+                  mat-raised-button
+                  type="button"
+                  (click)="onClick_deleteService(row)"
+                  mat-raised-button
+                  class="btn btn-danger btn-round btn-sm p-1 m-0 ml-2"
+                >
+                  <i class="material-icons">delete</i>
+                </button>
+              </ng-container>
+            </td>
+          </tr>
+        </tbody>
+
+        <!-- Footer Billing Table -->
+        <tfoot style="width: auto">
+          <tr class="table-primary" style="border: none !important">
+            <td style="font-size: 12px" class="no_color_no_border" colspan="2">
+              {{ userName }}
+            </td>
+            <td class="no_color_no_border"></td>
+            <td colspan="2" class="no_color font_bold text_end">
+              <!-- Grand Total: -->
+              {{
+                billingRequest.billingType != undefined
+                  ? billingRequest.billingType.typeCode == 1 &&
+                    !isTruckingFormat
+                    ? "Grand Total:"
+                    : "Grand Total (USD):"
+                  : ""
+              }}
+            </td>
+            <td class="font_bold">
+              <div class="numAmount">
+                <div>$</div>
+                <div>{{ totalAmount | number: "1.2-2" }}</div>
+              </div>
+            </td>
+            <td
+              class="font_bold"
+              *ngIf="
+                billingRequest.billingType != undefined &&
+                billingRequest.billingType.typeCode == 2
+              "
+            >
+              <div class="numAmount">
+                <div>$</div>
+                <div>{{ totalVatAmount | number: "1.2-2" }}</div>
+              </div>
+            </td>
+            <td
+              class="font_bold"
+              *ngIf="
+                billingRequest.billingType != undefined &&
+                billingRequest.billingType.typeCode == 2
+              "
+            >
+              <div class="numAmount">
+                <div>$</div>
+                <div>
+                  {{ totalAmount + totalVatAmount | number: "1.2-2" }}
+                </div>
+              </div>
+            </td>
+          </tr>
+
+          <tr class="table-primary" style="border: none !important">
+            <td class="no_color_no_border"></td>
+            <td class="no_color_no_border"></td>
+            <td class="no_color_no_border"></td>
+            <td
+              *ngIf="
+                billingRequest.billingType != undefined &&
+                billingRequest.billingType.typeCode == 1 &&
+                !isTruckingFormat
+              "
+              class="no_color font_bold text_end"
+              colspan="2"
+            >
+              Deposit:
+            </td>
+            <td
+              *ngIf="
+                (billingRequest.billingType != undefined &&
+                  billingRequest.billingType.typeCode == 2) ||
+                isTruckingFormat
+              "
+              class="no_color font_bold text_end"
+              colspan="2"
+            >
+              <!-- VAT {{ billingRequest.vat }}%: -->
+              Grand Total (Riel):
+            </td>
+
+            <td
+              class="font_bold no_color"
+              *ngIf="
+                billingRequest.billingType != undefined &&
+                billingRequest.billingType.typeCode == 1 &&
+                !isTruckingFormat
+              "
+            >
+              <!-- deposit typeCode 1-->
+              <div class="currency-input" [class.focused]="isFocused">
+                <div class="prefix">$</div>
+                <input
+                  class="no-spinner no-focus"
+                  matInput
+                  type="number"
+                  formControlName="deposit"
+                  [(ngModel)]="billingRequest.deposit"
+                  placeholder="0.00"
+                  (focus)="isFocused = true"
+                  (blur)="onAmountBlur()"
+                />
+              </div>
+            </td>
+
+            <td
+              class="font_bold"
+              *ngIf="
+                (billingRequest.billingType != undefined &&
+                  billingRequest.billingType.typeCode == 2) ||
+                isTruckingFormat
+              "
+            >
+              <div class="numAmount">
+                <div>R</div>
+                <div>
+                  {{
+                    totalAmount * billingRequest.exchangeRate | number: "1.0-0"
+                  }}
+                </div>
+              </div>
+            </td>
+            <td
+              class="font_bold"
+              *ngIf="
+                billingRequest.billingType != undefined &&
+                billingRequest.billingType.typeCode == 2
+              "
+            >
+              <div class="numAmount">
+                <div>R</div>
+                <div>
+                  {{
+                    totalVatAmount * billingRequest.exchangeRate
+                      | number: "1.0-0"
+                  }}
+                </div>
+              </div>
+            </td>
+            <td
+              class="font_bold"
+              *ngIf="
+                billingRequest.billingType != undefined &&
+                billingRequest.billingType.typeCode == 2
+              "
+            >
+              <div class="numAmount">
+                <div>R</div>
+                <div>
+                  {{
+                    (totalAmount + totalVatAmount) * billingRequest.exchangeRate
+                      | number: "1.0-0"
+                  }}
+                </div>
+              </div>
+            </td>
+          </tr>
+
+          <tr class="table-primary" style="border: none !important">
+            <td class="no_color_no_border"></td>
+            <td class="no_color_no_border"></td>
+            <td class="no_color_no_border"></td>
+            <td colspan="2" class="no_color font_bold text_end">
+              {{
+                billingRequest.billingType != undefined
+                  ? billingRequest.billingType.typeCode == 1 &&
+                    !isTruckingFormat
+                    ? "Balance Due:"
+                    : "1USD = Riel:"
+                  : ""
+              }}
+            </td>
+
+            <!-- balance due typeCode 1-->
+            <td
+              class="font_bold"
+              *ngIf="
+                billingRequest.billingType != undefined &&
+                billingRequest.billingType.typeCode == 1 &&
+                !isTruckingFormat
+              "
+            >
+              <div class="numAmount">
+                <div>$</div>
+                <div>
+                  {{ totalAmount - billingRequest.deposit | number: "1.2-2" }}
+                </div>
+              </div>
+            </td>
+
+            <!-- exchange rate typeCode 2-->
+            <td
+              colspan="3"
+              *ngIf="
+                billingRequest.billingType != undefined &&
+                billingRequest.billingType.typeCode == 2 &&
+                billingRequest.billingType.type != 'CN'
+              "
+              class="font_bold"
+            >
+              <div class="numAmount">
+                <div>R</div>
+                {{ billingRequest.exchangeRate | number }}
+              </div>
+            </td>
+
+            <td
+              *ngIf="
+                billingRequest.billingType != undefined &&
+                billingRequest.billingType.typeCode == 1 &&
+                isTruckingFormat
+              "
+              class="font_bold"
+            >
+              <div class="numAmount">
+                <div>R</div>
+                {{ billingRequest.exchangeRate | number }}
+              </div>
+            </td>
+
+            <td
+              colspan="3"
+              *ngIf="
+                billingRequest.billingType != undefined &&
+                billingRequest.billingType.typeCode == 2 &&
+                billingRequest.billingType.type == 'CN'
+              "
+              class="font_bold no_color"
+            >
+              <div class="currency-input" [class.focused]="isFocused">
+                <div class="prefix">R</div>
+                <input
+                  class="text_end no-spinner no-focus"
+                  matInput
+                  type="number"
+                  (keypress)="validateExchangeRate($event)"
+                  formControlName="exchangeRate"
+                  [(ngModel)]="billingRequest.exchangeRate"
+                  placeholder="Exchange rate"
+                  (focus)="isFocused = true"
+                  (blur)="isFocused = false"
+                />
+              </div>
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</form>
+
+<div class="row mt-2">
+  <div class="col-md-6">
+    <table [hidden]="!billingRequest.isRemark" class="mb-4">
+      <tbody>
+        <tr>
+          <td>
+            <div class="row exchangeRate-remark">
+              <div class="col-md-9">
+                <span class="rate-USD"
+                  >Exchange Rate 1USD =
+                  {{ billingRequest.exchangeRate_remark | number }}
+                  Riel
+                </span>
+              </div>
+
+              <div class="col-md-3">
+                <mat-select
+                  name="type"
+                  type="text"
+                  matInput
+                  [(ngModel)]="billingRequest.remarkType"
+                >
+                  <mat-option
+                    *ngFor="let type of remarkList"
+                    [value]="type.value"
+                    >{{ type.value }}</mat-option
+                  >
+                </mat-select>
+              </div>
+            </div>
+          </td>
+          <td>
+            <input
+              class="remarkInput no-spinner"
+              matInput
+              type="number"
+              (keyup)="onCalculateRemarkAmount()"
+              [(ngModel)]="billingRequest.exchangeRate_remark"
+              placeholder="Exchange Rate"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td class="text_end">Total Import Customs Duty & Tax:</td>
+          <td>
+            <input
+              class="remarkInput no-spinner"
+              matInput
+              type="number"
+              (keyup)="onCalculateRemarkAmount()"
+              [(ngModel)]="billingRequest.total_remark"
+              placeholder="Total remark"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td class="text_end">Balance with customs' account (if any):</td>
+          <td>
+            <input
+              class="remarkInput no-spinner"
+              matInput
+              type="number"
+              (keyup)="onCalculateRemarkAmount()"
+              [(ngModel)]="billingRequest.balance_remark"
+              placeholder="Balance"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td class="text_end">Customs duty & tax paid by Customer:</td>
+          <td>
+            <input
+              class="remarkInput no-spinner"
+              matInput
+              type="number"
+              (keyup)="onCalculateRemarkAmount()"
+              [(ngModel)]="billingRequest.tax_paid_remark"
+              placeholder="Tax paid"
+            />
+          </td>
+        </tr>
+        <tr>
+          <td class="text_end">Tax Due Balance in KHR:</td>
+          <td>
+            <div class="numAmount">
+              <span class="total_remark font_bold">KHR </span>
+              <span class="total_remark font_bold">{{
+                tax_due_balance_KHR | number
+              }}</span>
+            </div>
+          </td>
+        </tr>
+        <tr>
+          <td class="text_end">Tax Due Balance in USD:</td>
+          <td>
+            <div class="numAmount">
+              <span class="total_remark font_bold">$ </span>
+              <span class="total_remark font_bold">
+                {{ tax_due_balance_USD | number: "1.2-2" }}</span
+              >
+            </div>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <mat-form-field appearance="outline">
+      <mat-label>Billing Remark</mat-label>
+      <textarea
+        matInput
+        [(ngModel)]="billingRequest.remark"
+        placeholder="Billing Remark"
+      ></textarea>
+      <button
+        matTooltip="Copy Text"
+        class="clipboardBtn"
+        mat-icon-button
+        (click)="copyText(billingRequest.remark)"
+      >
+        <mat-icon>content_copy</mat-icon>
+      </button>
+    </mat-form-field>
+  </div>
+
+  <div class="col-md-6">
+    <div class="display_checkbox">
+      <mat-checkbox
+        class="check-box-billing"
+        [(ngModel)]="billingRequest.isLogo"
+        matTooltip="Print with logo"
+        >Logo</mat-checkbox
+      >
+      <mat-checkbox
+        class="check-box-billing"
+        [(ngModel)]="billingRequest.isHeader"
+        matTooltip="Print with header"
+        >Header</mat-checkbox
+      >
+      <mat-checkbox
+        class="check-box-billing"
+        [(ngModel)]="billingRequest.isBankAccount"
+        matTooltip="Bank Account"
+        >Bank Account</mat-checkbox
+      >
+      <mat-checkbox
+        class="check-box-billing"
+        [(ngModel)]="billingRequest.isRemark"
+        (ngModelChange)="onLinkDutyTaxAmount(billingRequest.booking?.ID)"
+        matTooltip="Show Remark"
+        >Remark</mat-checkbox
+      >
+    </div>
+
+    <div
+      class="display_checkbox"
+      *ngIf="
+        billingRequest.billingType != undefined &&
+        billingRequest.billingType.code == 1
+      "
+    >
+      <mat-checkbox
+        class="check-box-billing"
+        [(ngModel)]="billingRequest.isFooter"
+        matTooltip="Print with footer"
+        >Footer</mat-checkbox
+      >
+      <mat-checkbox
+        class="check-box-billing"
+        [(ngModel)]="billingRequest.isConsignee"
+        matTooltip="Print with consignee"
+        >Consignee</mat-checkbox
+      >
+      <mat-checkbox
+        class="check-box-billing"
+        [(ngModel)]="billingRequest.isNotDeclaration"
+        matTooltip="Print with not for declaration"
+        >Not For Declaration</mat-checkbox
+      >
+      <mat-checkbox
+        class="check-box-billing"
+        [(ngModel)]="billingRequest.isStamp"
+        [hidden]="isShowStamp.length == 0"
+        matTooltip="Print with stamp"
+        >Stamp</mat-checkbox
+      >
+    </div>
+
+    <div class="display_checkbox">
+      <mat-checkbox
+        *ngIf="
+          billingRequest.billingType != undefined &&
+          billingRequest.billingType.type == 'DI'
+        "
+        class="check-box-billing"
+        [(ngModel)]="billingRequest.isNotDeclaration"
+        matTooltip="Print with not for declaration"
+        >Not For Declaration</mat-checkbox
+      >
+    </div>
+  </div>
+</div>
+
+<div class="row mb-2">
+  <div class="col-12 col-md-6 d-flex flex-wrap btn-action-left">
+    <button
+      matTooltip="Print Page"
+      mat-stroked-button
+      color="primary"
+      (click)="onClickPrint()"
+      [disabled]="
+        billingRequest.billingStatusID == billingStatusDraftID && isEdit == '0'
+      "
+    >
+      <mat-icon class="action-icon">print</mat-icon>
+      Print
+    </button>
+    <button
+      matTooltip="Download"
+      mat-stroked-button
+      color="accent"
+      (click)="onClickDownload()"
+      [disabled]="
+        billingRequest.billingStatusID == billingStatusDraftID && isEdit == '0'
+      "
+    >
+      <mat-icon class="action-icon">download</mat-icon>
+      Download
+    </button>
+  </div>
+
+  <!-------------------Display list select status------------------->
+  <div
+    class="col-12 col-md-6 d-flex justify-content-start justify-content-md-end flex-wrap btn-action-right mt-2 mt-md-0"
+    *ngIf="showStatusSelectButtons"
+  >
+    <button
+      mat-raised-button
+      color="primary"
+      (click)="onClickSaveBilling()"
+      [disabled]="isSaving"
+    >
+      Confirm
+    </button>
+
+    <div class="col-md-3">
+      <mat-form-field>
+        <mat-select
+          placeholder="Save As"
+          tabindex="14"
+          [(ngModel)]="billingStatus"
+        >
+          <mat-option *ngFor="let status of permissionList" [value]="status">
+            {{ status }}
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+    </div>
+  </div>
+
+  <!-- Approve Button For Management -->
+  <div
+    class="col-12 col-md-6 d-flex justify-content-start justify-content-md-end flex-wrap btn-action-right mt-2 mt-md-0"
+    *ngIf="showApproveButtons"
+  >
+    <button
+      title="{{ unActiveBtn }}"
+      mat-raised-button
+      class="mr-3"
+      color="warn"
+      (click)="onClick_BtnStatus(unActiveBtn)"
+      [hidden]="unActiveBtn == undefined"
+      [disabled]="isSaving"
+    >
+      {{ unActiveBtn }}
+    </button>
+
+    <button
+      title="{{ activeBtn }}"
+      mat-raised-button
+      (click)="onClick_BtnStatus(activeBtn)"
+      color="primary"
+      [disabled]="billingStatusID != billingStatusSubmitID || isSaving"
+    >
+      {{ activeBtn }}
+    </button>
+  </div>
+
+  <!-- -------------------Display Button---------------------- -->
+  <div
+    class="col-12 col-md-6 d-flex justify-content-start justify-content-md-end flex-wrap btn-action-right mt-2 mt-md-0"
+    *ngIf="showActionButtons"
+  >
+    <button
+      mat-raised-button
+      (click)="onClick_BtnStatus(unActiveBtn)"
+      [hidden]="unActiveBtn == undefined"
+      [disabled]="isSaving"
+    >
+      {{ unActiveBtn }}
+    </button>
+    <button
+      mat-raised-button
+      color="primary"
+      [hidden]="activeBtn == undefined"
+      [disabled]="isSaving"
+      class="ml-3"
+      (click)="onClick_BtnStatus(activeBtn)"
+    >
+      {{ activeBtn }}
+    </button>
+  </div>
+</div>

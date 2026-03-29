@@ -1,0 +1,231 @@
+// ─── Card ───────────────────────────────────────────────────────────────────
+
+.card {
+  margin: 0;
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+
+  .card-body {
+    padding: 10px 20px;
+  }
+}
+
+// ─── Table Typography ────────────────────────────────────────────────────────
+
+th,
+.status-button {
+  text-transform: uppercase;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: #344563;
+}
+
+td {
+  font-size: 13px !important;
+  color: #374151;
+}
+
+// ─── Component-specific helpers ──────────────────────────────────────────────
+
+.cksnfile {
+  color: red;
+}
+
+.font_bold {
+  font-weight: bold;
+}
+
+.text_end {
+  text-align: end;
+}
+
+.action_button {
+  display: flex;
+  align-items: center;
+}
+
+.action_icon {
+  display: flex;
+  align-items: center;
+  font-size: 18px;
+  opacity: 0.75;
+}
+
+// ─── Status Badges ───────────────────────────────────────────────────────────
+
+.onDraftStatus {
+  background-color: rgba(122, 122, 129, 0.894);
+}
+
+.onRejectStatus {
+  background-color: rgba(227, 27, 37, 0.894);
+}
+
+.onSubmitStatus {
+  background-color: rgba(53, 172, 160, 0.883);
+}
+
+.onApproveStatus {
+  background-color: rgba(65, 78, 177, 0.858);
+}
+
+.onCompleteStatus {
+  background-color: rgba(24, 125, 23, 0.745);
+}
+
+// ─── Table min-width ─────────────────────────────────────────────────────────
+
+.mat-table.mat-table {
+  min-width: 1700px;
+}
+
+// ─── Column Widths ────────────────────────────────────────────────────────────
+
+.mat-column-checkbox {
+  width: 50px;
+  min-width: 50px;
+  max-width: 50px;
+  text-align: center;
+  padding: 0 !important;
+}
+
+.mat-column-CKSNFile {
+  width: 100px;
+  min-width: 110px;
+  max-width: 130px;
+  white-space: nowrap;
+}
+
+.mat-column-CUSTOMER,
+.mat-column-CONSIGNEE,
+.mat-column-SHIPPER {
+  width: 170px;
+  min-width: 150px;
+  max-width: 180px;
+  white-space: nowrap;
+}
+
+.mat-column-AMOUNT {
+  width: 100px;
+  min-width: 90px;
+  max-width: 110px;
+  white-space: nowrap;
+}
+
+.mat-column-REQUESTDATE,
+.mat-column-MODIFYDATE {
+  width: 155px;
+  min-width: 150px;
+  max-width: 165px;
+  white-space: nowrap;
+}
+
+.mat-column-OPERATION {
+  width: 160px;
+  min-width: 140px;
+  max-width: 180px;
+}
+
+.mat-column-REMARK {
+  width: 180px;
+  min-width: 150px;
+  max-width: 190px;
+  white-space: nowrap;
+}
+
+.mat-column-APPROVEBY {
+  width: 160px;
+  min-width: 140px;
+  max-width: 180px;
+  white-space: nowrap;
+}
+
+.mat-column-status {
+  width: 90px;
+  min-width: 85px;
+  max-width: 100px;
+  padding: 0 4px !important;
+  white-space: nowrap;
+}
+
+.mat-column-action {
+  width: 40px;
+  min-width: 40px;
+  max-width: 40px;
+  text-align: center;
+  padding: 0 !important;
+  white-space: nowrap;
+}
+
+// ─── Filter Modal ─────────────────────────────────────────────────────────────
+
+.modal-dialog {
+  max-width: 550px;
+  width: 100%;
+
+  @media (min-width: 576px) {
+    max-width: 550px;
+  }
+}
+
+.modal-content {
+  width: 100%;
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e0e0e0;
+
+  .modal-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    color: #333;
+    display: flex;
+    align-items: center;
+  }
+
+  .close {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    padding: 4px;
+    min-width: unset;
+
+    mat-icon {
+      color: #666;
+    }
+    &:hover mat-icon {
+      color: #333;
+    }
+  }
+}
+
+.modal-body {
+  padding: 20px;
+}
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 12px 16px;
+  gap: 10px;
+
+  .filterBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+      line-height: 18px;
+    }
+  }
+}

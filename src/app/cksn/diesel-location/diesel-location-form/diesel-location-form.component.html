@@ -1,0 +1,101 @@
+<div class="main-content p-0 m-0" [hidden]="!permission.isView">
+  <mat-progress-bar
+    [hidden]="!isSaving"
+    mode="indeterminate"
+  ></mat-progress-bar>
+  <div class="container-fluid">
+    <form [formGroup]="dieselLocationForm" (ngSubmit)="onSubmitLocation()">
+      <div class="card p-0 m-0">
+        <div class="card-body">
+          <div class="cardHeader">
+            <div class="d-flex justify-content-start">
+              <h4 class="subHeaderTitle">Diesel location form</h4>
+            </div>
+
+            <button
+              matTooltip="Close form"
+              type="button"
+              class="close square-btn"
+              routerLink="/diesel-location"
+            >
+              <i class="material-icons">clear</i>
+            </button>
+          </div>
+        </div>
+        <div class="card-body m-2">
+          <div class="row">
+            <div class="col-md-4">
+              <mat-form-field>
+                <input
+                  matInput
+                  [(ngModel)]="dieselLocation.border"
+                  placeholder="Border Name"
+                  formControlName="border"
+                  [matAutocomplete]="autoLocation"
+                  required
+                />
+                <mat-autocomplete
+                  #autoLocation="matAutocomplete"
+                  [displayWith]="displayBorder"
+                  (optionSelected)="onSelectionBorderChanged($event)"
+                >
+                  <mat-option
+                    *ngFor="let border of filterBorderList | async"
+                    [value]="border"
+                  >
+                    {{ border.value }}
+                  </mat-option>
+                </mat-autocomplete>
+              </mat-form-field>
+            </div>
+
+            <div class="col-md-4">
+              <mat-form-field>
+                <input
+                  matInput
+                  [(ngModel)]="dieselLocation.location"
+                  placeholder="Location"
+                  formControlName="location"
+                  required
+                />
+              </mat-form-field>
+            </div>
+
+            <div class="col-md-4">
+              <mat-form-field>
+                <input
+                  matInput
+                  type="number"
+                  class="no-spinner"
+                  [(ngModel)]="dieselLocation.litter"
+                  placeholder="Litter"
+                  formControlName="litter"
+                  required
+                />
+              </mat-form-field>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end">
+            <button
+              mat-raised-button
+              type="button"
+              routerLink="/diesel-location"
+            >
+              Cancel
+            </button>
+            <button
+              mat-raised-button
+              type="submit"
+              [disabled]="!dieselLocationForm.valid"
+              class="ml-4"
+              color="primary"
+            >
+              Save
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

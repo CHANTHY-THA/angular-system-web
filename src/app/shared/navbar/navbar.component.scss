@@ -1,0 +1,109 @@
+.dropdown-menu {
+  width: 350px;
+  max-height: 450px;
+  overflow-y: auto;
+}
+
+.notif-item {
+  height: 60px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 16px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.notif-message {
+  font-size: 14px;
+  color: #333;
+  margin-bottom: 2px;
+}
+
+.notif-time {
+  font-size: 12px;
+  color: #888;
+}
+
+.notif-body {
+  flex: 1;
+  cursor: pointer;
+}
+
+.notif-item:hover {
+  background: whitesmoke;
+}
+
+.link {
+  color: #007bff;
+  cursor: pointer;
+  text-decoration: none;
+  font-size: 13px;
+}
+
+.right-section {
+  display: flex;
+  align-items: center;
+}
+
+.profile-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-transform: none;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: #f4f4f4;
+  transition: 0.2s;
+}
+
+.profile-button:hover {
+  background: #e6e6e6;
+}
+
+.user {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.user-img-loading {
+  display: inline-block;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 3px solid #e0e0e0;
+  border-top-color: #888;
+  animation: spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.user-name {
+  font-weight: 500;
+  font-size: 14px;
+  margin-left: 5px;
+}
+
+.logout-btn {
+  color: #ff6b6b !important;
+}
+
+.logout-btn mat-icon {
+  color: #ff6b6b !important;
+}
+
+.logout-btn:hover {
+  background: #ffe3e3 !important;
+}
+
+.arrow-icon {
+  transition: transform 0.2s ease;
+}
+
+.arrow-icon.rotate {
+  transform: rotate(180deg);
+}

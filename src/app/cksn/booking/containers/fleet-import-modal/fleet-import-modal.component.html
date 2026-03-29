@@ -1,0 +1,108 @@
+<div
+  class="modal fade modal-primary"
+  id="importDropDialog"
+  role="dialog"
+  aria-labelledby="multiDropDialog"
+>
+  <div class="modal-dialog" style="max-width: 40% !important">
+    <div class="modal-content">
+      <div class="modal-header">
+        <span class="font-bold">Fleet Data Import</span>
+        <button
+          matTooltip="Close"
+          mat-button
+          type="button"
+          class="close square-btn"
+          data-dismiss="modal"
+        >
+          <i class="material-icons">clear</i>
+        </button>
+      </div>
+
+      <!-- Choose the import file type CSV (Comma delimited)-->
+      <div class="modal-body">
+        <div class="row">
+          <div class="col">
+            <mat-form-field class="w-100 m-2">
+              <mat-label>Choose Import Type</mat-label>
+              <mat-select [(ngModel)]="selected">
+                <mat-option *ngFor="let pre of importType" [value]="pre.ID">{{
+                  pre.type
+                }}</mat-option>
+              </mat-select>
+            </mat-form-field>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-sm-12">
+            <input
+              class="form-control"
+              #myInput
+              (change)="onFileChange($event)"
+              matInput
+              type="file"
+              accept=".csv"
+              form
+              id="formFile"
+              name="Upload CSV"
+            />
+          </div>
+        </div>
+        <div class="row mt-2">
+          <ng-container *ngIf="impSuccess > 0">
+            <div class="col-sm-7 text-success">
+              Success : {{ impSuccess }} Records
+
+              <span
+                class="text-info"
+                style="cursor: pointer"
+                (click)="exportSuccessEvent()"
+                >(Download Report)</span
+              >
+            </div>
+          </ng-container>
+          <ng-container *ngIf="impFail > 0">
+            <div class="col-sm-7 text-danger">
+              Failed : {{ impFail }} Records
+              <span
+                class="text-info"
+                style="cursor: pointer"
+                (click)="exportEvent()"
+                >(Download Report)</span
+              >
+            </div>
+          </ng-container>
+        </div>
+      </div>
+
+      <!-- Import button -->
+      <div class="modal-footer justify-content-center">
+        <ng-container *ngIf="importStatus == false">
+          <button
+            mat-raised-button
+            type="button"
+            (click)="onImport()"
+            class="btn btn-success"
+            [disabled]="!file"
+          >
+            Import
+            <div class="ripple-container"></div>
+          </button>
+        </ng-container>
+
+        <!-- Importing status after choose the file -->
+        <ng-container *ngIf="importStatus == true">
+          <button class="btn btn-success" type="button" disabled>
+            <span
+              class="spinner-border spinner-border-sm"
+              role="status"
+              aria-hidden="true"
+            ></span>
+            Importing...
+          </button>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+</div>

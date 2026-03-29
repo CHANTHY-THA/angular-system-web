@@ -1,0 +1,673 @@
+<div class="main-content p-0 m-0" [hidden]="!permission.isView">
+  <div class="loader" [hidden]="inviableLoading">
+    <svg class="circular" viewBox="25 25 50 50">
+      <circle
+        class="path"
+        cx="50"
+        cy="50"
+        r="20"
+        fill="none"
+        stroke-width="2"
+        stroke-miterlimit="10"
+      />
+    </svg>
+  </div>
+  <div [hidden]="!inviableLoading">
+    <div class="container-fluid">
+      <div class="row mt-1">
+        <div class="col-md-6">
+          <form [formGroup]="filterForm">
+            <div class="row">
+              <div class="col-md-5">
+                <mat-form-field>
+                  <input
+                    matInput
+                    (focus)="fromDatePciker.open()"
+                    formControlName="fromDate"
+                    [matDatepicker]="fromDatePciker"
+                    name="fromDate"
+                    placeholder="From date"
+                    (dateChange)="onDateChange()"
+                  />
+                  <mat-datepicker-toggle
+                    matSuffix
+                    [for]="fromDatePciker"
+                  ></mat-datepicker-toggle>
+                  <mat-datepicker #fromDatePciker></mat-datepicker>
+                </mat-form-field>
+              </div>
+
+              <div class="col-md-5">
+                <mat-form-field>
+                  <input
+                    matInput
+                    [matDatepicker]="toDatePicker"
+                    formControlName="toDate"
+                    name="toDate"
+                    (focus)="toDatePicker.open()"
+                    placeholder="To Date"
+                    (dateChange)="onDateChange()"
+                  />
+                  <mat-datepicker-toggle
+                    matSuffix
+                    [for]="toDatePicker"
+                  ></mat-datepicker-toggle>
+                  <mat-datepicker #toDatePicker></mat-datepicker>
+                </mat-form-field>
+              </div>
+
+              <div class="col-md-2">
+                <button
+                  class="btn btn-info btn-sm mt-3"
+                  (click)="onClickFilter()"
+                >
+                  Filter
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-3" title="This is the total of Bookings Shipment.">
+          <div class="card card-stats mt-0">
+            <div
+              class="card-header card-header-warning card-header-icon"
+              style="padding-top: 26px"
+            >
+              <div class="card-icon">
+                <img
+                  src="/assets/img/product_item.png"
+                  width="60px"
+                  height="55px"
+                />
+              </div>
+              <p class="card-category" style="font-weight: bold">
+                Total Booking Files
+              </p>
+              <h3 class="card-title">{{ bookingNumber | number }}</h3>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-3" title="This is the total of Containers.">
+          <div class="card card-stats mt-0">
+            <div
+              class="card-header card-header-rose card-header-icon"
+              style="padding-top: 26px"
+            >
+              <div class="card-icon">
+                <img
+                  src="/assets/img/ic_cargo.png"
+                  width="60px"
+                  height="55px"
+                />
+              </div>
+              <p class="card-category" style="font-weight: bold">
+                Total Containers
+              </p>
+              <h3 class="card-title">{{ containerNumber | number }}</h3>
+            </div>
+          </div>
+        </div>
+        <div
+          class="col-md-3"
+          title="This is the total of Container that delivered."
+        >
+          <div class="card card-stats mt-0">
+            <div
+              class="card-header card-header-success card-header-icon"
+              style="padding-top: 26px"
+            >
+              <div class="card-icon">
+                <img
+                  src="/assets/img/ic_delivered.png"
+                  width="60px"
+                  height="55px"
+                />
+              </div>
+              <p class="card-category" style="font-weight: bold">
+                Total Delivered
+              </p>
+              <h3 class="card-title">{{ deliveredNumber | number }}</h3>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-3" title="This is the total of Completed expense.">
+          <div class="card card-stats mt-0">
+            <div
+              class="card-header card-header-info card-header-icon"
+              style="padding-top: 26px"
+            >
+              <div class="card-icon">
+                <img
+                  src="/assets/img/ic_expense.png"
+                  width="60px"
+                  height="55px"
+                />
+              </div>
+              <p class="card-category" style="font-weight: bold">
+                Total Expensed
+              </p>
+              <h3 class="card-title">{{ expenseNumber | number }}</h3>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-md-6">
+          <div class="card">
+            <div class="card-header card-header-success card-header-icon">
+              <div class="card-icon">
+                <i class="material-icons"></i>
+              </div>
+              <h4 class="card-title">Booking Files Status</h4>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="table-responsive">
+                    <table class="table table-hover">
+                      <thead>
+                        <tr>
+                          <th>No</th>
+                          <th>Status</th>
+                          <th>Number</th>
+                        </tr>
+                      </thead>
+                      <tbody style="cursor: pointer">
+                        <ng-container *ngIf="tableData3 != undefined">
+                          <tr
+                            matTooltip="New Booking Status"
+                            (click)="getBookingDetail(statusNew)"
+                            class="table-info row-animate"
+                          >
+                            <td *ngFor="let cell of tableData3.dataRows[0]">
+                              {{ cell }}
+                            </td>
+                          </tr>
+                          <tr
+                            matTooltip="Reject Booking Status"
+                            (click)="getBookingDetail(statusReject)"
+                            class="table-warning row-animate"
+                          >
+                            <td *ngFor="let cell of tableData3.dataRows[1]">
+                              {{ cell }}
+                            </td>
+                          </tr>
+                          <tr
+                            matTooltip="Done Booking Status"
+                            (click)="getBookingDetail(statusDone)"
+                            class="table-success row-animate"
+                          >
+                            <td *ngFor="let cell of tableData3.dataRows[2]">
+                              {{ cell }}
+                            </td>
+                          </tr>
+                          <tr
+                            matTooltip="Pending Booking Status"
+                            (click)="getBookingDetail(statusPending)"
+                            class="table-danger row-animate"
+                          >
+                            <td *ngFor="let cell of tableData3.dataRows[3]">
+                              {{ cell }}
+                            </td>
+                          </tr>
+                          <tr
+                            matTooltip="Not Billing Status"
+                            class="table-warning row-animate"
+                            (click)="getNotBillingDetail(statusDone)"
+                          >
+                            <td *ngFor="let cell of tableData3.dataRows[4]">
+                              {{ cell }}
+                            </td>
+                          </tr>
+                        </ng-container>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="card">
+            <div class="card-header card-header-rose card-header-icon">
+              <div class="card-icon">
+                <i class="material-icons">assignment</i>
+              </div>
+              <h4 class="card-title">Billing Status</h4>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="table-responsive">
+                    <table class="table table-hover" *ngIf="tableBilling">
+                      <thead>
+                        <tr>
+                          <th *ngFor="let head of tableBilling.headerRow">
+                            {{ head }}
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody style="cursor: pointer">
+                        <tr class="row-animate" (click)="getBillingDetail(billingStatusDraft)">
+                          <td *ngFor="let cell of tableBilling.dataRows[0]">
+                            {{ cell }}
+                          </td>
+                        </tr>
+                        <tr class="row-animate" (click)="getBillingDetail(billingStatusReject)">
+                          <td *ngFor="let cell of tableBilling.dataRows[1]">
+                            {{ cell }}
+                          </td>
+                        </tr>
+                        <tr class="row-animate" (click)="getBillingDetail(billingStatusSubmit)">
+                          <td *ngFor="let cell of tableBilling.dataRows[2]">
+                            {{ cell }}
+                          </td>
+                        </tr>
+                        <tr class="row-animate" (click)="getBillingDetail(billingStatusApprove)">
+                          <td *ngFor="let cell of tableBilling.dataRows[3]">
+                            {{ cell }}
+                          </td>
+                        </tr>
+                        <tr class="row-animate" (click)="getBillingDetail(billingStatusComplete)">
+                          <td *ngFor="let cell of tableBilling.dataRows[4]">
+                            {{ cell }}
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row mb-3 mt-4">
+        <div class="col-md-6">
+          <div class="card">
+            <div class="card-header card-header-icon card-header-rose">
+              <div class="card-icon">
+                <i class="material-icons">insert_chart</i>
+              </div>
+              <h4 class="card-title">Monthly Booking Files</h4>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-12 ml-auto mr-auto">
+                  <div
+                    id="simpleBarChart"
+                    class="ct-chart"
+                    style="height: 260px"
+                  ></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- <div class="col-md-6">
+          <div class="card">
+            <div class="card-header card-header-rose card-header-icon">
+              <div class="card-icon">
+                <i class="material-icons">assignment</i>
+              </div>
+              <h4 class="card-title">Billing KPI</h4>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-12">
+                  <div class="table-responsive">
+                    <table class="table table-hover" *ngIf="tableBillingKPI">
+                      <thead>
+                        <tr>
+                          <th *ngFor="let head of tableBillingKPI.headerRow">
+                            {{ head }}
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody style="cursor: pointer">
+                        <tr (click)="getBillingKPIDetail(billingStatusDraft)">
+                          <td *ngFor="let cell of tableBillingKPI.dataRows[0]">
+                            {{ cell }}
+                          </td>
+                        </tr>
+                        <tr (click)="getBillingKPIDetail(billingStatusReject)">
+                          <td *ngFor="let cell of tableBillingKPI.dataRows[1]">
+                            {{ cell }}
+                          </td>
+                        </tr>
+                        <tr (click)="getBillingKPIDetail(billingStatusSubmit)">
+                          <td *ngFor="let cell of tableBillingKPI.dataRows[2]">
+                            {{ cell }}
+                          </td>
+                        </tr>
+                        <tr (click)="getBillingKPIDetail(billingStatusApprove)">
+                          <td *ngFor="let cell of tableBillingKPI.dataRows[3]">
+                            {{ cell }}
+                          </td>
+                        </tr>
+                        <tr
+                          (click)="getBillingKPIDetail(billingStatusComplete)"
+                        >
+                          <td *ngFor="let cell of tableBillingKPI.dataRows[4]">
+                            {{ cell }}
+                          </td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div> -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- <div class="main-content">
+    <div class="container-fluid">
+      <div class="row">
+          <div class="col-md-12">
+              <div class="card">
+                <div class="card-header card-header-success card-header-icon">
+                  <div class="card-icon">
+                    <i class="material-icons"></i>
+                  </div>
+                  <h4 class="card-title">Global Sales by Top Locations</h4>
+                </div>
+                  <div class="card-body">
+                      <div class="row">
+                          <div class="col-md-6">
+                              <app-md-table
+                                [data]="tableData">
+                            </app-md-table>
+                          </div>
+                          <div class="col-md-6 ml-auto mr-auto">
+                              <div id="worldMap" class="map"></div>
+                          </div>
+                      </div>
+                  </div>
+              </div>
+          </div>
+      </div>
+      <div class="row">
+        <div class="col-md-4">
+          <div class="card card-chart">
+            <div class="card-header card-header-rose" data-header-animation="true">
+              <div class="ct-chart" id="websiteViewsChart"></div>
+            </div>
+            <div class="card-body">
+              <div class="card-actions">
+                <button mat-raised-button type="button" class="btn btn-danger btn-link fix-broken-card">
+                  <i class="material-icons">build</i> Fix Header!
+                </button>
+                <button mat-raised-button type="button" class="btn btn-info btn-link" matTooltip="Refresh" [matTooltipPosition]="'below'">
+                  <i class="material-icons">refresh</i>
+                </button>
+                <button mat-raised-button type="button" class="btn btn-default btn-link" matTooltip="Change Date" [matTooltipPosition]="'below'">
+                  <i class="material-icons">edit</i>
+                </button>
+              </div>
+              <h4 class="card-title">Website Views</h4>
+              <p class="card-category">Last Campaign Performance</p>
+            </div>
+            <div class="card-footer">
+              <div class="stats">
+                <i class="material-icons">access_time</i> campaign sent 2 days ago
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card card-chart">
+            <div class="card-header card-header-success" data-header-animation="true">
+              <div class="ct-chart" id="dailySalesChart"></div>
+            </div>
+            <div class="card-body">
+              <div class="card-actions">
+                <button mat-raised-button type="button" class="btn btn-danger btn-link fix-broken-card">
+                  <i class="material-icons">build</i> Fix Header!
+                </button>
+                <button mat-raised-button type="button" class="btn btn-info btn-link" matTooltip="Refresh" [matTooltipPosition]="'below'">
+                  <i class="material-icons">refresh</i>
+                </button>
+                <button mat-raised-button type="button" class="btn btn-default btn-link" matTooltip="Change Date" [matTooltipPosition]="'below'">
+                  <i class="material-icons">edit</i>
+                </button>
+              </div>
+              <h4 class="card-title">Daily Sales</h4>
+              <p class="card-category">
+                <span class="text-success"><i class="fa fa-long-arrow-up"></i> 55% </span> increase in today sales.</p>
+            </div>
+            <div class="card-footer">
+              <div class="stats">
+                <i class="material-icons">access_time</i> updated 4 minutes ago
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card card-chart">
+            <div class="card-header card-header-info" data-header-animation="true">
+              <div class="ct-chart" id="completedTasksChart"></div>
+            </div>
+            <div class="card-body">
+              <div class="card-actions">
+                <button mat-raised-button type="button" class="btn btn-danger btn-link fix-broken-card">
+                  <i class="material-icons">build</i> Fix Header!
+                </button>
+                <button mat-raised-button type="button" class="btn btn-info btn-link" matTooltip="Refresh" [matTooltipPosition]="'below'">
+                  <i class="material-icons">refresh</i>
+                </button>
+                <button mat-raised-button type="button" class="btn btn-default btn-link" matTooltip="Change Date" [matTooltipPosition]="'below'">
+                  <i class="material-icons">edit</i>
+                </button>
+              </div>
+              <h4 class="card-title">Completed Tasks</h4>
+              <p class="card-category">Last Campaign Performance</p>
+            </div>
+            <div class="card-footer">
+              <div class="stats">
+                <i class="material-icons">access_time</i> campaign sent 2 days ago
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col-lg-3 col-md-6 col-sm-6">
+          <div class="card card-stats">
+            <div class="card-header card-header-warning card-header-icon">
+              <div class="card-icon">
+                <i class="material-icons">weekend</i>
+              </div>
+              <p class="card-category">Bookings</p>
+              <h3 class="card-title">184</h3>
+            </div>
+            <div class="card-footer">
+              <div class="stats">
+                <i class="material-icons text-danger">warning</i>
+                <a href="#pablo">Get More Space...</a>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-3 col-md-6 col-sm-6">
+          <div class="card card-stats">
+            <div class="card-header card-header-rose card-header-icon">
+              <div class="card-icon">
+                <i class="material-icons">equalizer</i>
+              </div>
+              <p class="card-category">Website Visits</p>
+              <h3 class="card-title">75.521</h3>
+            </div>
+            <div class="card-footer">
+              <div class="stats">
+                <i class="material-icons">local_offer</i> Tracked from Google Analytics
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-3 col-md-6 col-sm-6">
+          <div class="card card-stats">
+            <div class="card-header card-header-success card-header-icon">
+              <div class="card-icon">
+                <i class="material-icons">store</i>
+              </div>
+              <p class="card-category">Revenue</p>
+              <h3 class="card-title">$34,245</h3>
+            </div>
+            <div class="card-footer">
+              <div class="stats">
+                <i class="material-icons">date_range</i> Last 24 Hours
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-3 col-md-6 col-sm-6">
+          <div class="card card-stats">
+            <div class="card-header card-header-info card-header-icon">
+              <div class="card-icon">
+                <i class="fa fa-twitter"></i>
+              </div>
+              <p class="card-category">Followers</p>
+              <h3 class="card-title">+245</h3>
+            </div>
+            <div class="card-footer">
+              <div class="stats">
+                <i class="material-icons">update</i> Just Updated
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <h3>Manage Listings</h3>
+      <br>
+      <div class="row">
+        <div class="col-md-4">
+          <div class="card card-product">
+            <div class="card-header card-header-image" data-header-animation="true">
+              <a href="#pablo">
+                <img class="img" src="./assets/img/card-2.jpg">
+              </a>
+            </div>
+            <div class="card-body">
+              <div class="card-actions text-center">
+                <button mat-raised-button type="button" class="btn btn-danger btn-link fix-broken-card">
+                  <i class="material-icons">build</i> Fix Header!
+                </button>
+                <button mat-raised-button type="button" class="btn btn-default btn-link" matTooltip="View" [matTooltipPosition]="'below'">
+                  <i class="material-icons">art_track</i>
+                </button>
+                <button mat-raised-button type="button" class="btn btn-success btn-link" matTooltip="Edit" [matTooltipPosition]="'below'">
+                  <i class="material-icons">edit</i>
+                </button>
+                <button mat-raised-button type="button" class="btn btn-danger btn-link" matTooltip="Remove" [matTooltipPosition]="'below'">
+                  <i class="material-icons">close</i>
+                </button>
+              </div>
+              <h4 class="card-title">
+                <a href="#pablo">Cozy 5 Stars Apartment</a>
+              </h4>
+              <div class="card-description">
+                The place is close to Barceloneta Beach and bus stop just 2 min by walk and near to "Naviglio" where you can enjoy the main night life in Barcelona.
+              </div>
+            </div>
+            <div class="card-footer">
+              <div class="price">
+                <h4>$899/night</h4>
+              </div>
+              <div class="stats">
+                <p class="card-category"><i class="material-icons">place</i> Barcelona, Spain</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card card-product">
+            <div class="card-header card-header-image" data-header-animation="true">
+              <a href="#pablo">
+                <img class="img" src="./assets/img/card-3.jpg">
+              </a>
+            </div>
+            <div class="card-body">
+              <div class="card-actions text-center">
+                <button mat-raised-button type="button" class="btn btn-danger btn-link fix-broken-card">
+                  <i class="material-icons">build</i> Fix Header!
+                </button>
+                <button mat-raised-button type="button" class="btn btn-default btn-link" matTooltip="View" [matTooltipPosition]="'below'">
+                  <i class="material-icons">art_track</i>
+                </button>
+                <button mat-raised-button type="button" class="btn btn-success btn-link" matTooltip="Edit" [matTooltipPosition]="'below'">
+                  <i class="material-icons">edit</i>
+                </button>
+                <button mat-raised-button type="button" class="btn btn-danger btn-link" matTooltip="Remove" [matTooltipPosition]="'below'">
+                  <i class="material-icons">close</i>
+                </button>
+              </div>
+              <h4 class="card-title">
+                <a href="#pablo">Office Studio</a>
+              </h4>
+              <div class="card-description">
+                The place is close to Metro Station and bus stop just 2 min by walk and near to "Naviglio" where you can enjoy the night life in London, UK.
+              </div>
+            </div>
+            <div class="card-footer">
+              <div class="price">
+                <h4>$1.119/night</h4>
+              </div>
+              <div class="stats">
+                <p class="card-category"><i class="material-icons">place</i> London, UK</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="card card-product">
+            <div class="card-header card-header-image" data-header-animation="true">
+              <a href="#pablo">
+                <img class="img" src="./assets/img/card-1.jpg">
+              </a>
+            </div>
+            <div class="card-body">
+              <div class="card-actions text-center">
+                <button mat-raised-button type="button" class="btn btn-danger btn-link fix-broken-card">
+                  <i class="material-icons">build</i> Fix Header!
+                </button>
+                <button mat-raised-button type="button" class="btn btn-default btn-link" matTooltip="View" [matTooltipPosition]="'below'">
+                  <i class="material-icons">art_track</i>
+                </button>
+                <button mat-raised-button type="button" class="btn btn-success btn-link" matTooltip="Edit" [matTooltipPosition]="'below'">
+                  <i class="material-icons">edit</i>
+                </button>
+                <button mat-raised-button type="button" class="btn btn-danger btn-link" matTooltip="Remove" [matTooltipPosition]="'below'">
+                  <i class="material-icons">close</i>
+                </button>
+              </div>
+              <h4 class="card-title">
+                <a href="#pablo">Beautiful Castle</a>
+              </h4>
+              <div class="card-description">
+                The place is close to Metro Station and bus stop just 2 min by walk and near to "Naviglio" where you can enjoy the main night life in Milan.
+              </div>
+            </div>
+            <div class="card-footer">
+              <div class="price">
+                <h4>$459/night</h4>
+              </div>
+              <div class="stats">
+                <p class="card-category"><i class="material-icons">place</i> Milan, Italy</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+</div> -->

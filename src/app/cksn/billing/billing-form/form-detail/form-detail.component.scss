@@ -1,0 +1,272 @@
+.row-animate {
+  animation: rowSlideIn 0.28s ease-out both;
+  animation-delay: var(--row-delay, 0ms);
+}
+
+// ────────────────────────────────────────────────────────────────────────────
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.table-remark {
+  border-radius: 6px;
+}
+
+tbody,
+th,
+td {
+  border: 1px solid rgb(210, 204, 204);
+}
+
+thead tr th {
+  font-size: 12px !important;
+  padding: 8px 6px !important;
+  font-weight: bold;
+}
+
+tbody tr td {
+  padding: 4px 3px !important;
+}
+
+tfoot tr td {
+  padding: 3px 3px !important;
+  font-size: 13px !important;
+}
+
+.myHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+}
+
+.tbl-container {
+  height: auto;
+  overflow-y: auto;
+}
+
+.billTypeName {
+  text-align: center;
+  margin-bottom: 10px;
+  font-weight: bold;
+  font-size: 16px;
+}
+
+.expenseTitle {
+  text-align: center;
+  margin-bottom: 10px;
+  font-weight: bold;
+  margin-top: 5px;
+}
+
+.color_primary {
+  color: blue;
+}
+
+.total_remark {
+  font-size: 14px;
+}
+
+p {
+  margin: 5px 0px;
+  font-size: 11px;
+}
+
+.reference,
+.incNumber,
+.jobNumber,
+.billing_date,
+.due_date,
+.duration,
+.quotno,
+.revision,
+.billing_code,
+.sub_booking,
+.customer,
+span {
+  font-size: 12px;
+}
+
+.billingTo,
+.subFile,
+.file {
+  font-size: 11px;
+}
+
+#rowBilling:hover,
+#rowExpense:hover {
+  background: whitesmoke;
+}
+
+.no_color_no_border {
+  border: none;
+  background-color: white;
+}
+
+.no_color {
+  background-color: white;
+}
+
+.text_center {
+  text-align: center;
+}
+
+.text_end {
+  text-align: end;
+}
+
+#description {
+  width: 20%;
+}
+
+#quantity {
+  width: 5%;
+}
+
+#amount {
+  width: 10%;
+}
+
+#cost {
+  width: 10%;
+}
+
+.font_bold {
+  font-weight: bold;
+}
+
+.back-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: gray;
+  font-size: 17px;
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.2s ease;
+
+  &:hover {
+    color: #424141;
+  }
+
+  .arrow {
+    font-size: 18px;
+    margin-top: -3px;
+  }
+
+  .back-button {
+    font-size: 15px;
+  }
+}
+
+.form-header {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  .form-number {
+    font-size: 14px;
+  }
+}
+
+.file-container {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+
+  .label {
+    margin: 0;
+    font-size: 11px;
+  }
+
+  .file-number {
+    font-size: 13px;
+  }
+
+  .copy-text {
+    cursor: pointer;
+    opacity: 0;
+    margin-left: 4px;
+    pointer-events: none;
+    color: #1a73e8;
+    font-size: 12px;
+    transition: opacity 0.25s ease, transform 0.25s ease, color 0.2s ease;
+
+    &.visible {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: auto;
+    }
+
+    &:hover {
+      color: #0b59d0;
+    }
+  }
+}
+
+.numAmount {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 5px;
+}
+
+.clipboardBtn {
+  position: absolute;
+  right: 0px;
+  top: 0px;
+}
+
+.clipboardIcon {
+  font-size: 20px;
+}
+
+table td input {
+  width: 100%;
+  padding: 5px;
+  box-sizing: border-box;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: white;
+}
+
+table td input:focus {
+  box-shadow: 0 0 5px rgba(63, 81, 181, 0.3);
+  border-color: #1a73e8;
+}
+
+.exchangeRate-remark {
+  display: flex;
+  justify-content: space-between;
+}
+
+.rate-USD {
+  padding: 1px 6px;
+  font-size: 13px !important;
+}
+
+.head-menu-icon {
+  color: gray;
+
+  &:hover {
+    color: black;
+  }
+}
+
+.card:hover {
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3) !important;
+  transform: translate3d(0, 0, 0);
+  transition: 0.4s cubic-bezier(0.25, 0.8, 0.25, 1),
+    box-shadow 280ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ================== responsive style ================ */
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}

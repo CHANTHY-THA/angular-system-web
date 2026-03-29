@@ -1,0 +1,679 @@
+<div class="main-content" [hidden]="!permission.isView">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-md-12">
+        <div class="card">
+          <mat-progress-bar
+            *ngIf="loading || isSaving"
+            mode="indeterminate"
+            class="loading-bar"
+          ></mat-progress-bar>
+          <div class="card-body">
+            <div class="header-section">
+              <div>
+                <span class="title">Payment Voucher Form</span>
+              </div>
+              <div>
+                <button
+                  type="button"
+                  class="close square-btn"
+                  routerLink="/voucher-summary"
+                >
+                  <i class="material-icons">clear</i>
+                </button>
+              </div>
+            </div>
+
+            <div class="title-wrapper" [class.save-new-mode]="isSaveNew">
+              <div class="title-section">
+                <h4 class="khmer-font">
+                  {{ voucherRequest?.voucherType?.valueKh }}
+                </h4>
+                <h4 class="title-en">
+                  {{ voucherRequest?.voucherType?.value }}
+                </h4>
+              </div>
+
+              <mat-form-field
+                *ngIf="isSaveNew && !voucherRequest?.voucherNo"
+                class="voucher-type-select"
+                appearance="outline"
+              >
+                <mat-label>Voucher Type</mat-label>
+                <mat-select
+                  [(ngModel)]="voucherRequest.voucherTypeID"
+                  (ngModelChange)="onVoucherTypeChange($event)"
+                >
+                  <mat-option
+                    *ngFor="let voucherType of voucherTypeList"
+                    [value]="voucherType.ID"
+                  >
+                    {{ voucherType.value }} ({{ voucherType.type }})
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+
+            <div class="row">
+              <div class="col">
+                <form [formGroup]="voucherDetailForm">
+                  <div class="row">
+                    <div class="col-md-8">
+                      <div class="info-section">
+                        <div class="label">
+                          <span class="kh">ឯកសារយោង ៖</span>
+                          <span class="en">Ref :</span>
+                        </div>
+
+                        <div class="ml-3">
+                          <mat-form-field
+                            class="voucherRef"
+                            appearance="outline"
+                          >
+                            <mat-label>Voucher Ref</mat-label>
+                            <input
+                              class="color_primary"
+                              type="text"
+                              placeholder="Voucher Ref"
+                              matInput
+                              formControlName="VoucherRef"
+                            />
+                          </mat-form-field>
+                        </div>
+                      </div>
+
+                      <div class="info-section">
+                        <div class="label">
+                          <span class="kh">ការទូទាត់ទៅ ៖</span>
+                          <span class="en">Payment To :</span>
+                        </div>
+
+                        <div class="ml-3">
+                          <mat-form-field
+                            class="paymentTo"
+                            appearance="outline"
+                          >
+                            <mat-label>Payment To</mat-label>
+                            <mat-chip-list #paymentToChipList>
+                              <mat-chip
+                                *ngFor="let carrier of selectedPaymentTo"
+                                [removable]="true"
+                                (removed)="removePaymentTo(carrier)"
+                              >
+                                {{
+                                  (carrier.company && carrier.company !== "N/A"
+                                    ? carrier.company
+                                    : carrier.name
+                                  ) | uppercase
+                                }}
+                                <button matChipRemove>
+                                  <mat-icon>cancel</mat-icon>
+                                </button>
+                              </mat-chip>
+                              <input
+                                placeholder="Search..."
+                                [matChipInputFor]="paymentToChipList"
+                                [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+                                [matChipInputAddOnBlur]="false"
+                                [matAutocomplete]="autoCarrier"
+                                [formControl]="paymentToInputControl"
+                              />
+                            </mat-chip-list>
+
+                            <mat-autocomplete
+                              #autoCarrier="matAutocomplete"
+                              (optionSelected)="onSelectionCarrierChanged($event)"
+                            >
+                              <mat-option
+                                *ngFor="let carrier of filteredCarrier | async"
+                                [value]="carrier"
+                              >
+                                {{
+                                  (carrier.company && carrier.company !== "N/A"
+                                    ? carrier.company
+                                    : carrier.name
+                                  ) | uppercase
+                                }}
+                                <small
+                                  *ngIf="carrier.iata"
+                                  style="color: gray; margin-left: 8px"
+                                >({{ carrier.iata }})</small>
+                              </mat-option>
+                            </mat-autocomplete>
+                          </mat-form-field>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="col-md-4">
+                      <div class="info-section voucher-container">
+                        <div class="label">
+                          <span class="kh">លេខប័ណ្ណ ៖</span>
+                          <span class="en">Voucher No :</span>
+                        </div>
+
+                        <div
+                          class="d-flex"
+                          (mouseenter)="showCopy = true"
+                          (mouseleave)="showCopy = false"
+                        >
+                          <span class="voucher-number color_primary">
+                            {{
+                              voucherRequest.voucherNo
+                                ? voucherRequest.voucherNo
+                                : "N/A"
+                            }}
+                          </span>
+                          <span
+                            class="copy-text"
+                            [class.visible]="showCopy"
+                            [hidden]="!voucherRequest.voucherNo"
+                            (click)="
+                              copyText(voucherRequest.voucherNo, 'VoucherNo')
+                            "
+                          >
+                            Copy
+                          </span>
+                        </div>
+                      </div>
+
+                      <div class="info-section">
+                        <div class="label">
+                          <span class="kh">កាលបរិច្ឆេទ ៖</span>
+                          <span class="en">Date :</span>
+                        </div>
+
+                        <div>
+                          <mat-form-field appearance="outline">
+                            <mat-label>Voucher Date</mat-label>
+                            <input
+                              matInput
+                              (focus)="voucherDatePicker.open()"
+                              formControlName="voucher_date"
+                              [matDatepicker]="voucherDatePicker"
+                              class="voucher_date color_primary"
+                              placeholder="Voucher Date"
+                            />
+                            <mat-datepicker-toggle
+                              matSuffix
+                              [for]="voucherDatePicker"
+                            ></mat-datepicker-toggle>
+                            <mat-datepicker #voucherDatePicker></mat-datepicker>
+                          </mat-form-field>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </form>
+
+                <div class="row mt-1">
+                  <div class="col-md-12">
+                    <div class="table-responsive">
+                      <form
+                        [formGroup]="itemDetailForm"
+                        (keydown.enter)="onEnterAddItem($event)"
+                      >
+                        <table class="table table-striped">
+                          <thead class="thead-dark">
+                            <tr>
+                              <th class="text-center">NO</th>
+                              <th>File</th>
+                              <th colspan="2">Account</th>
+                              <th>Description</th>
+                              <th>DR (USD)</th>
+                              <th>CR (USD)</th>
+                              <th class="text-center">ACTION</th>
+                            </tr>
+                          </thead>
+
+                          <tbody
+                            cdkDropList
+                            [cdkDropListData]="voucherRequest.voucherService"
+                            (cdkDropListDropped)="onDropRow($event)"
+                            cdkDropListLockAxis="y"
+                          >
+                            <tr
+                              *ngFor="
+                                let row of voucherRequest.voucherService;
+                                let i = index
+                              "
+                              class="data-row-interactive"
+                              cdkDrag
+                              [cdkDragData]="row"
+                              [cdkDragDisabled]="row.editing"
+                              (click)="onClickRow(row)"
+                            >
+                              <td class="text-center drag-cell">
+                                <span
+                                  cdkDragHandle
+                                  class="drag-handle"
+                                  title="Drag to reorder"
+                                  (click)="$event.stopPropagation()"
+                                >
+                                  <mat-icon class="drag-icon"
+                                    >drag_indicator</mat-icon
+                                  >
+                                </span>
+                                {{ i + 1 }}
+                              </td>
+
+                              <td (dblclick)="onEditEven(row)">
+                                <span *ngIf="!row.editing">{{
+                                  row.booking?.CKSNFile
+                                }}</span>
+                                <ng-container *ngIf="row.editing">
+                                  <input
+                                    matInput
+                                    type="text"
+                                    formControlName="fileEdit"
+                                    (keyup.enter)="onEnter(row)"
+                                    placeholder="File"
+                                    [matAutocomplete]="autoFileEdit"
+                                  />
+                                  <mat-autocomplete
+                                    #autoFileEdit="matAutocomplete"
+                                    [displayWith]="displayFnFile"
+                                    (optionSelected)="onFileEditSelected($event, row)"
+                                  >
+                                    <mat-option
+                                      *ngFor="let item of filteredCKSNFileEdit | async"
+                                      [value]="item"
+                                    >
+                                      {{ item.CKSNFile }}
+                                    </mat-option>
+                                  </mat-autocomplete>
+                                </ng-container>
+                              </td>
+
+                              <td (dblclick)="onEditEven(row)" colspan="2">
+                                <ng-voucher
+                                  *ngIf="
+                                    row.editing == undefined ||
+                                    row.editing == false
+                                  "
+                                >
+                                  <span
+                                    >{{ row.coa?.Coa_code }} -
+                                    {{ row.coa?.Coa_name }}</span
+                                  >
+                                </ng-voucher>
+
+                                <ng-voucher *ngIf="row.editing">
+                                  <input
+                                    required
+                                    matInput
+                                    type="text"
+                                    placeholder="Account No / Name"
+                                    formControlName="coaEdit"
+                                    [(ngModel)]="row.coa"
+                                    [matAutocomplete]="autoCoaEdit"
+                                    (keyup.enter)="onEnter(row)"
+                                    [ngModelOptions]="{ standalone: true }"
+                                  />
+                                  <mat-autocomplete
+                                    #autoCoaEdit="matAutocomplete"
+                                    [displayWith]="displayCoa"
+                                  >
+                                    <mat-option
+                                      *ngFor="let item of filteredCoa | async"
+                                      [value]="item"
+                                    >
+                                      {{ item.Coa_code }} - {{ item.Coa_name }}
+                                    </mat-option>
+                                  </mat-autocomplete>
+                                </ng-voucher>
+                              </td>
+
+                              <td (dblclick)="onEditEven(row)">
+                                <span *ngIf="!row.editing">{{
+                                  row.description
+                                }}</span>
+                                <input
+                                  *ngIf="row.editing"
+                                  matInput
+                                  type="text"
+                                  [(ngModel)]="row.description"
+                                  (keyup.enter)="onEnter(row)"
+                                  [ngModelOptions]="{ standalone: true }"
+                                />
+                              </td>
+
+                              <td (dblclick)="onEditEven(row)">
+                                <ng-billing
+                                  *ngIf="
+                                    row.editing == undefined ||
+                                    row.editing == false
+                                  "
+                                >
+                                  <div
+                                    class="numAmount"
+                                    [hidden]="row.amount_dr <= 0"
+                                  >
+                                    <div>$</div>
+                                    <div>
+                                      {{ row.amount_dr | number: "1.2-2" }}
+                                    </div>
+                                  </div>
+                                </ng-billing>
+
+                                <ng-billing *ngIf="row.editing == true">
+                                  <input
+                                    class="no-spinner"
+                                    matInput
+                                    type="number"
+                                    [(ngModel)]="row.amount_dr"
+                                    (input)="row.amount_cr = 0"
+                                    (keyup.enter)="onEnter(row)"
+                                    placeholder="amount DR"
+                                    [ngModelOptions]="{ standalone: true }"
+                                  />
+                                </ng-billing>
+                              </td>
+
+                              <td (dblclick)="onEditEven(row)">
+                                <ng-billing
+                                  *ngIf="
+                                    row.editing == undefined ||
+                                    row.editing == false
+                                  "
+                                >
+                                  <div
+                                    class="numAmount"
+                                    [hidden]="row.amount_cr <= 0"
+                                  >
+                                    <div>$</div>
+                                    <div>
+                                      {{ row.amount_cr | number: "1.2-2" }}
+                                    </div>
+                                  </div>
+                                </ng-billing>
+
+                                <ng-billing *ngIf="row.editing == true">
+                                  <input
+                                    class="no-spinner"
+                                    matInput
+                                    type="number"
+                                    [(ngModel)]="row.amount_cr"
+                                    (input)="row.amount_dr = 0"
+                                    (keyup.enter)="onEnter(row)"
+                                    placeholder="amount CR"
+                                    [ngModelOptions]="{ standalone: true }"
+                                  />
+                                </ng-billing>
+                              </td>
+
+                              <td class="text-center">
+                                <ng-container
+                                  *ngIf="row.editing"
+                                  class="d-flex justify-content-center"
+                                >
+                                  <button
+                                    mat-raised-button
+                                    type="button"
+                                    (click)="onEnter(row)"
+                                    class="btn btn-primary btn-round btn-sm p-1 m-0"
+                                  >
+                                    <i class="material-icons">save</i>
+                                  </button>
+                                  <button
+                                    mat-raised-button
+                                    type="button"
+                                    mat-raised-button
+                                    type="button"
+                                    class="btn btn-primary btn-sm p-1 m-0 ml-2 invisible-button"
+                                  >
+                                    <i class="material-icons">save</i>
+                                  </button>
+                                </ng-container>
+
+                                <ng-container
+                                  *ngIf="!row.editing"
+                                  class="d-flex justify-content-center"
+                                >
+                                  <button
+                                    mat-raised-button
+                                    type="button"
+                                    (click)="onEditEven(row)"
+                                    class="btn btn-success btn-round btn-sm p-1 m-0"
+                                  >
+                                    <i class="material-icons">edit</i>
+                                  </button>
+                                  <button
+                                    mat-raised-button
+                                    type="button"
+                                    (click)="onClick_deleteService(row)"
+                                    class="btn btn-danger btn-round btn-sm p-1 m-0 ml-2"
+                                  >
+                                    <i class="material-icons">delete</i>
+                                  </button>
+                                </ng-container>
+                              </td>
+                            </tr>
+
+                            <tr class="input-row">
+                              <td></td>
+                              <td>
+                                <input
+                                  matInput
+                                  type="text"
+                                  placeholder="File"
+                                  formControlName="file"
+                                  (keyup.enter)="onAddItem()"
+                                  [matAutocomplete]="autoFile"
+                                />
+                                <mat-autocomplete
+                                  #autoFile="matAutocomplete"
+                                  [displayWith]="displayFnFile"
+                                  (optionSelected)="onFileNewSelected($event)"
+                                >
+                                  <mat-option
+                                    *ngFor="let item of filteredCKSNFileNew | async"
+                                    [value]="item"
+                                  >
+                                    {{ item.CKSNFile }}
+                                  </mat-option>
+                                </mat-autocomplete>
+                              </td>
+                              <td colspan="2">
+                                <input
+                                  required
+                                  matInput
+                                  type="text"
+                                  placeholder="Account No / Name"
+                                  formControlName="coa"
+                                  [matAutocomplete]="autoCoa"
+                                  (keyup.enter)="onAddItem()"
+                                />
+                                <mat-autocomplete
+                                  #autoCoa="matAutocomplete"
+                                  [displayWith]="displayCoa"
+                                >
+                                  <mat-option
+                                    *ngFor="let item of filteredCoa | async"
+                                    [value]="item"
+                                  >
+                                    {{ item.Coa_code }} - {{ item.Coa_name }}
+                                  </mat-option>
+                                </mat-autocomplete>
+                              </td>
+
+                              <td>
+                                <input
+                                  required
+                                  matInput
+                                  type="text"
+                                  placeholder="Description"
+                                  formControlName="description"
+                                  (keyup.enter)="onAddItem()"
+                                />
+                              </td>
+
+                              <td>
+                                <input
+                                  class="no-spinner"
+                                  matInput
+                                  type="number"
+                                  placeholder="DR"
+                                  formControlName="amount_dr"
+                                  (input)="onAmountDrInput()"
+                                  (keyup.enter)="onAddItem()"
+                                />
+                              </td>
+                              <td>
+                                <input
+                                  class="no-spinner"
+                                  matInput
+                                  type="number"
+                                  tabindex="5"
+                                  placeholder="CR"
+                                  formControlName="amount_cr"
+                                  (input)="onAmountCrInput()"
+                                  (keyup.enter)="onAddItem()"
+                                />
+                              </td>
+                              <td class="text-center">
+                                <button
+                                  mat-raised-button
+                                  matTooltip="Add+"
+                                  type="button"
+                                  tabindex="6"
+                                  (click)="onAddItem()"
+                                  class="btn btn-success btn-round btn-sm p-1 m-0"
+                                >
+                                  <i class="material-icons">add</i>
+                                </button>
+                              </td>
+                            </tr>
+                          </tbody>
+
+                          <tfoot style="width: auto">
+                            <tr>
+                              <td colspan="4" class="userName">
+                                {{ userName }}
+                              </td>
+                              <td class="text-right totalAmount font-bold">
+                                Total Amount:
+                              </td>
+                              <td class="totalAmount font-bold">
+                                <div class="numAmount">
+                                  <div>$</div>
+                                  <div>
+                                    {{ getTotalDR() | number: "1.2-2" }}
+                                  </div>
+                                </div>
+                              </td>
+                              <td class="totalAmount font-bold">
+                                <div class="numAmount">
+                                  <div>$</div>
+                                  <div>
+                                    {{ getTotalCR() | number: "1.2-2" }}
+                                  </div>
+                                </div>
+                              </td>
+                              <td></td>
+                            </tr>
+                          </tfoot>
+                        </table>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row mt-3">
+              <div class="col-md-6">
+                <mat-form-field appearance="outline">
+                  <mat-label>Remark</mat-label>
+                  <textarea
+                    matInput
+                    [(ngModel)]="voucherRequest.remark"
+                    placeholder="Remark"
+                  ></textarea>
+
+                  <button
+                    mat-icon-button
+                    matSuffix
+                    matTooltip="Copy Text"
+                    class="clipboardBtn"
+                    (click)="copyText(voucherRequest.remark, 'Remark')"
+                    [disabled]="!voucherRequest.remark"
+                  >
+                    <mat-icon>content_copy</mat-icon>
+                  </button>
+                </mat-form-field>
+              </div>
+
+              <div class="col-md-6">
+                <mat-checkbox
+                  class="check-box-voucher"
+                  [(ngModel)]="voucherRequest.isLogo"
+                  [disabled]="true"
+                  matTooltip="Print with logo"
+                  >Logo</mat-checkbox
+                >
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-12 col-md-6 d-flex flex-wrap btn-action-left">
+                <button
+                  mat-stroked-button
+                  color="primary"
+                  (click)="onClickPrint()"
+                  [disabled]="isSaving"
+                >
+                  <mat-icon>print</mat-icon>
+                  Print
+                </button>
+                <button
+                  mat-stroked-button
+                  class="ml-2"
+                  color="accent"
+                  (click)="onClickDownload()"
+                  [disabled]="isSaving"
+                >
+                  <mat-icon>download</mat-icon>
+                  Download
+                </button>
+              </div>
+
+              <div
+                class="col-12 col-md-6 d-flex justify-content-start justify-content-md-end flex-wrap btn-action-right mt-2 mt-md-0"
+                *ngIf="permission.isUpdate"
+              >
+                <button
+                  mat-raised-button
+                  class="mr-2"
+                  (click)="onClickSaveNew()"
+                  [disabled]="isSaving || isEdit === '0' || isSaveNew"
+                >
+                  Save New
+                </button>
+                <button
+                  mat-raised-button
+                  type="button"
+                  class="mr-2"
+                  (click)="onClickDraft()"
+                  [disabled]="isSaving"
+                >
+                  Draft
+                </button>
+
+                <button
+                  mat-raised-button
+                  color="primary"
+                  type="button"
+                  (click)="onClickComplete()"
+                  [disabled]="isSaving"
+                >
+                  Save
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

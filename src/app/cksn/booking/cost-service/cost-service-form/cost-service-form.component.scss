@@ -1,0 +1,144 @@
+// ─── Card ───────────────────────────────────────────────────────────────────
+
+.card {
+  margin: 0;
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.card-header {
+  background-color: #f8f9fa;
+  border-bottom: 1px solid #dee2e6;
+  padding: 15px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-body {
+  padding: 20px;
+}
+
+.khmer-font {
+  font-family: "Hanuman", "Khmer OS", serif;
+  font-size: 15px !important;
+}
+
+// ─── Table ───────────────────────────────────────────────────────────────────
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+tbody,
+th,
+td {
+  border: 1px solid rgb(210, 204, 204);
+}
+
+tbody tr {
+  border-bottom: 1px solid #dee2e6;
+  transition: background-color 0.2s ease;
+}
+
+tbody tr:hover {
+  background-color: #f8f9fa;
+}
+
+tbody td {
+  padding: 10px 8px;
+  border: 1px solid #dee2e6;
+  vertical-align: middle;
+  font-size: 14px;
+  color: #333;
+}
+
+tbody td.text-center {
+  text-align: center;
+}
+
+.table-primary {
+  background-color: #cfe2ff !important;
+}
+
+// ─── Table Inputs ────────────────────────────────────────────────────────────
+
+table td input {
+  width: 100%;
+  padding: 5px;
+  box-sizing: border-box;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: white;
+}
+
+table td input:focus {
+  box-shadow: 0 0 5px rgba(63, 81, 181, 0.3);
+  border-color: #1a73e8;
+}
+
+td.text-center .btn {
+  margin: 0 4px;
+}
+
+td.text-center .btn:first-child {
+  margin-left: 0;
+}
+
+td.text-center .btn:last-child {
+  margin-right: 0;
+}
+
+// ─── Responsive ──────────────────────────────────────────────────────────────
+
+@media (max-width: 768px) {
+  thead.thead-dark th {
+    font-size: 12px;
+    padding: 10px 6px;
+  }
+
+  tbody td {
+    padding: 8px 6px;
+    font-size: 13px;
+  }
+
+  table input,
+  table .form-control {
+    padding: 6px 8px;
+    font-size: 13px;
+  }
+
+  .btn-round {
+    width: 28px;
+    height: 28px;
+  }
+
+  .material-icons {
+    font-size: 16px;
+  }
+
+  .card-body {
+    padding: 15px;
+  }
+}
+
+@media (max-width: 576px) {
+  .table-responsive {
+    overflow-x: scroll;
+  }
+
+  table {
+    min-width: 700px;
+  }
+
+  .card-header {
+    padding: 12px 15px;
+  }
+
+  .subHeaderTitle {
+    font-size: 16px;
+  }
+}

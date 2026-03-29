@@ -1,0 +1,180 @@
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+tbody,
+th,
+td {
+  border: 1px solid rgb(210, 204, 204);
+}
+
+thead tr th {
+  font-size: 13px !important;
+  padding: 10px 6px !important;
+  font-weight: bold;
+}
+
+tbody tr td {
+  padding: 2px 4px !important;
+}
+
+tfoot tr td {
+  padding: 6px 3px !important;
+}
+
+.input-row {
+  background-color: #ffffff !important;
+}
+
+#no {
+  width: 3%;
+}
+
+#fileNumber {
+  width: 15%;
+}
+
+#dieselLocation {
+  width: 15%;
+}
+
+#litter {
+  width: 5%;
+}
+
+#extraLitter {
+  width: 7%;
+}
+
+#totalLitter {
+  width: 7%;
+}
+
+#unitPrice {
+  width: 6%;
+}
+
+#remark {
+  width: 15%;
+}
+
+#date {
+  width: 5%;
+}
+
+#status {
+  width: 6%;
+}
+
+#action {
+  width: 7%;
+}
+
+#rowDiesel:hover {
+  background: whitesmoke;
+}
+
+table td input {
+  width: 100%;
+  padding: 7px 5px;
+  box-sizing: border-box;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: white;
+}
+
+table td input:focus {
+  box-shadow: 0 0 5px rgba(63, 81, 181, 0.3);
+  border-color: #1a73e8;
+}
+
+.no-spinner::-webkit-outer-spin-button,
+.no-spinner::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.no-spinner {
+  -moz-appearance: textfield;
+}
+
+.no_color_no_border {
+  border: none;
+  background-color: white;
+}
+
+.no_border {
+  border: none;
+}
+
+.no_color {
+  background-color: white;
+}
+
+.font-bold {
+  font-weight: bold;
+}
+
+.text-end {
+  text-align: end;
+}
+
+.custom-icon-size {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  line-height: 18px;
+}
+
+.invisible-button {
+  visibility: hidden;
+}
+
+.btnFooter {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.numAmount {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0px 5px;
+}
+
+.status {
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  color: #fff;
+  display: inline-block;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.pendingStatus {
+  background-color: rgba(227, 27, 37, 0.894);
+}
+
+.paidStatus {
+  background-color: rgba(53, 172, 160, 0.883);
+}
+
+.title-section {
+  font-size: 12px;
+}
+
+.title-section span {
+  font-size: 14px;
+}
+
+p {
+  margin: 5px 0px;
+}
+
+.color_primary {
+  color: blue;
+}

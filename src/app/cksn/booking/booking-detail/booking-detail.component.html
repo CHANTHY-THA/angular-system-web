@@ -1,0 +1,494 @@
+<div class="main-content" [hidden]="!permission.isView">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-md-12">
+        <div class="card">
+          <div class="card-body">
+            <div class="d-flex justify-content-start">
+              <h4 class="subHeaderTitle">Booking Detail</h4>
+              <div
+                *ngIf="permission != null"
+                [hidden]="!permission.isView"
+                style="margin-top: -8px"
+              >
+                <button mat-icon-button [matMenuTriggerFor]="menu">
+                  <mat-icon>more_vert</mat-icon>
+                </button>
+                <mat-menu #menu="matMenu">
+                  <button
+                    mat-menu-item
+                    data-toggle="modal"
+                    data-target="#myModal10"
+                  >
+                    <mat-icon>filter_list</mat-icon>
+                    <span>Filter</span>
+                  </button>
+                </mat-menu>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-4">
+                <div class="search-field" [class.focused]="isFocused">
+                  <mat-icon class="search-icon">search</mat-icon>
+                  <input
+                    matInput
+                    type="text"
+                    placeholder="Search..."
+                    name="criterial"
+                    (keyup)="onTable_filter($event.target.value)"
+                    (keyup.enter)="onClick_Search()"
+                    [(ngModel)]="criterial"
+                    class="search-input"
+                    (focus)="isFocused = true"
+                    (blur)="isFocused = false"
+                  />
+                  <button
+                    *ngIf="criterial"
+                    class="clear-button"
+                    matTooltip="clear"
+                    (click)="criterial = ''; refreshData(refresh)"
+                  >
+                    <mat-icon>close</mat-icon>
+                  </button>
+                </div>
+              </div>
+
+              <div class="col-md-2">
+                <mat-form-field>
+                  <mat-label>status</mat-label>
+                  <mat-select [(ngModel)]="bookingStatusID">
+                    <mat-option
+                      *ngFor="let bookingStatus of bookingStatuses"
+                      [value]="bookingStatus.ID"
+                    >
+                      {{ bookingStatus.value }}
+                    </mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </div>
+
+              <div class="col-md-2 mt-1">
+                <button
+                  [disabled]="selection.selected.length <= 0"
+                  [hidden]="!permission.isUpdate"
+                  mat-raised-button
+                  color="primary"
+                  (click)="onEdit_Status()"
+                  matTooltip="Update status"
+                >
+                  Save
+                </button>
+
+                <button
+                  class="ml-3"
+                  mat-raised-button
+                  color="primary"
+                  [disabled]="!dataSourceBooking.data.length"
+                  (click)="exportBooking()"
+                  matTooltip="Generate report as excel"
+                >
+                  Export
+                </button>
+              </div>
+
+              <div class="col-md-4 d-flex justify-content-end">
+                <span [hidden]="selection.selected.length <= 0"
+                  >{{ selection.selected.length }} selected</span
+                >
+              </div>
+            </div>
+
+            <div class="tbl-container table-responsive">
+              <table
+                mat-table
+                #tblBooking
+                [(dataSource)]="dataSourceBooking"
+                matSort
+              >
+                <ng-container matColumnDef="checkbox">
+                  <th mat-header-cell class="text-center" *matHeaderCellDef>
+                    <mat-checkbox
+                      class="check-box"
+                      (change)="$event ? masterToggle() : null"
+                      [checked]="selection.hasValue() && isAllSelected()"
+                      [indeterminate]="selection.hasValue() && !isAllSelected()"
+                    >
+                    </mat-checkbox>
+                  </th>
+
+                  <td
+                    mat-cell
+                    class="text-center"
+                    matRipple
+                    *matCellDef="let element"
+                  >
+                    <mat-checkbox
+                      class="check-box"
+                      (click)="$event.stopPropagation()"
+                      (change)="$event ? selection.toggle(element) : null"
+                      [checked]="selection.isSelected(element)"
+                      [disabled]="!isSelectable(element)"
+                    ></mat-checkbox>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="CKSNFile">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    CKSNFile
+                  </th>
+                  <td mat-cell matRipple *matCellDef="let element">
+                    <span (click)="onClick_edit(element.ID)" class="link">{{
+                      element.CKSNFile
+                    }}</span>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="Client">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    Customer
+                  </th>
+                  <td
+                    mat-cell
+                    matRipple
+                    *matCellDef="let element"
+                    title="{{ element.clientName }}"
+                  >
+                    {{
+                      element.clientName.length >= 25
+                        ? element.clientName.substr(0, 25) + "..."
+                        : element.clientName
+                    }}
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="Consignee">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    Consignee
+                  </th>
+                  <td
+                    mat-cell
+                    matRipple
+                    *matCellDef="let element"
+                    title="{{ element.consigneeName }}"
+                  >
+                    {{
+                      element.consigneeName.length >= 25
+                        ? element.consigneeName.substr(0, 25) + "..."
+                        : element.consigneeName
+                    }}
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="Shipper">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    Shipper
+                  </th>
+                  <td
+                    mat-cell
+                    matRipple
+                    *matCellDef="let element"
+                    title="{{ element.shipperName }}"
+                  >
+                    {{
+                      element.shipperName.length >= 25
+                        ? element.shipperName.substr(0, 25) + "..."
+                        : element.shipperName
+                    }}
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="Broker">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    Broker
+                  </th>
+                  <td mat-cell matRipple *matCellDef="let element">
+                    {{ element.broker ? element.broker.name : "" }}
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="MBL">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>MBL</th>
+                  <td mat-cell mat-cell matRipple *matCellDef="let element">
+                    {{ element.mbl }}
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="Commodity">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    Commodity
+                  </th>
+                  <td
+                    mat-cell
+                    matRipple
+                    *matCellDef="let element"
+                    title="{{ element.commodity }}"
+                  >
+                    {{
+                      element.commodity
+                        ? element.commodity.length > 14
+                          ? element.commodity.substring(0, 14) + "..."
+                          : element.commodity.substring(0, 14)
+                        : ""
+                    }}
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="ETD_POL">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    ETD POL
+                  </th>
+                  <td mat-cell matRipple *matCellDef="let element">
+                    {{ element.etdPOL }}
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="ETAPOD">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    ETAPOD
+                  </th>
+                  <td mat-cell matRipple *matCellDef="let element">
+                    {{ element.etaPOD }}
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="Operation">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    Operation
+                  </th>
+                  <td mat-cell matRipple *matCellDef="let element">
+                    {{
+                      element.operation.lastName +
+                        "
+                    " +
+                        element.operation.firstName
+                    }}
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="Remark">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    Remark
+                  </th>
+                  <td
+                    mat-cell
+                    matRipple
+                    *matCellDef="let element"
+                    class="remark-cell"
+                    title="{{ element.bookingremark }}"
+                  >
+                    {{
+                      element.bookingremark != null
+                        ? element.bookingremark.length >= 25
+                          ? element.bookingremark.substr(0, 25) + "..."
+                          : element.bookingremark
+                        : ""
+                    }}
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="Status">
+                  <th mat-header-cell class="text-center" *matHeaderCellDef>
+                    Status
+                  </th>
+                  <td
+                    mat-cell
+                    class="text-center"
+                    matRipple
+                    *matCellDef="let element"
+                  >
+                    <span
+                      class="status"
+                      [ngClass]="getStatusClass(element.bookingStatusID)"
+                    >
+                      {{ element.bookingStatus?.value || "" }}
+                    </span>
+                  </td>
+                </ng-container>
+                <ng-container matColumnDef="action">
+                  <th
+                    mat-header-cell
+                    class="text-center"
+                    *matHeaderCellDef
+                  ></th>
+                  <td mat-cell class="text-center" *matCellDef="let element">
+                    <div class="d-flex justify-content-end">
+                      <button
+                        mat-stroked-button
+                        color="primary"
+                        (click)="onClick_edit(element.ID)"
+                        [hidden]="!permission.isView"
+                        title="Detail Booking"
+                      >
+                        Details
+                      </button>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <tr
+                  mat-header-row
+                  *matHeaderRowDef="displayedColumns; sticky: true"
+                ></tr>
+
+                <tr
+                  mat-row
+                  class="mat-row row-animate"
+                  *matRowDef="let row; columns: displayedColumns; let i = index"
+                  [style.--row-delay]="(i * 35 > 600 ? 600 : i * 35) + 'ms'"
+                  [class.row-selected]="selection.isSelected(row)"
+                ></tr>
+
+                <tr class="mat-row no-data-row" *matNoDataRow>
+                  <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+                    <div class="no-data-content" *ngIf="loading">
+                      <mat-spinner [diameter]="30"></mat-spinner>
+                      <p>Loading...</p>
+                    </div>
+                    <div class="no-data-content" *ngIf="!loading">
+                      <mat-icon>inbox</mat-icon>
+                      <p>No data found</p>
+                    </div>
+                  </td>
+                </tr>
+              </table>
+            </div>
+
+            <mat-paginator
+              [length]="pageLength"
+              [pageSize]="pageSize"
+              [pageSizeOptions]="pageSizeOptions"
+              (page)="paginatorEvent($event)"
+            >
+            </mat-paginator>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div
+  class="modal fade modal-mini modal-primary"
+  id="myModal10"
+  tabindex="-1"
+  role="dialog"
+  aria-labelledby="myModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <button
+          mat-button
+          type="button"
+          class="close"
+          data-dismiss="modal"
+          aria-hidden="true"
+        >
+          <i class="material-icons">clear</i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="filterForm">
+          <div class="row">
+            <div class="col-md-6">
+              <mat-form-field>
+                <mat-label>Status</mat-label>
+                <mat-select formControlName="bookingStatusID">
+                  <mat-option
+                    *ngFor="let bookingStatus of bookingStatuses"
+                    [value]="bookingStatus.ID"
+                  >
+                    {{ bookingStatus.value }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+
+            <div class="col-md-6">
+              <mat-form-field class="example-full-width">
+                <input
+                  type="text"
+                  placeholder="User Operation"
+                  aria-label="user operation"
+                  matInput
+                  formControlName="userOperation"
+                  [matAutocomplete]="autoCompleteUserOperation"
+                />
+                <mat-autocomplete
+                  #autoCompleteUserOperation="matAutocomplete"
+                  [displayWith]="displayFNUserOperation"
+                  (optionSelected)="onSelectionUserOperationChanged($event)"
+                >
+                  <mat-option
+                    *ngFor="let us of filteredUserOperation | async"
+                    [value]="us"
+                  >
+                    {{ us.lastName + " " + us.firstName }}
+                  </mat-option>
+                </mat-autocomplete>
+              </mat-form-field>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-md-6">
+              <mat-form-field>
+                <input
+                  matInput
+                  formControlName="fromDate"
+                  (focus)="fromDatePciker.open()"
+                  [matDatepicker]="fromDatePciker"
+                  name="fromDate"
+                  placeholder="From date"
+                />
+                <mat-datepicker-toggle
+                  matSuffix
+                  [for]="fromDatePciker"
+                ></mat-datepicker-toggle>
+                <mat-datepicker #fromDatePciker></mat-datepicker>
+              </mat-form-field>
+            </div>
+
+            <div class="col-md-6">
+              <mat-form-field>
+                <input
+                  matInput
+                  [matDatepicker]="toDatePicker"
+                  formControlName="toDate"
+                  name="toDate"
+                  (focus)="toDatePicker.open()"
+                  placeholder="To Date"
+                />
+                <mat-datepicker-toggle
+                  matSuffix
+                  [for]="toDatePicker"
+                ></mat-datepicker-toggle>
+                <mat-datepicker #toDatePicker></mat-datepicker>
+              </mat-form-field>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer justify-content-center">
+        <button
+          type="button"
+          (click)="onFilter()"
+          class="btn btn-info btn-sm btn"
+        >
+          Filter
+        </button>
+
+        <button
+          type="button"
+          [disabled]="!dataSourceBooking.data.length"
+          (click)="exportBooking()"
+          class="btn btn-info btn-sm btn ml-4"
+        >
+          Export
+          <div class="ripple-container"></div>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

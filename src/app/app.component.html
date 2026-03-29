@@ -1,0 +1,11 @@
+
+<router-outlet></router-outlet>
+
+<div class="alert-snackbar-host {{ alert.position }}" *ngIf="alertState$ | async as alert">
+  <app-alert
+    [type]="alert.type"
+    [message]="alert.message"
+    [title]="alert.title"
+    [autoDismiss]="alert.autoDismiss"
+  ></app-alert>
+</div>

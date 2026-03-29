@@ -1,0 +1,63 @@
+<div class="main-content p-0 m-0" [hidden]="!permission.isView">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-md-12">
+        <div class="card m-0">
+          <div class="card-body">
+            <div class="modal-header">
+              <h4 class="modal-title">Create new request template</h4>
+              <button matTooltip="Close template" type="button" class="close" data-dismiss="modal"
+                routerLink="/expense-request">
+                <i class="material-icons">clear</i>
+              </button>
+            </div>
+
+            <div class="row d-flex justify-content-center p-3">
+              <div class="col-md-4" [hidden]="!permission.isAdd" matTooltip="Blank Template">
+                <mat-card class="myCard" routerLink="/template-form">
+                  <div>
+                    <mat-icon>note_add</mat-icon>
+                  </div>
+                  <div class="text">
+                    <h5>Blank template</h5>
+                    <p>This template will create the blank for you</p>
+                  </div>
+                </mat-card>
+              </div>
+
+              <div class="col-md-4" [hidden]="!permission.isAdd" matTooltip="My Template">
+                <mat-card class="myCard" routerLink="/template-component">
+                  <div>
+                    <mat-icon>event_available</mat-icon>
+                  </div>
+                  <div class="text">
+                    <h5>My template</h5>
+                    <p>
+                      Predefind data already add to the template and you can use
+                      it for new expense requtst
+                    </p>
+                  </div>
+                </mat-card>
+              </div>
+
+              <div class="col-md-4" matTooltip="Share Template">
+                <mat-card class="myCard" (click)="openPredataDialog()">
+                  <div>
+                    <mat-icon>domain</mat-icon>
+                  </div>
+                  <div class="text">
+                    <h5>Select template</h5>
+                    <p>
+                      You can use this template with another that already shared
+                      with you
+                    </p>
+                  </div>
+                </mat-card>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,64 @@
+<!-- Choose the import file type CSV (Comma delimited)-->
+<h2 mat-dialog-title>Import Approved Expense Request</h2>
+<div>
+  <div class="row">
+    <div class="col-sm-12">
+      <input
+        (change)="onFileChange($event)"
+        matInput
+        type="file"
+        accept=".csv"
+      />
+    </div>
+  </div>
+  <div class="row mt-2" *ngIf="impSuccess > 0 || impFail > 0">
+    <ng-container *ngIf="impSuccess > 0">
+      <div class="col-sm-7 text-success">
+        Success : {{ impSuccess }} Records
+
+        <span
+          class="text-info"
+          style="cursor: pointer"
+          (click)="exportSuccessEvent()"
+          >(Download Report)</span
+        >
+      </div>
+    </ng-container>
+    <ng-container *ngIf="impFail > 0">
+      <div class="col-sm-7 text-danger">
+        Failed : {{ impFail }} Records
+        <span class="text-info" style="cursor: pointer" (click)="exportEvent()"
+          >(Download Report)</span
+        >
+      </div>
+    </ng-container>
+  </div>
+</div>
+
+<!-- Import button -->
+<div class="modal-footer justify-content-center">
+  <ng-container *ngIf="importStatus == false">
+    <button
+      mat-raised-button
+      type="button"
+      (click)="onImport()"
+      class="btn btn-success"
+      [disabled]="file == undefined"
+    >
+      Import
+      <div class="ripple-container"></div>
+    </button>
+  </ng-container>
+
+  <!-- Importing status after choose the file -->
+  <ng-container *ngIf="importStatus == true">
+    <button class="btn btn-success" type="button" disabled>
+      <span
+        class="spinner-border spinner-border-sm"
+        role="status"
+        aria-hidden="true"
+      ></span>
+      Importing...
+    </button>
+  </ng-container>
+</div>

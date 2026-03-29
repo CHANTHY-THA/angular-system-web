@@ -1,0 +1,407 @@
+<div class="multi-drop-wrapper">
+  <!-- ── Dialog Header ── -->
+  <div class="dialog-header">
+    <div class="header-left">
+      <mat-icon class="header-icon">local_shipping</mat-icon>
+      <div>
+        <h3 class="dialog-title">Multiple Drop Delivery</h3>
+        <span class="dialog-subtitle"
+          >Container: <strong>{{ data.containerNo }}</strong></span
+        >
+      </div>
+    </div>
+    <button
+      mat-icon-button
+      (click)="dialogRef.close()"
+      class="close-btn"
+      title="Close"
+    >
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <!-- ── Table ── -->
+  <div class="table-section">
+    <div class="table-responsive">
+      <table
+        #table
+        class="table table-bordered drop-table"
+        cellCursor="cc"
+        (onDataPaste)="onMultipleDrop($event)"
+      >
+        <thead>
+          <tr>
+            <th class="col-no">No</th>
+            <th class="col-factory">Factory / Contact</th>
+            <th class="col-phone">Phone</th>
+            <th class="col-address">Address</th>
+            <!-- <th class="col-location">Location</th> -->
+            <th class="col-date">Delivery Date</th>
+            <th class="col-actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- ── NEW ROW INPUT ── -->
+          <tr class="input-row">
+            <td class="col-no"></td>
+
+            <!-- Contact Name -->
+            <td>
+              <input
+                type="text"
+                class="cell-input"
+                [(ngModel)]="contactName"
+                placeholder="Contact name"
+                tabindex="1"
+              />
+            </td>
+
+            <!-- Phone -->
+            <td>
+              <input
+                type="text"
+                class="cell-input"
+                [(ngModel)]="phoneContact"
+                placeholder="Phone number"
+                tabindex="2"
+              />
+            </td>
+
+            <!-- Address -->
+            <td>
+              <input
+                type="text"
+                class="cell-input khmer-font"
+                [(ngModel)]="deliveryAddress"
+                placeholder="Delivery address"
+                tabindex="3"
+              />
+            </td>
+
+            <!-- Location (new row) -->
+            <!-- <td class="col-location">
+              <div class="location-cell">
+                <div class="loc-buttons">
+                  <button
+                    type="button"
+                    mat-icon-button
+                    class="loc-btn pin-btn"
+                    [class.pinned]="newLatitude"
+                    [class.map-editing]="isMapOpen && mapRow === null"
+                    (click)="onClick_OpenMapForNewRow()"
+                    title="Pin on map"
+                    tabindex="6"
+                  >
+                    <mat-icon>place</mat-icon>
+                  </button>
+                  <button
+                    *ngIf="newLatitude"
+                    type="button"
+                    mat-icon-button
+                    class="loc-btn clear-coord-btn"
+                    (click)="onClick_ClearNewRowLocation()"
+                    title="Clear location"
+                  >
+                    <mat-icon>highlight_off</mat-icon>
+                  </button>
+                </div>
+                <div *ngIf="newLatitude" class="coord-badge">
+                  <mat-icon class="coord-icon">location_on</mat-icon>
+                  <span class="coord-text">
+                    {{ newLatitude | number: "1.4-4" }},
+                    {{ newLongitude | number: "1.4-4" }}
+                  </span>
+                </div>
+                <span *ngIf="!newLatitude" class="no-location-hint"
+                  >No location set</span
+                >
+              </div>
+            </td> -->
+
+            <!-- Delivery Date -->
+            <td>
+              <input
+                type="datetime-local"
+                class="cell-input date-input"
+                tabindex="4"
+                name="multipleDeliverDate"
+                [(ngModel)]="multipleDeliverDate"
+                [value]="multipleDeliverDate | dateFilter: 'dd-MM-yyyy hh:mm a'"
+              />
+            </td>
+
+            <!-- Actions (new row) -->
+            <td class="col-actions">
+              <div class="action-cell">
+                <label class="all-con-label" title="Apply to all containers">
+                  <mat-checkbox
+                    [(ngModel)]="isAllContainer"
+                    tabindex="7"
+                    color="primary"
+                  ></mat-checkbox>
+                  <span class="all-con-text">All</span>
+                </label>
+                <button
+                  mat-raised-button
+                  color="primary"
+                  tabindex="8"
+                  type="button"
+                  (click)="onClick_AddMultiDelivery()"
+                  class="add-btn ml-2"
+                  [disabled]="
+                    !contactName ||
+                    !phoneContact ||
+                    !deliveryAddress ||
+                    !multipleDeliverDate
+                  "
+                >
+                  <mat-icon>add</mat-icon>
+                  Add
+                </button>
+              </div>
+            </td>
+          </tr>
+
+          <!-- ── EXISTING ROWS ── -->
+          <tr class="data-row" *ngFor="let row of multiDelivery; let i = index">
+            <td class="col-no text-center">{{ i + 1 }}</td>
+
+            <!-- Contact Name -->
+            <td (dblclick)="startEditMultiDelivery(row)">
+              <span *ngIf="!row.editing">{{ row.contactName }}</span>
+              <input
+                *ngIf="row.editing"
+                class="cell-input"
+                (keyup.enter)="onEnter(row)"
+                matInput
+                [(ngModel)]="row.contactName"
+                placeholder="Contact name"
+                [ngModelOptions]="{ standalone: true }"
+              />
+            </td>
+
+            <!-- Phone -->
+            <td (dblclick)="startEditMultiDelivery(row)">
+              <span *ngIf="!row.editing">{{ row.phoneContact }}</span>
+              <input
+                *ngIf="row.editing"
+                class="cell-input"
+                (keyup.enter)="onEnter(row)"
+                matInput
+                [(ngModel)]="row.phoneContact"
+                placeholder="Phone number"
+                [ngModelOptions]="{ standalone: true }"
+              />
+            </td>
+
+            <!-- Address -->
+            <td (dblclick)="startEditMultiDelivery(row)">
+              <span class="khmer-font" *ngIf="!row.editing">{{
+                row.address
+              }}</span>
+              <input
+                *ngIf="row.editing"
+                class="cell-input khmer-font"
+                (keyup.enter)="onEnter(row)"
+                matInput
+                [(ngModel)]="row.address"
+                placeholder="Address"
+                [ngModelOptions]="{ standalone: true }"
+              />
+            </td>
+
+            <!-- Location (existing row) -->
+            <!-- <td class="col-location">
+              <div class="location-cell">
+                <div class="loc-buttons">
+                  <button
+                    type="button"
+                    mat-icon-button
+                    class="loc-btn pin-btn"
+                    [class.pinned]="row.latitude"
+                    [class.map-editing]="isMapOpen && mapRow === row"
+                    (click)="onClick_OpenMapForRow(row)"
+                    title="{{
+                      row.latitude ? 'Edit pinned location' : 'Pin on map'
+                    }}"
+                  >
+                    <mat-icon>place</mat-icon>
+                  </button>
+                  <button
+                    *ngIf="row.latitude"
+                    type="button"
+                    mat-icon-button
+                    class="loc-btn gmaps-btn"
+                    (click)="onClick_OpenInGoogleMaps(row)"
+                    title="Open in Google Maps"
+                  >
+                    <mat-icon>open_in_new</mat-icon>
+                  </button>
+                  <button
+                    *ngIf="row.latitude"
+                    type="button"
+                    mat-icon-button
+                    class="loc-btn clear-coord-btn"
+                    (click)="onClick_ClearRowLocation(row)"
+                    title="Clear location"
+                  >
+                    <mat-icon>highlight_off</mat-icon>
+                  </button>
+                </div>
+                <div *ngIf="row.latitude" class="coord-badge">
+                  <mat-icon class="coord-icon">location_on</mat-icon>
+                  <span class="coord-text">
+                    {{ row.latitude | number: "1.4-4" }},
+                    {{ row.longitude | number: "1.4-4" }}
+                  </span>
+                </div>
+                <span *ngIf="!row.latitude" class="no-location-hint"
+                  >No location set</span
+                >
+              </div>
+            </td> -->
+
+            <!-- Delivery Date -->
+            <td (dblclick)="startEditMultiDelivery(row)">
+              <span *ngIf="!row.editing">{{
+                row.deliveryDate | date: "dd-MMM-yyyy hh:mm a"
+              }}</span>
+              <input
+                *ngIf="row.editing"
+                class="cell-input date-input no-border"
+                (keyup.enter)="onEnter(row)"
+                type="datetime-local"
+                name="multipleDeliverDate"
+                [(ngModel)]="row.deliveryDate"
+                [value]="row.deliveryDate | dateFilter: 'dd-MM-yyyy hh:mm a'"
+              />
+            </td>
+
+            <!-- Actions -->
+            <td class="col-actions text-center">
+              <ng-container *ngIf="!row.editing">
+                <button
+                  mat-raised-button
+                  type="button"
+                  (click)="startEditMultiDelivery(row)"
+                  title="Edit"
+                  class="btn btn-success btn-round btn-sm p-1"
+                >
+                  <i class="material-icons">edit</i>
+                </button>
+                <button
+                  mat-raised-button
+                  type="button"
+                  (click)="onClick_deleteMultiDelivery(row)"
+                  title="Delete"
+                  class="btn btn-danger btn-round btn-sm p-1 ml-2"
+                >
+                  <i class="material-icons">delete</i>
+                </button>
+              </ng-container>
+              <ng-container *ngIf="row.editing">
+                <button
+                  mat-raised-button
+                  type="button"
+                  (click)="onEnter(row)"
+                  title="Save"
+                  class="btn btn-primary btn-round btn-sm p-1"
+                >
+                  <i class="material-icons">save</i>
+                </button>
+                <button
+                  mat-raised-button
+                  type="button"
+                  class="btn btn-primary btn-round btn-sm p-1 ml-2 invisible-button"
+                >
+                  <i class="material-icons">save</i>
+                </button>
+              </ng-container>
+            </td>
+          </tr>
+
+          <!-- Empty state -->
+          <tr *ngIf="multiDelivery.length === 0">
+            <td colspan="7" class="empty-state">
+              <mat-icon>inbox</mat-icon>
+              <p>No delivery drops added yet</p>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── MAP PANEL ── -->
+  <div *ngIf="isMapOpen" class="map-panel">
+    <!-- Map header -->
+    <div class="map-header">
+      <div class="map-header-left">
+        <mat-icon class="map-header-icon">map</mat-icon>
+        <div>
+          <span class="map-header-title">
+            Pin Delivery Location
+            <span *ngIf="pinnedCount > 0" class="pinned-count-badge"
+              >{{ pinnedCount }} pinned</span
+            >
+          </span>
+          <span class="map-header-sub" title="{{ mapTitle }}"
+            >Editing: {{ mapTitle }}</span
+          >
+        </div>
+      </div>
+      <div class="map-header-right">
+        <button
+          type="button"
+          mat-stroked-button
+          color="warn"
+          class="close-map-btn"
+          (click)="onClick_CloseMap()"
+          title="Close Map"
+        >
+          <mat-icon>close</mat-icon>
+          Close Map
+        </button>
+      </div>
+    </div>
+
+    <!-- Map instructions -->
+    <div class="map-instructions">
+      <mat-icon>info</mat-icon>
+      <span
+        >Click on the map or drag a pin to set location. Click a pin to switch
+        editing to that row.</span
+      >
+    </div>
+
+    <!-- Leaflet map -->
+    <div id="delivery-map"></div>
+
+    <!-- Coordinates display -->
+    <div class="coord-display" *ngIf="currentMapLat">
+      <mat-icon>location_on</mat-icon>
+      <span
+        >Lat: <strong>{{ currentMapLat }}</strong></span
+      >
+      <span class="coord-sep">|</span>
+      <span
+        >Lng: <strong>{{ currentMapLng }}</strong></span
+      >
+      <a
+        [href]="
+          'https://www.google.com/maps?q=' + currentMapLat + ',' + currentMapLng
+        "
+        target="_blank"
+        class="gmaps-link"
+        mat-button
+        color="primary"
+      >
+        <mat-icon>open_in_new</mat-icon> View in Google Maps
+      </a>
+    </div>
+    <div class="coord-display coord-placeholder" *ngIf="!currentMapLat">
+      <mat-icon>location_searching</mat-icon>
+      <span>Click or drag the pin to capture coordinates</span>
+    </div>
+  </div>
+</div>

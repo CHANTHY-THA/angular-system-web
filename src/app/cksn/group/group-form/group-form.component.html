@@ -1,0 +1,418 @@
+<div class="main-content" [hidden]="!permission.isView">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-md-10 mr-auto ml-auto">
+        <div class="wizard-container">
+          <div class="card mlr-2" data-color="rose" id="wizardProfile">
+            <mat-progress-bar
+              [hidden]="!isLoading"
+              mode="indeterminate"
+            ></mat-progress-bar>
+            <div class="card-body">
+              <div class="tab-content">
+                <form #groupForm="ngForm">
+                  <div class="d-flex justify-content-end">
+                    <button mat-button routerLink="/groups" class="mr-3">
+                      Cancel
+                    </button>
+                    <button
+                      [disabled]="!permission.isAdd"
+                      mat-raised-button
+                      (click)="onClick_Save()"
+                      [disabled]="groupForm.invalid"
+                      color="primary"
+                    >
+                      Save
+                    </button>
+                  </div>
+                  <div class="row">
+                    <div class="col-md-6">
+                      <mat-form-field class="w-100">
+                        <mat-label>Department</mat-label>
+                        <mat-select
+                          [(ngModel)]="group.departmentID"
+                          name="departmentID"
+                          #department="ngModel"
+                          [ngModelOptions]="{ standalone: true }"
+                          required
+                        >
+                          <mat-option
+                            *ngFor="let type of departmentList"
+                            [value]="type.ID"
+                            >{{ type.name }}</mat-option
+                          >
+                        </mat-select>
+                        <div
+                          *ngIf="
+                            department.invalid &&
+                            (department.dirty || department.touched)
+                          "
+                          class="alert alert-danger"
+                        >
+                          <div *ngIf="department.errors.required">
+                            department is required.
+                          </div>
+                        </div>
+                      </mat-form-field>
+                    </div>
+
+                    <div class="col-md-6">
+                      <mat-form-field class="w-100">
+                        <input
+                          matInput
+                          [(ngModel)]="group.group"
+                          #groupName="ngModel"
+                          required
+                          name="groupName"
+                          placeholder="Group Name"
+                        />
+                        <div
+                          *ngIf="
+                            groupName.invalid &&
+                            (groupName.dirty || groupName.touched)
+                          "
+                          class="alert alert-danger"
+                        >
+                          <div *ngIf="groupName.errors.required">
+                            group is required.
+                          </div>
+                        </div>
+                      </mat-form-field>
+                    </div>
+                  </div>
+
+                  <div class="row">
+                    <div class="col-md-6">
+                      <div class="row">
+                        <div class="col-md-6">
+                          <mat-form-field>
+                            <mat-label>Border</mat-label>
+                            <mat-select
+                              [(ngModel)]="group.borderID"
+                              name="borderID"
+                              [ngModelOptions]="{ standalone: true }"
+                            >
+                              <mat-option
+                                *ngFor="let border of borderList"
+                                [value]="border.ID"
+                                >{{ border.name }}</mat-option
+                              >
+                            </mat-select>
+                          </mat-form-field>
+                        </div>
+                        <div class="col-md-6">
+                          <section class="status-section mt-3">
+                            {{ group.isDisabled ? "Disabled" : "Enabled" }}
+                            <mat-slide-toggle
+                              [checked]="group.isDisabled"
+                              (change)="change($event)"
+                              class="ml-3"
+                            >
+                            </mat-slide-toggle>
+                          </section>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="col-md-6">
+                      <mat-form-field>
+                        <mat-label>Join Department</mat-label>
+                        <mat-chip-list
+                          #departmentChipList
+                          aria-label="Join department input"
+                          [formControl]="groupDepartmentControl"
+                        >
+                          <mat-chip
+                            *ngFor="let element of group.groupDepartment"
+                            [selectable]="true"
+                            [removable]="true"
+                            (removed)="removeDepartment(element)"
+                          >
+                            {{ element.department?.name }}
+                            <button matChipRemove>
+                              <mat-icon>cancel</mat-icon>
+                            </button>
+                          </mat-chip>
+
+                          <input
+                            placeholder="Select department..."
+                            [matChipInputFor]="departmentChipList"
+                            [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+                            [matChipInputAddOnBlur]="false"
+                            [matAutocomplete]="auto"
+                            [formControl]="groupDepartmentInputControl"
+                          />
+                        </mat-chip-list>
+
+                        <mat-autocomplete
+                          #auto="matAutocomplete"
+                          (optionSelected)="
+                            selectDepartment($event.option.value)
+                          "
+                        >
+                          <mat-option
+                            *ngFor="let department of filteredDepartmentList"
+                            [value]="department"
+                          >
+                            {{ department.name }}
+                          </mat-option>
+                        </mat-autocomplete>
+                      </mat-form-field>
+                    </div>
+                  </div>
+
+                  <div class="tbl-container table-responsive">
+                    <table
+                      mat-table
+                      #tblPagePermission
+                      [dataSource]="dataSourcePermission"
+                      class="mb-4"
+                      style="width: 100%"
+                    >
+                      <ng-container matColumnDef="Page">
+                        <th mat-header-cell *matHeaderCellDef>Page</th>
+                        <td mat-cell *matCellDef="let element">
+                          {{
+                            element.page
+                              ? element.page.titleEN
+                              : element.groupPermission.value
+                          }}
+                        </td>
+                      </ng-container>
+
+                      <ng-container matColumnDef="View">
+                        <th mat-header-cell *matHeaderCellDef>View</th>
+                        <td mat-cell *matCellDef="let element">
+                          <mat-checkbox
+                            name="{{ element.ID + 'isView' }}"
+                            [(ngModel)]="element.isView"
+                          ></mat-checkbox>
+                        </td>
+                      </ng-container>
+
+                      <ng-container matColumnDef="Add">
+                        <th mat-header-cell *matHeaderCellDef>Add</th>
+                        <td mat-cell *matCellDef="let element">
+                          <mat-checkbox
+                            name="{{ element.ID + 'isAdd' }}"
+                            [(ngModel)]="element.isAdd"
+                          ></mat-checkbox>
+                        </td>
+                      </ng-container>
+
+                      <ng-container matColumnDef="Edit">
+                        <th mat-header-cell *matHeaderCellDef>Edit</th>
+                        <td mat-cell *matCellDef="let element">
+                          <mat-checkbox
+                            name="{{ element.ID + 'isUpdate' }}"
+                            [(ngModel)]="element.isUpdate"
+                          ></mat-checkbox>
+                        </td>
+                      </ng-container>
+
+                      <ng-container matColumnDef="Remove">
+                        <th mat-header-cell *matHeaderCellDef>Delete</th>
+                        <td
+                          mat-cell
+                          *matCellDef="let element"
+                          style="width: 60px"
+                        >
+                          <mat-checkbox
+                            name="{{ element.ID + 'isDelete' }}"
+                            [(ngModel)]="element.isDelete"
+                          ></mat-checkbox>
+                        </td>
+                      </ng-container>
+
+                      <ng-container matColumnDef="Department">
+                        <th mat-header-cell *matHeaderCellDef>Department</th>
+                        <td mat-cell *matCellDef="let element">
+                          <mat-checkbox
+                            name="{{ element.ID + 'isDepartment' }}"
+                            [(ngModel)]="element.isDepartment"
+                          >
+                          </mat-checkbox>
+                        </td>
+                      </ng-container>
+
+                      <ng-container matColumnDef="ViewAll">
+                        <th mat-header-cell *matHeaderCellDef>View All</th>
+                        <td mat-cell *matCellDef="let element">
+                          <mat-checkbox
+                            name="{{ element.ID + 'isViewAll' }}"
+                            [(ngModel)]="element.isViewAll"
+                          >
+                          </mat-checkbox>
+                        </td>
+                      </ng-container>
+
+                      <ng-container matColumnDef="Draft">
+                        <th mat-header-cell *matHeaderCellDef>Draft</th>
+                        <td mat-cell *matCellDef="let element">
+                          <mat-checkbox
+                            name="{{ element.ID + 'isDraft' }}"
+                            [(ngModel)]="element.isDraft"
+                          >
+                          </mat-checkbox>
+                        </td>
+                      </ng-container>
+
+                      <ng-container matColumnDef="Submit">
+                        <th mat-header-cell *matHeaderCellDef>Submit</th>
+                        <td mat-cell *matCellDef="let element">
+                          <mat-checkbox
+                            name="{{ element.ID + 'isSubmit' }}"
+                            [(ngModel)]="element.isSubmit"
+                          >
+                          </mat-checkbox>
+                        </td>
+                      </ng-container>
+
+                      <ng-container matColumnDef="Verify">
+                        <th mat-header-cell *matHeaderCellDef>Verify</th>
+                        <td mat-cell *matCellDef="let element">
+                          <mat-checkbox
+                            name="{{ element.ID + 'isVerify' }}"
+                            [(ngModel)]="element.isVerify"
+                          >
+                          </mat-checkbox>
+                        </td>
+                      </ng-container>
+
+                      <ng-container matColumnDef="Approve">
+                        <th mat-header-cell *matHeaderCellDef>Approve</th>
+                        <td mat-cell *matCellDef="let element">
+                          <mat-checkbox
+                            name="{{ element.ID + 'isApprove' }}"
+                            [(ngModel)]="element.isApprove"
+                          >
+                          </mat-checkbox>
+                        </td>
+                      </ng-container>
+
+                      <ng-container matColumnDef="Complete">
+                        <th mat-header-cell *matHeaderCellDef>Complete</th>
+                        <td mat-cell *matCellDef="let element">
+                          <mat-checkbox
+                            name="{{ element.ID + 'isComplete' }}"
+                            [(ngModel)]="element.isComplete"
+                          >
+                          </mat-checkbox>
+                        </td>
+                      </ng-container>
+
+                      <tr
+                        mat-header-row
+                        *matHeaderRowDef="displayedColumns; sticky: true"
+                      ></tr>
+                      <tr
+                        class="mat-row"
+                        mat-row
+                        *matRowDef="let row; columns: displayedColumns"
+                      ></tr>
+                    </table>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!--  ==============================For to create the page for menu ======================= -->
+  <!-- <form [formGroup]="pageForm">
+    <div class="card p-4">
+      <div class="card-body">
+        <div class="row">
+          <div class="col-sm-6">
+            <mat-form-field>
+              <input
+                type="number"
+                matInput
+                placeholder="ID"
+                formControlName="ID"
+              />
+            </mat-form-field>
+          </div>
+        </div>
+
+        <div class="row">
+          <div class="col-sm-6">
+            <mat-form-field>
+              <input matInput placeholder="titleEN" formControlName="titleEN" />
+            </mat-form-field>
+          </div>
+          <div class="col-sm-6">
+            <mat-form-field>
+              <input matInput placeholder="titleKH" formControlName="titleKH" />
+            </mat-form-field>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-sm-6">
+            <mat-form-field>
+              <input matInput placeholder="pageUrl" formControlName="pageUrl" />
+            </mat-form-field>
+          </div>
+
+          <div class="col-sm-6">
+            <mat-form-field>
+              <input
+                type="number"
+                matInput
+                placeholder="code"
+                formControlName="code"
+              />
+            </mat-form-field>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-sm-6">
+            <mat-form-field>
+              <input
+                matInput
+                placeholder="description"
+                formControlName="description"
+              />
+            </mat-form-field>
+          </div>
+          <div class="col-sm-6">
+            <input
+              type="datetime-local"
+              placeholder="created"
+              formControlName="created"
+              matInput
+              id="conDeliveryDate"
+              name="conDeliveryDate"
+            />
+          </div>
+          <div class="col-sm-6">
+            <mat-form-field>
+              <input
+                type="number"
+                matInput
+                placeholder="isActive"
+                formControlName="isActive"
+              />
+            </mat-form-field>
+          </div>
+        </div>
+
+        <div class="row">
+          <div>
+            <button
+              mat-raised-button
+              class="btn btn-primary btn-sm"
+              (click)="AddnewPage()"
+            >
+              Save
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </form>
+</div> -->
+</div>

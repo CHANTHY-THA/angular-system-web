@@ -1,0 +1,74 @@
+<div class="overlay-panel">
+
+  <div class="overlay-header">
+    <span class="overlay-title">
+      {{ data.title }} :
+      <span class="khmer-font mr-1">{{ data.service?.ratesBilling?.Kh_name }}</span>
+      <span>{{ data.service?.ratesBilling?.En_name }}</span>
+    </span>
+    <button mat-icon-button class="close-btn" (click)="onClose()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <div class="overlay-body">
+    <div class="select-all-bar">
+      <button mat-stroked-button class="select-all-btn" (click)="toggleSelectAll()">
+        <mat-icon>{{ isAllSelected ? 'deselect' : 'select_all' }}</mat-icon>
+        {{ isAllSelected ? 'Clear All' : 'Select All' }}
+        <span class="count-badge">{{ availableContainer.length }}</span>
+      </button>
+      <span class="selected-count" *ngIf="containerList.length > 0">
+        {{ containerList.length }} selected
+      </span>
+    </div>
+
+    <mat-form-field appearance="outline" class="w-100">
+      <mat-label>Container</mat-label>
+      <mat-chip-list
+        #ChipList
+        aria-label="container input"
+        [formControl]="containerControl"
+      >
+        <mat-chip
+          *ngFor="let container of containerList"
+          [selectable]="true"
+          [removable]="true"
+          (removed)="removeContainer(container)"
+        >
+          {{ container.containerNo }}
+          <button matChipRemove>
+            <mat-icon>cancel</mat-icon>
+          </button>
+        </mat-chip>
+
+        <input
+          placeholder="select container..."
+          [formControl]="inputControl"
+          [matChipInputFor]="ChipList"
+          [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+          [matChipInputAddOnBlur]="false"
+          [matAutocomplete]="auto"
+        />
+      </mat-chip-list>
+    </mat-form-field>
+
+    <mat-autocomplete
+      #auto="matAutocomplete"
+      (optionSelected)="selectContainer($event.option.value)"
+    >
+      <mat-option
+        *ngFor="let container of filteredContainerList"
+        [value]="container"
+      >
+        {{ container.containerNo }}
+      </mat-option>
+    </mat-autocomplete>
+  </div>
+
+  <div class="overlay-footer">
+    <button mat-button (click)="onClose()">Close</button>
+    <button mat-raised-button color="primary" (click)="onSave()">Save</button>
+  </div>
+
+</div>

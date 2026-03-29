@@ -1,0 +1,95 @@
+
+@media (max-width: 1050px) {
+
+    h5{
+        font-size: 14px;
+    }
+
+    h4 {
+        display: none;
+    }
+
+    p {
+        font-size: 12px;
+    }
+
+    mat-icon {
+        font-size: 20px;
+    }
+}
+
+@media (max-width: 650px) {
+
+    .myCard{
+        margin-bottom: 2%;
+    }
+
+    h5 {
+        font-size: 15px;
+    }
+
+    h4 {
+        display: none;
+    }
+
+    p {
+        font-size: 11px;
+    }
+
+    mat-icon {
+        font-size: 15px;
+    }
+}
+
+
+.myCard {
+    padding: 0;
+    height: 20vh;
+    display: flex;
+    align-items: center;
+    justify-content: space-evenly;
+}
+
+.myCard:hover {
+    background: rgba(0, 0, 0, 0.041);
+    cursor: pointer;
+}
+
+.modal-header{
+    display: flex;
+    align-items: center;
+}
+
+h4 {
+    text-align: center;
+    margin-left: 40%;
+    font-weight: bold;
+}
+
+h5 {
+    font-weight: bold;
+    color: #5789EB;
+}
+
+.text {
+    width: 70%;
+    height: 80%;
+    margin-top: 10px;
+}
+
+.image {
+    display: flex;
+    align-items: center;
+    margin-bottom: 50px;
+}
+
+mat-icon {
+    font-size: 35px;
+}
+
+.mytempinput {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+

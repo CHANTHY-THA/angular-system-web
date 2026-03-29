@@ -1,0 +1,99 @@
+.card {
+  margin: 0;
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+
+  .card-body {
+    padding: 10px 20px;
+  }
+}
+
+th {
+  text-transform: uppercase;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: #344563;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+
+td {
+  font-size: 13px !important;
+  color: #374151;
+}
+
+.subHeaderTitle {
+  display: flex;
+  align-items: center;
+  font-size: 18px;
+}
+
+.font_bold {
+  font-weight: bold;
+}
+
+@media (max-width: 900px) {
+  .mat-table.mat-table {
+    min-width: 950px;
+  }
+
+  .mat-header-row,
+  .mat-footer-row,
+  .mat-row {
+    min-width: 700px;
+    /* 7 columns, 100px each */
+  }
+}
+
+.create-btn {
+  display: flex;
+  align-items: center;
+  padding: 3px 15px;
+  border: none;
+  border-radius: 5px;
+  background: linear-gradient(to right, #2d2cff, #6a28d8);
+  color: white;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.create-btn .icon {
+  margin-right: 8px;
+  font-size: 18px;
+  line-height: 1;
+}
+
+.create-btn:hover {
+  opacity: 0.9;
+}
+
+.mat-column-action {
+  width: 60px;
+  min-width: 60px;
+  max-width: 60px;
+  text-align: center;
+  padding: 0 !important;
+  white-space: nowrap;
+}
+
+.exchange-toolbar mat-form-field,
+.exchange-toolbar {
+  height: 56px;
+}
+
+.exchange-toolbar {
+  display: flex;
+  align-items: center;
+  font-weight: 500;
+
+  .action-btn:hover {
+    background-color: #f0f0f0;
+  }
+
+  mat-icon {
+    font-size: 20px;
+  }
+}

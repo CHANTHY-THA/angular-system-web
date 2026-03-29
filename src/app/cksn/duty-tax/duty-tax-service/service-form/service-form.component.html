@@ -1,0 +1,314 @@
+<div class="main-content p-0 m-0" [hidden]="!permission.isView">
+  <mat-progress-bar
+    [hidden]="inviableLoading"
+    mode="indeterminate"
+  ></mat-progress-bar>
+  <div class="container-fluid">
+    <div class="card m-0">
+      <div class="card-body">
+        <div class="cardHeader">
+          <div class="d-flex justify-content-start">
+            <h4>Duty Tax Service Form</h4>
+          </div>
+          <button
+            matTooltip="Close Form"
+            type="button"
+            class="close"
+            routerLink="/duty-tax-service"
+          >
+            <i class="material-icons">clear</i>
+          </button>
+        </div>
+
+        <div class="row mt-2">
+          <div class="col">
+            <form
+              [formGroup]="dutyTaxServiceDetailForm"
+              (keydown.enter)="$event.preventDefault()"
+            >
+              <div class="row mt-2">
+                <div class="col-md-6">
+                  <div class="row">
+                    <div class="col-md-6">
+                      <mat-form-field>
+                        <input
+                          matInput
+                          required
+                          formControlName="En_name"
+                          [(ngModel)]="dutyTaxService.En_name"
+                          type="text"
+                          placeholder="Service in English"
+                        />
+                      </mat-form-field>
+                    </div>
+                    <div class="col-md-6">
+                      <mat-form-field>
+                        <mat-select
+                          formControlName="type"
+                          placeholder="Type"
+                          [(ngModel)]="dutyTaxService.type"
+                        >
+                          <mat-option
+                            *ngFor="let re of reimburseList"
+                            [value]="re.value"
+                            >{{ re.value }}
+                          </mat-option>
+                        </mat-select>
+                      </mat-form-field>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="row">
+                    <div class="col-md-6">
+                      <mat-form-field>
+                        <input
+                          matInput
+                          required
+                          formControlName="cost"
+                          [(ngModel)]="dutyTaxService.cost"
+                          type="number"
+                          placeholder="Cost"
+                        />
+                      </mat-form-field>
+                    </div>
+                    <div class="col-md-6">
+                      <mat-form-field>
+                        <input
+                          type="text"
+                          required
+                          placeholder="Account Code"
+                          aria-label="coa"
+                          formControlName="coa"
+                          [(ngModel)]="dutyTaxService.coa"
+                          matInput
+                          [matAutocomplete]="autoCoa"
+                        />
+                        <mat-autocomplete
+                          #autoCoa="matAutocomplete"
+                          [displayWith]="displayFnCoa"
+                          (optionSelected)="onSelectionAccCodeChanged($event)"
+                        >
+                          <mat-option
+                            *ngFor="let acc of filteredCoa | async"
+                            [value]="acc"
+                          >
+                            {{ acc.Coa_code }}
+                          </mat-option>
+                        </mat-autocomplete>
+                      </mat-form-field>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <div class="button d-flex justify-content-end mt-2">
+          <button
+            mat-raised-button
+            type="button"
+            (click)="onAddService()"
+            class="btn btn-success btn-sm"
+            [hidden]="!permission.isAdd && !permission.isUpdate"
+            *ngIf="isEdit != '1'"
+            [disabled]="!dutyTaxServiceDetailForm.valid"
+          >
+            +Add
+          </button>
+          <button
+            mat-raised-button
+            type="button"
+            (click)="onClick_Update()"
+            class="btn btn-primary btn-sm"
+            [hidden]="!permission.isAdd && !permission.isUpdate"
+            *ngIf="isEdit == '1'"
+          >
+            Update
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mt-4" [hidden]="isEdit == '1'">
+      <div class="card-body">
+        <div class="row">
+          <div class="col-md-12 table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th class="text_center" style="width: 3%">No</th>
+                  <th style="width: 35%">Service in English</th>
+                  <th style="width: 15%">Type</th>
+                  <th style="width: 15%">Cost</th>
+                  <th style="width: 15%">Acc Code</th>
+                  <th style="width: 7%" class="text_center">Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- =======================Loop to display the lists================ -->
+                <tr
+                  id="rowDutyTaxService"
+                  *ngFor="let row of serviceItemList; let i = index"
+                >
+                  <td>
+                    <div class="noselect text_center">
+                      {{ i + 1 }}
+                    </div>
+                  </td>
+                  <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+                    <ng-dutyTax-service
+                      *ngIf="row.editing == undefined || row.editing == false"
+                    >
+                      <div>{{ row.En_name }}</div>
+                    </ng-dutyTax-service>
+
+                    <ng-dutyTax-service *ngIf="row.editing == true">
+                      <input
+                        matInput
+                        type="text"
+                        class="tableInput"
+                        [(ngModel)]="row.En_name"
+                        id="ctn"
+                        tabindex="8"
+                        (keyup.enter)="onEnter(row)"
+                        placeholder="service in English"
+                        [ngModelOptions]="{ standalone: true }"
+                      />
+                    </ng-dutyTax-service>
+                  </td>
+
+                  <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+                    <ng-dutyTax-service
+                      *ngIf="row.editing == undefined || row.editing == false"
+                    >
+                      <div class="khmerText">{{ row.type }}</div>
+                    </ng-dutyTax-service>
+
+                    <ng-dutyTax-service *ngIf="row.editing == true">
+                      <mat-select placeholder="Type" [(ngModel)]="row.type">
+                        <mat-option
+                          *ngFor="let re of reimburseList"
+                          [value]="re.value"
+                          >{{ re.value }}
+                        </mat-option>
+                      </mat-select>
+                    </ng-dutyTax-service>
+                  </td>
+
+                  <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+                    <ng-dutyTax-service
+                      *ngIf="row.editing == undefined || row.editing == false"
+                    >
+                      <div>$ {{ row.cost }}</div>
+                    </ng-dutyTax-service>
+
+                    <ng-dutyTax-service *ngIf="row.editing == true">
+                      <input
+                        matInput
+                        type="number"
+                        class="tableInput"
+                        [(ngModel)]="row.cost"
+                        id="ctn"
+                        tabindex="10"
+                        (keyup.enter)="onEnter(row)"
+                        placeholder="cost"
+                        [ngModelOptions]="{ standalone: true }"
+                      />
+                    </ng-dutyTax-service>
+                  </td>
+                  <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+                    <ng-dutyTax-service
+                      *ngIf="row.editing == undefined || row.editing == false"
+                    >
+                      <div>{{ row.coa.Coa_code }}</div>
+                    </ng-dutyTax-service>
+
+                    <ng-dutyTax-service *ngIf="row.editing == true">
+                      <input
+                        type="text"
+                        class="tableInput"
+                        placeholder="acc code"
+                        aria-label="coa"
+                        formControlName="coaEdit"
+                        [(ngModel)]="row.coa"
+                        matInput
+                        [matAutocomplete]="autoCoa"
+                        (keyup.enter)="onEnter(row)"
+                        tabindex="11"
+                      />
+                      <mat-autocomplete
+                        #autoCoa="matAutocomplete"
+                        [displayWith]="displayFnCoa"
+                        (optionSelected)="onSelectionAccCodeChanged($event)"
+                      >
+                        <mat-option
+                          *ngFor="let acc of filteredCoa | async"
+                          [value]="acc"
+                        >
+                          {{ acc.Coa_code }}
+                        </mat-option>
+                      </mat-autocomplete>
+                    </ng-dutyTax-service>
+                  </td>
+                  <td>
+                    <ng-container *ngIf="row.editing">
+                      <button
+                        matTooltip="Save"
+                        mat-raised-button
+                        type="button"
+                        (click)="onEnter(row)"
+                        mat-raised-button
+                        type="button"
+                        class="btn btn-primary btn-round btn-sm p-1 m-0 ml-2"
+                      >
+                        <i class="material-icons">save</i>
+                      </button>
+                    </ng-container>
+
+                    <ng-container *ngIf="!row.editing">
+                      <button
+                        matTooltip="Edit"
+                        mat-raised-button
+                        type="button"
+                        mat-raised-button
+                        type="button"
+                        (click)="onEditEven(row)"
+                        class="btn btn-success btn-round btn-sm p-1 m-0 ml-2"
+                      >
+                        <i class="material-icons">edit</i>
+                      </button>
+                      <button
+                        matTooltip="Delete"
+                        mat-raised-button
+                        type="button"
+                        (click)="onDeleteDutyTaxItem(row)"
+                        mat-raised-button
+                        class="btn btn-danger btn-round btn-sm p-1 m-0 ml-2"
+                      >
+                        <i class="material-icons">delete</i>
+                      </button>
+                    </ng-container>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="d-flex justify-content-end mt-3">
+          <button
+            mat-raised-button
+            type="button"
+            (click)="onClick_save()"
+            class="btn btn-primary btn-sm"
+            [hidden]="!permission.isAdd && !permission.isUpdate"
+            [disabled]="serviceItemList.length == 0"
+          >
+            Save
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

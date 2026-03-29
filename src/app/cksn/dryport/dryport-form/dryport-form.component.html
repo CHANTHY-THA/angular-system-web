@@ -1,0 +1,76 @@
+<div class="main-content p-0 m-0" [hidden]="!permission.isView">
+  <div class="container-fluid">
+    <div class="card m-0">
+      <mat-progress-bar
+        [hidden]="!isSaving"
+        mode="indeterminate"
+      ></mat-progress-bar>
+      <form [formGroup]="dryPortDetailForm" (ngSubmit)="onSaveDryPort()">
+        <div class="card-body">
+          <div class="cardHeader">
+            <div class="d-flex justify-content-start">
+              <h4>DryPort Form</h4>
+            </div>
+            <button
+              matTooltip="Close Form"
+              type="button"
+              class="close square-btn"
+              routerLink="/dryport-summary"
+            >
+              <i class="material-icons">clear</i>
+            </button>
+          </div>
+          <div class="row mt-2">
+            <div class="col-md-4">
+              <mat-form-field>
+                <input
+                  matInput
+                  required
+                  formControlName="khName"
+                  [(ngModel)]="dryPortRequest.khName"
+                  type="text"
+                  placeholder="Khmer Name"
+                />
+              </mat-form-field>
+            </div>
+            <div class="col-md-4">
+              <mat-form-field>
+                <input
+                  matInput
+                  required
+                  formControlName="engName"
+                  [(ngModel)]="dryPortRequest.engName"
+                  type="text"
+                  placeholder="English Name"
+                />
+              </mat-form-field>
+            </div>
+
+            <div class="col-md-4">
+              <mat-form-field>
+                <input
+                  matInput
+                  formControlName="description"
+                  [(ngModel)]="dryPortRequest.description"
+                  type="text"
+                  placeholder="Description"
+                />
+              </mat-form-field>
+            </div>
+          </div>
+
+          <div class="button d-flex justify-content-end mt-2">
+            <button
+              mat-raised-button
+              type="submit"
+              color="primary"
+              [disabled]="!dryPortDetailForm.valid"
+            >
+              Save
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

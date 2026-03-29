@@ -1,0 +1,289 @@
+.card {
+  margin: 0;
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+tbody,
+th,
+td {
+  border: 1px solid rgb(210, 204, 204);
+}
+
+thead tr th {
+  font-size: 12px !important;
+  padding: 6px 6px !important;
+  font-weight: bold;
+}
+
+tbody tr td {
+  padding: 4px 3px !important;
+}
+
+tfoot tr td {
+  padding: 3px 3px !important;
+}
+
+.input-row {
+  background-color: #ffffff !important;
+}
+
+.input-row:hover {
+  background-color: #ffffff !important;
+}
+
+table td input {
+  width: 100%;
+  padding: 5px 5px;
+  box-sizing: border-box;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+table td input:focus,
+.currency-input.focused {
+  outline: none;
+  border: 1px solid #3f51b5;
+  box-shadow: 0 0 5px rgba(63, 81, 181, 0.3);
+}
+
+.text_center {
+  text-align: center;
+}
+
+#serviceName {
+  width: 30%;
+}
+
+#description {
+  width: 25%;
+}
+
+#quantityHeader {
+  width: 5%;
+}
+
+#costHeader {
+  width: 15%;
+}
+
+#amountHeader {
+  width: 15%;
+}
+
+#action {
+  width: 7%;
+}
+
+.no_color_no_border {
+  border: none;
+  background-color: white;
+}
+
+.no_border {
+  border: none;
+}
+
+.no_color {
+  background-color: white;
+}
+
+.pointer:hover {
+  color: blue;
+  cursor: pointer;
+}
+
+.txt_center {
+  text-align: center;
+}
+
+#rowPreExpense:hover {
+  background: whitesmoke;
+}
+
+.noselect {
+  user-select: none;
+}
+
+.title {
+  text-align: center;
+  font-size: 18px;
+  font-weight: bold;
+  border: none;
+}
+
+.leftBtn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.confirmbtn {
+  display: flex;
+  align-items: center;
+}
+
+.conBtn {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.green-color {
+  color: green;
+}
+
+.fullWidth {
+  width: 100%;
+}
+
+mat-checkbox {
+  padding: 0;
+  margin-left: 10px;
+  margin-top: 6px;
+}
+
+@media (max-width: 980px) {
+  #serviceName {
+    min-width: 250px;
+  }
+
+  thead,
+  th {
+    min-width: 150px;
+  }
+
+  tbody,
+  td {
+    min-width: 60px;
+  }
+
+  .number {
+    min-width: 10px;
+  }
+
+  #action {
+    min-width: 0px;
+  }
+
+  #onAction {
+    margin-left: 12px;
+  }
+
+  mat-checkbox {
+    margin-left: 17px;
+  }
+
+  #deleteButton {
+    margin-left: 38px;
+  }
+}
+
+#deleteButton {
+  margin-left: 89%;
+}
+
+#amount,
+.totalAmount {
+  width: 140px;
+  font-weight: bold;
+}
+
+#amount {
+  text-align: end;
+}
+
+.khmer-font {
+  font-size: 15px !important;
+}
+
+.cksnfileNo,
+.consignee,
+.dateDisplay,
+.commodity,
+.expenseMemo,
+.customer,
+.shipper,
+.bizPartner,
+.truckNo {
+  font-size: 13px;
+}
+
+p {
+  margin: 5px 0px;
+  font-size: 12px;
+}
+
+.square-btn {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 35px;
+  height: 35px;
+  border: 1px solid #ccc;
+  background-color: white;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: background 0.2s ease;
+}
+
+.square-btn:hover {
+  background-color: #f0f0f0;
+}
+
+.square-btn:focus {
+  outline: none;
+  border: 1px solid #3f51b5;
+  box-shadow: 0 0 5px rgba(63, 81, 181, 0.3);
+}
+
+.no-spinner::-webkit-outer-spin-button,
+.no-spinner::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.no-spinner {
+  -moz-appearance: textfield;
+}
+
+.invisible-button {
+  visibility: hidden;
+}
+
+.action-icon {
+  font-size: 20px;
+}
+
+.clipboardBtn {
+  position: absolute;
+  right: 0px;
+  top: 0px;
+  padding: 0px;
+
+  &:hover {
+    border: 1px solid #ccc;
+    background-color: #f0f0f0;
+    border-radius: 6px;
+    transition: background 0.2s ease;
+  }
+}
+
+.serviceName {
+  font-size: 13px;
+}
+
+.numAmount {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0px 5px;
+}

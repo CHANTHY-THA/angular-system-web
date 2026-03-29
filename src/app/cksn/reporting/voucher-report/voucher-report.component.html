@@ -1,0 +1,307 @@
+<div class="main-content" [hidden]="!permission.isView">
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-body">
+        <div class="page-title">
+          <mat-icon class="page-title-icon">receipt_long</mat-icon>
+          <h4>Payment Voucher Report</h4>
+        </div>
+
+        <form [formGroup]="filterForm">
+          <div class="step-chip-row">
+            <div class="duration-chip-strip">
+              <button
+                type="button"
+                class="duration-chip"
+                [class.active]="durationFilter === d.value"
+                *ngFor="let d of durationList"
+                (click)="onChangeDuration(d.value)"
+              >
+                <span class="chip-dot"></span>
+                {{ d.label }}
+              </button>
+              <span class="range-hint" *ngIf="rangeHint">
+                <mat-icon class="range-icon">date_range</mat-icon>
+                {{ rangeHint }}
+              </span>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-3">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>From Date</mat-label>
+                <input
+                  matInput
+                  (focus)="fromDatePciker.open()"
+                  formControlName="fromDate"
+                  [matDatepicker]="fromDatePciker"
+                  name="fromDate"
+                  [min]="minFromDate"
+                  [max]="maxFromDate"
+                  (dateChange)="onChangeFilterDate()"
+                />
+                <mat-datepicker-toggle
+                  matSuffix
+                  [for]="fromDatePciker"
+                ></mat-datepicker-toggle>
+                <mat-datepicker #fromDatePciker></mat-datepicker>
+              </mat-form-field>
+            </div>
+            <div class="col-md-3">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>To Date</mat-label>
+                <input
+                  matInput
+                  [matDatepicker]="toDatePicker"
+                  formControlName="toDate"
+                  name="toDate"
+                  (focus)="toDatePicker.open()"
+                  [min]="minToDate"
+                  [max]="maxToDate"
+                  (dateChange)="onChangeFilterDate()"
+                />
+                <mat-datepicker-toggle
+                  matSuffix
+                  [for]="toDatePicker"
+                ></mat-datepicker-toggle>
+                <mat-datepicker #toDatePicker></mat-datepicker>
+              </mat-form-field>
+            </div>
+            <div class="col-md-3">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Payment To</mat-label>
+                <input
+                  type="text"
+                  formControlName="paymentTo"
+                  matInput
+                  [matAutocomplete]="autoPaymentTo"
+                />
+                <mat-icon matSuffix class="field-icon">business</mat-icon>
+                <mat-autocomplete
+                  #autoPaymentTo="matAutocomplete"
+                  [displayWith]="displayPaymentTo"
+                  (optionSelected)="onSelectionPaymentToChanged($event)"
+                >
+                  <mat-option
+                    *ngFor="let paymentTo of filteredPaymentTo | async"
+                    [value]="paymentTo"
+                  >
+                    {{ paymentTo.company }}
+                  </mat-option>
+                </mat-autocomplete>
+              </mat-form-field>
+            </div>
+            <div class="col-md-3">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>User</mat-label>
+                <input
+                  type="text"
+                  formControlName="user"
+                  matInput
+                  [matAutocomplete]="autoCompleteUser"
+                />
+                <mat-icon matSuffix class="field-icon">person</mat-icon>
+                <mat-autocomplete
+                  #autoCompleteUser="matAutocomplete"
+                  [displayWith]="displayUser"
+                  (optionSelected)="onSelectionUserChanged($event)"
+                >
+                  <mat-option
+                    *ngFor="let us of filteredUser | async"
+                    [value]="us"
+                  >
+                    {{ us.lastName + " " + us.firstName }}
+                  </mat-option>
+                </mat-autocomplete>
+              </mat-form-field>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-3">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Report Type</mat-label>
+                <mat-select
+                  formControlName="selectionReport"
+                  [ngModel]="reportType"
+                  (selectionChange)="reportSelection($event)"
+                >
+                  <mat-option
+                    *ngFor="let type of reportTypeList"
+                    [value]="type"
+                  >
+                    {{ type.label }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+            <div class="col-md-3">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Voucher Type</mat-label>
+                <mat-select formControlName="voucherType">
+                  <mat-option
+                    *ngFor="let type of voucherTypeOptions"
+                    [value]="type.value"
+                  >
+                    {{ type.label }}
+                  </mat-option>
+                </mat-select>
+                <mat-icon matSuffix class="field-icon">receipt</mat-icon>
+              </mat-form-field>
+            </div>
+            <div class="col-md-3">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Status</mat-label>
+                <mat-select formControlName="voucherStatus">
+                  <mat-option
+                    *ngFor="let voucherStatus of voucherStatusList"
+                    [value]="voucherStatus.ID"
+                  >
+                    {{ voucherStatus.value }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+            <div class="col-md-3">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>Selection Date</mat-label>
+                <mat-select formControlName="selectionDate">
+                  <mat-option *ngFor="let d of dateFilter" [value]="d.value">
+                    {{ d.label }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+
+            <div class="col-md-6"></div>
+            <div class="col-md-3">
+              <div class="filterCKSNFile">
+                <mat-checkbox
+                  matTooltip="Filter by Voucher Number"
+                  class="cksn-checkbox"
+                  [checked]="checkedVoucherNo"
+                  (change)="onCheckedVoucherNo($event.checked)"
+                ></mat-checkbox>
+                <mat-form-field appearance="outline" class="ml-2 w-100">
+                  <mat-label>Voucher No.</mat-label>
+                  <input type="text" matInput formControlName="voucherNo" />
+                  <mat-icon matSuffix class="field-icon">tag</mat-icon>
+                </mat-form-field>
+              </div>
+            </div>
+            <div class="col-md-3"></div>
+            <!-- <div class="col-md-3">
+              <div class="filterCKSNFile">
+                <mat-checkbox
+                  matTooltip="Filter by Booking File number"
+                  class="cksn-checkbox"
+                  [checked]="checkedFile"
+                  (change)="onCheckedFile($event.checked)"
+                ></mat-checkbox>
+                <mat-form-field appearance="outline" class="ml-2 w-100">
+                  <mat-label>Booking File</mat-label>
+                  <input type="text" matInput formControlName="CKSNFile" />
+                  <mat-icon matSuffix class="field-icon">folder_open</mat-icon>
+                </mat-form-field>
+              </div>
+            </div> -->
+          </div>
+
+          <!-- <mat-divider class="row-divider"></mat-divider> -->
+
+          <div class="row action-row">
+            <div class="col-md-3">
+              <span class="record-badge" [class.record-badge-pop]="badgePop">
+                <mat-icon class="record-icon">list_alt</mat-icon>
+                {{ record }} Record(s)
+              </span>
+            </div>
+
+            <div class="col-md-3"></div>
+            <div class="col-md-3">
+              <button
+                class="btn btn-info btn-sm"
+                (click)="onClickFilter()"
+                [disabled]="!inviableLoading"
+              >
+                <ng-container *ngIf="inviableLoading">
+                  <mat-icon class="btn-icon">filter_list</mat-icon> Filter
+                </ng-container>
+                <ng-container *ngIf="!inviableLoading">
+                  <mat-icon class="btn-icon spin">refresh</mat-icon> Loading...
+                </ng-container>
+              </button>
+              <button
+                class="btn btn-success btn-sm ml-3"
+                (click)="onClickExport()"
+                [disabled]="record <= 0"
+                [matTooltip]="
+                  record <= 0 ? 'No data to export' : 'Export to Excel'
+                "
+                aria-label="Export to Excel"
+              >
+                <mat-icon class="btn-icon">file_download</mat-icon> Export
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Table Card -->
+    <div
+      class="card mt-2 table-card"
+      [hidden]="!inviableLoading || record <= 0"
+    >
+      <div class="card-body p-2">
+        <div class="tbl-container">
+          <table
+            id="tblVoucherReport"
+            #tblVoucherReport
+            class="table table-sm table-hover mb-0"
+          >
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- No Results -->
+    <div
+      class="no-result-card"
+      [hidden]="!inviableLoading || record > 0 || reportingData.length > 0"
+    >
+      <mat-icon class="no-result-icon">search_off</mat-icon>
+      <p>No records found. Try adjusting your filters.</p>
+    </div>
+
+    <!-- Skeleton Loader -->
+    <div class="card mt-2 skeleton-card" [hidden]="inviableLoading">
+      <div class="skeleton-toolbar">
+        <ngx-skeleton-loader
+          count="1"
+          [theme]="{ width: '160px', height: '16px', margin: '0' }"
+        ></ngx-skeleton-loader>
+      </div>
+      <div class="card-body p-2">
+        <!-- Header row -->
+        <div class="skeleton-row skeleton-header-row">
+          <ngx-skeleton-loader
+            count="8"
+            appearance="line"
+            [theme]="{ height: '14px', margin: '0 6px 0 0' }"
+          ></ngx-skeleton-loader>
+        </div>
+        <!-- Data rows -->
+        <div class="skeleton-row" *ngFor="let i of [1, 2, 3, 4, 5, 6, 7, 8]">
+          <ngx-skeleton-loader
+            count="8"
+            appearance="line"
+            [theme]="{ height: '13px', margin: '0 6px 0 0' }"
+          ></ngx-skeleton-loader>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

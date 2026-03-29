@@ -1,0 +1,587 @@
+<div class="main-content" [hidden]="!permission.isView">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-md-12">
+        <div class="card">
+          <div class="card-body">
+            <div class="header-section">
+              <span class="page-title">Fleet BizPartner Summary</span>
+            </div>
+            <div class="row toolbar-row align-items-center">
+              <div
+                class="col-12 col-sm-6 col-md-4 d-flex align-items-center"
+                style="gap: 8px"
+              >
+                <div
+                  class="search-field flex-grow-1"
+                  [class.focused]="isFocused"
+                >
+                  <mat-icon class="search-icon">search</mat-icon>
+                  <input
+                    matInput
+                    type="text"
+                    placeholder="Search..."
+                    name="criterial"
+                    (keyup)="applyFilter($event)"
+                    (keyup.enter)="onClick_Search(criterial)"
+                    [(ngModel)]="criterial"
+                    class="search-input"
+                    (focus)="isFocused = true"
+                    (blur)="isFocused = false"
+                  />
+
+                  <mat-spinner
+                    *ngIf="isSearching"
+                    diameter="16"
+                    class="search-spinner"
+                  ></mat-spinner>
+                  
+                  <button
+                    *ngIf="criterial && !isSearching"
+                    class="clear-button"
+                    matTooltip="Clear"
+                    (click)="criterial = ''; refreshData(refresh)"
+                  >
+                    <mat-icon>close</mat-icon>
+                  </button>
+                </div>
+
+                <button
+                  mat-stroked-button
+                  class="filter-btn"
+                  matTooltip="Filter"
+                  data-toggle="modal"
+                  data-target="#filterModal"
+                >
+                  <mat-icon>filter_list</mat-icon>
+                  Filter
+                </button>
+              </div>
+
+              <div
+                class="col-12 col-md-8 d-flex justify-content-start justify-content-md-end align-items-center mt-1 mt-md-0"
+              >
+                <span [hidden]="selection.selected.length <= 0"
+                  >{{ selection.selected.length }} selected</span
+                >
+              </div>
+            </div>
+
+            <div
+              [style.position]="'fixed'"
+              [style.top]="menuTop"
+              [style.left]="menuLeft"
+              [matMenuTriggerFor]="contextMenu"
+            ></div>
+
+            <mat-menu #contextMenu="matMenu">
+              <button
+                mat-menu-item
+                (click)="onApproveMulti()"
+                [hidden]="!permission.isUpdate"
+                class="action_button"
+                title="Approve"
+              >
+                <mat-icon class="action_icon">report</mat-icon>
+                <span>Approve</span>
+              </button>
+              <button
+                mat-menu-item
+                [matMenuTriggerFor]="vertebrates"
+                class="action_button"
+                title="Assign Biz Partner"
+              >
+                <mat-icon class="action_icon">assignment_ind</mat-icon>
+                <span>Assign BizPartner</span>
+              </button>
+              <button
+                mat-menu-item
+                (click)="onRevokeMulti()"
+                [hidden]="!permission.isUpdate"
+                class="action_button"
+                title="Revoke"
+              >
+                <mat-icon class="action_icon">remove_circle</mat-icon>
+                <span>Revoke</span>
+              </button>
+              <!-- <button
+                mat-menu-item
+                (click)="onDeleteMultiple()"
+                [hidden]="!permission.isDelete"
+                class="action_button"
+                title="Delete"
+              >
+                <mat-icon class="action_icon">delete</mat-icon>
+                <span>Delete</span>
+              </button> -->
+            </mat-menu>
+
+            <mat-menu #vertebrates="matMenu">
+              <div class="assign-bizPartner">
+                <input
+                  matInput
+                  placeholder="Biz Partner"
+                  [matAutocomplete]="auto"
+                  (click)="$event.stopPropagation()"
+                  [(ngModel)]="assignBizPartner"
+                  (keyup)="onFilterBizPartner($event)"
+                />
+                <mat-autocomplete
+                  #auto="matAutocomplete"
+                  (optionSelected)="onAssignBizPartner($event.option.value)"
+                >
+                  <mat-option
+                    *ngFor="let biz of filterBizPartnerEdit"
+                    [value]="biz"
+                  >
+                    {{ biz.name }}
+                  </mat-option>
+                </mat-autocomplete>
+              </div>
+            </mat-menu>
+
+            <div class="tbl-container table-responsive mt-1">
+              <table
+                mat-table
+                #tblFleetBizPartner
+                [(dataSource)]="dataSourceFleetBizPartner"
+              >
+                <ng-container matColumnDef="checkbox">
+                  <th
+                    mat-header-cell
+                    *matHeaderCellDef
+                    (contextmenu)="onHeaderRightClick($event)"
+                  >
+                    <mat-checkbox
+                      class="check-box"
+                      (change)="$event ? masterToggle() : null"
+                      [checked]="selection.hasValue() && isAllSelected()"
+                      [indeterminate]="selection.hasValue() && !isAllSelected()"
+                    >
+                    </mat-checkbox>
+                  </th>
+
+                  <td
+                    mat-cell
+                    matRipple
+                    *matCellDef="let element"
+                    (contextmenu)="onRightClick($event, element)"
+                  >
+                    <mat-checkbox
+                      class="check-box"
+                      (click)="$event.stopPropagation()"
+                      (change)="$event ? selection.toggle(element) : null"
+                      [checked]="selection.isSelected(element)"
+                      [disabled]="!isSelectable(element)"
+                    >
+                    </mat-checkbox>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="containerNo">
+                  <th mat-header-cell *matHeaderCellDef>Container No</th>
+                  <td mat-cell matRipple *matCellDef="let element">
+                    {{ element.container?.containerNo }}
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="fileNo">
+                  <th mat-header-cell *matHeaderCellDef>File No</th>
+                  <td mat-cell matRipple *matCellDef="let element">
+                    {{
+                      element.container
+                        ? element.container.booking
+                          ? element.container.booking.CKSNFile
+                          : ""
+                        : ""
+                    }}
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="consignee">
+                  <th mat-header-cell *matHeaderCellDef>Consignee</th>
+                  <td
+                    mat-cell
+                    matRipple
+                    *matCellDef="let element"
+                    title="{{
+                      element.container
+                        ? element.container.booking
+                          ? element.container.booking.consignee?.name
+                          : ''
+                        : ''
+                    }}"
+                  >
+                    {{
+                      element.container
+                        ? element.container.booking
+                          ? element.container.booking.consignee?.name.length >=
+                            25
+                            ? element.container.booking.consignee?.name.substr(
+                                0,
+                                25
+                              ) + "..."
+                            : element.container.booking.consignee?.name
+                          : ""
+                        : ""
+                    }}
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="bizPartner">
+                  <th mat-header-cell *matHeaderCellDef>Biz Partner</th>
+                  <td
+                    mat-cell
+                    matRipple
+                    *matCellDef="let element"
+                    title="{{
+                      element.container
+                        ? element.container.bizpartner?.name
+                        : ''
+                    }}"
+                  >
+                    {{
+                      element.container
+                        ? element.container.bizpartner
+                          ? element.container.bizpartner?.name.length >= 25
+                            ? element.container.bizpartner?.name.substr(0, 25) +
+                              "..."
+                            : element.container.bizpartner?.name
+                          : ""
+                        : ""
+                    }}
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="plateNo">
+                  <th mat-header-cell *matHeaderCellDef>Plate No</th>
+                  <td
+                    mat-cell
+                    matRipple
+                    *matCellDef="let element"
+                    title="{{ element.plateNo }}"
+                  >
+                    <ng-container
+                      *ngIf="
+                        element.editing == undefined || element.editing == false
+                      "
+                    >
+                      {{
+                        element.plateNo
+                          ? element.plateNo.length >= 25
+                            ? element.plateNo.substr(0, 25) + "..."
+                            : element.plateNo
+                          : ""
+                      }}
+                    </ng-container>
+                    <ng-container *ngIf="element.editing == true">
+                      <input
+                        type="text"
+                        matInput
+                        placeholder="Plate No"
+                        [(ngModel)]="element.plateNo"
+                        (keydown.enter)="saveRow(element)"
+                        [ngModelOptions]="{ standalone: true }"
+                    /></ng-container>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="driverTel">
+                  <th mat-header-cell *matHeaderCellDef>Driver Tel</th>
+                  <td
+                    mat-cell
+                    matRipple
+                    *matCellDef="let element"
+                    title="{{ element.driverTel }}"
+                  >
+                    <ng-container
+                      *ngIf="
+                        element.editing == undefined || element.editing == false
+                      "
+                    >
+                      {{
+                        element.driverTel
+                          ? element.driverTel.length >= 25
+                            ? element.driverTel.substr(0, 25) + "..."
+                            : element.driverTel
+                          : ""
+                      }}
+                    </ng-container>
+                    <ng-container *ngIf="element.editing == true">
+                      <input
+                        type="text"
+                        matInput
+                        placeholder="Driver Tel"
+                        [(ngModel)]="element.driverTel"
+                        (keydown.enter)="saveRow(element)"
+                        [ngModelOptions]="{ standalone: true }"
+                      />
+                    </ng-container>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="driverName">
+                  <th mat-header-cell *matHeaderCellDef>Driver Name</th>
+                  <td
+                    mat-cell
+                    matRipple
+                    *matCellDef="let element"
+                    title="{{ element.driverName }}"
+                  >
+                    <ng-container
+                      *ngIf="
+                        element.editing == undefined || element.editing == false
+                      "
+                    >
+                      {{
+                        element.driverName
+                          ? element.driverName.length >= 25
+                            ? element.driverName.substr(0, 25) + "..."
+                            : element.driverName
+                          : ""
+                      }}
+                    </ng-container>
+                    <ng-container *ngIf="element.editing == true">
+                      <input
+                        type="text"
+                        matInput
+                        placeholder="Driver Name"
+                        [(ngModel)]="element.driverName"
+                        (keydown.enter)="saveRow(element)"
+                        [ngModelOptions]="{ standalone: true }"
+                      />
+                    </ng-container>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="createdDate">
+                  <th mat-header-cell *matHeaderCellDef>Create Date</th>
+                  <td mat-cell matRipple *matCellDef="let element">
+                    {{ element.createdDate | date: "dd-MMM-yyyy" }}
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="modifyDate">
+                  <th mat-header-cell *matHeaderCellDef>Modify Date</th>
+                  <td mat-cell matRipple *matCellDef="let element">
+                    {{ element.modifyDate | date: "dd-MMM-yyyy" }}
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="status" stickyEnd>
+                  <th class="text-center" mat-header-cell *matHeaderCellDef>
+                    Status
+                  </th>
+                  <td
+                    class="text-center"
+                    mat-cell
+                    matRipple
+                    *matCellDef="let element"
+                  >
+                    <p
+                      *ngIf="element.status.value == pendingStatus"
+                      class="status onPendingStatus"
+                    >
+                      {{ element.status?.value }}
+                    </p>
+
+                    <p
+                      *ngIf="element.status.value == confirmedStatus"
+                      class="status onConfirmStatus"
+                    >
+                      <span
+                        class="cursor-pointer"
+                        (click)="onClickApprove(element)"
+                        matTooltip="Approve"
+                        *ngIf="permission.isUpdate"
+                      >
+                        {{ element.status?.value }}
+                      </span>
+
+                      <span *ngIf="!permission.isUpdate">
+                        {{ element.status?.value }}
+                      </span>
+                    </p>
+
+                    <p
+                      *ngIf="element.status.value == rejectedStatus"
+                      class="status onRejectStatus"
+                    >
+                      {{ element.status?.value }}
+                    </p>
+                    <p
+                      *ngIf="element.status.value == approvedStatus"
+                      class="status onApproveStatus"
+                    >
+                      {{ element.status?.value }}
+                    </p>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="action" stickyEnd>
+                  <th
+                    mat-header-cell
+                    class="text-center"
+                    *matHeaderCellDef
+                  ></th>
+                  <td mat-cell *matCellDef="let element">
+                    <button mat-icon-button [matMenuTriggerFor]="beforeMenu">
+                      <mat-icon class="mat_menu_icon">more_vert</mat-icon>
+                    </button>
+                    <mat-menu #beforeMenu="matMenu" xPosition="before">
+                      <button
+                        mat-menu-item
+                        (click)="onClick_Revoke(element)"
+                        [hidden]="!permission.isUpdate"
+                        [disabled]="
+                          !element.container.bizPartnerID ||
+                          element.status?.value == approvedStatus
+                        "
+                        class="action_button"
+                      >
+                        <mat-icon class="action_icon">remove_circle</mat-icon>
+                        <span>Revoke</span>
+                      </button>
+                      <!-- <button
+                          mat-menu-item
+                          (click)="onClick_remove(element)"
+                          [hidden]="!permission.isDelete"
+                          class="action_button"
+                        >
+                          <mat-icon class="action_icon">delete</mat-icon>
+                          <span>Delete</span>
+                        </button> -->
+                    </mat-menu>
+                  </td>
+                </ng-container>
+                <tr
+                  mat-header-row
+                  *matHeaderRowDef="displayedColumns; sticky: true"
+                ></tr>
+                <tr
+                  class="mat-row row-animate"
+                  mat-row
+                  *matRowDef="let row; columns: displayedColumns; let i = index"
+                  [style.--row-delay]="(i * 35 > 600 ? 600 : i * 35) + 'ms'"
+                  (contextmenu)="onRightClick($event, row)"
+                  (dblclick)="startEdit(row)"
+                  (click)="onCellClick(row)"
+                ></tr>
+
+                <tr class="mat-row no-data-row" *matNoDataRow>
+                  <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+                    <div class="no-data-content" *ngIf="loading">
+                      <mat-spinner [diameter]="30"></mat-spinner>
+                      <p>Loading...</p>
+                    </div>
+                    <div class="no-data-content" *ngIf="!loading">
+                      <mat-icon>inbox</mat-icon>
+                      <p>No data found</p>
+                    </div>
+                  </td>
+                </tr>
+              </table>
+            </div>
+
+            <mat-paginator
+              [length]="pageLength"
+              [pageSize]="pageSize"
+              [pageSizeOptions]="pageSizeOptions"
+              showFirstLastButtons
+              (page)="paginatorEvent($event)"
+            >
+            </mat-paginator>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Filter Modal -->
+<div
+  class="modal fade modal-mini modal-primary"
+  id="filterModal"
+  tabindex="-1"
+  role="dialog"
+  aria-labelledby="filterModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Filter Fleet Biz Partner</h5>
+        <button
+          type="button"
+          class="close"
+          data-dismiss="modal"
+          aria-label="Close"
+        >
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="filterForm">
+          <div class="row">
+            <div class="col-md-6">
+              <mat-form-field class="full-width">
+                <mat-label>From Date</mat-label>
+                <input
+                  matInput
+                  (focus)="fromDatePicker.open()"
+                  formControlName="fromDate"
+                  [matDatepicker]="fromDatePicker"
+                />
+                <mat-datepicker-toggle
+                  matSuffix
+                  [for]="fromDatePicker"
+                ></mat-datepicker-toggle>
+                <mat-datepicker #fromDatePicker></mat-datepicker>
+              </mat-form-field>
+            </div>
+            <div class="col-md-6">
+              <mat-form-field class="full-width">
+                <mat-label>To Date</mat-label>
+                <input
+                  matInput
+                  (focus)="toDatePicker.open()"
+                  formControlName="toDate"
+                  [matDatepicker]="toDatePicker"
+                />
+                <mat-datepicker-toggle
+                  matSuffix
+                  [for]="toDatePicker"
+                ></mat-datepicker-toggle>
+                <mat-datepicker #toDatePicker></mat-datepicker>
+              </mat-form-field>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-12">
+              <mat-form-field class="full-width">
+                <mat-label>Status</mat-label>
+                <mat-select formControlName="statusID">
+                  <mat-option *ngFor="let s of statusUpdateList" [value]="s.ID">
+                    {{ s.value }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button
+          mat-raised-button
+          color="primary"
+          class="filterBtn"
+          (click)="onFilter()"
+        >
+          <mat-icon>filter_list</mat-icon>
+          Filter
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

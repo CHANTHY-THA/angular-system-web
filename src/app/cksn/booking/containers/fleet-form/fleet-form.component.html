@@ -1,0 +1,362 @@
+<div class="main-content">
+  <div class="container-fluid">
+    <div class="card table-card">
+      <form (keydown.enter)="$event.preventDefault()">
+        <mat-progress-bar [hidden]="!isSaving" mode="indeterminate"></mat-progress-bar>
+        <div class="card-body" style="overflow: hidden">
+          <div class="cardHeader">
+            <div class="d-flex justify-content-start">
+              <h4 class="subHeaderTitle">Fleet Form</h4>
+            </div>
+            <button type="button" matTooltip="Close Form" class="close square-btn" routerLink="/containers">
+              <i class="material-icons">clear</i>
+            </button>
+          </div>
+
+          <mat-tab-group>
+            <mat-tab>
+              <ng-template mat-tab-label>
+                <span>Fleet Details</span>
+              </ng-template>
+              <div class="container-fluid mt-3 mb-3">
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="row">
+                      <div class="info-list">
+                        <div class="info-text">Booking File :</div>
+                        <div class="info-text">Customer :</div>
+                        <div class="info-text">Shipper :</div>
+                        <div class="info-text">Notify Party :</div>
+                        <div class="info-text">Consignee :</div>
+                        <div class="info-text">Border :</div>
+                      </div>
+                      <div class="info-list-details">
+                        <div class="info-value color_primary">
+                          {{ booking?.CKSNFile ?? "N/A" }}
+                        </div>
+                        <div class="info-value color_primary">
+                          {{ booking?.customer?.name ?? "N/A" }}
+                        </div>
+                        <div class="info-value color_primary">
+                          {{ booking?.shipperExporterSeller?.name ?? "N/A" }}
+                        </div>
+                        <div class="info-value color_primary">
+                          {{ booking?.notifyParty?.name ?? "N/A" }}
+                        </div>
+                        <div class="info-value color_primary">
+                          {{ booking?.consignee?.name ?? "N/A" }}
+                        </div>
+                        <div class="info-value color_primary">
+                          {{ booking?.border?.value ?? "N/A" }}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="row">
+                      <div class="info-list">
+                        <div class="info-text">Shipping mode :</div>
+                        <div class="info-text">Broker :</div>
+                        <div class="info-text">MBL_No :</div>
+                        <div class="info-text">Booking remarks :</div>
+                        <div class="info-text">Commodity :</div>
+                      </div>
+                      <div class="info-list-details">
+                        <div class="info-value color_primary">
+                          {{ booking?.mode?.value ?? "N/A" }}
+                        </div>
+                        <div class="info-value color_primary">
+                          {{ booking?.broker?.name ?? "N/A" }}
+                        </div>
+                        <div class="info-value color_primary">
+                          {{ booking?.mbl ?? "N/A" }}
+                        </div>
+                        <div class="info-value color_primary">
+                          {{
+                          booking?.bookingremark &&
+                          booking.bookingremark.trim()
+                          ? booking.bookingremark
+                          : "N/A"
+                          }}
+                        </div>
+                        <div class="info-value color_primary">
+                          {{
+                          booking?.commodity && booking.commodity.trim()
+                          ? booking.commodity
+                          : "N/A"
+                          }}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="table-responsive">
+                <table class="table table-striped">
+                  <thead class="thead-dark">
+                    <tr>
+                      <th class="text-center" style="width: 3%">NO</th>
+                      <th style="width: 8%">PickUp Date</th>
+                      <th>Location</th>
+                      <th>Container#</th>
+                      <th class="text-center">Size</th>
+                      <th class="text-center">GW</th>
+                      <th>Drop off Laden</th>
+                      <th>Drop off Empty</th>
+                      <th>Biz Partner</th>
+                      <th>Plate No</th>
+                      <th>Driver Tel</th>
+                      <th>Trailer No</th>
+                      <th style="width: 7%" class="text-center">Status</th>
+                      <th class="text-center" style="width: 3%">Actions</th>
+                    </tr>
+                  </thead>
+
+                  <tbody>
+                    <tr class="rowDetail" *ngFor="let row of booking?.container; let i = index">
+                      <td class="text-center">{{ i + 1 }}</td>
+                      <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+                        {{ row.pickUpDate | date : "dd-MMM-yyyy" }}
+                      </td>
+                      <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+                        {{ row.multiDelivery[0]?.address }}
+                      </td>
+                      <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+                        {{ row.containerNo }}
+                      </td>
+                      <td class="text-center" (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+                        {{ row.containerSize }}
+                      </td>
+                      <td class="text-center" (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+                        {{ row.gw }}
+                      </td>
+                      <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+                        {{ row.ladenDepo }}
+                      </td>
+                      <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+                        {{ row.emptyDepo }}
+                      </td>
+                      <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+                        <ng-container *ngIf="
+                            row.editing == undefined || row.editing == false;
+                            else editBizPartner
+                          ">
+                          {{ row.bizpartner?.name ?? "N/A" }}
+                        </ng-container>
+
+                        <ng-template #editBizPartner>
+                          <input matInput placeholder="Biz Partner" [formControl]="bizPartnerFrmControl"
+                            [matAutocomplete]="autoCompleteBiz" class="form-control" (keyup.enter)="onEnter(row)" />
+
+                          <mat-autocomplete #autoCompleteBiz="matAutocomplete" [displayWith]="displayFnBusinessPartner"
+                            (optionSelected)="onSelectionBusinessPartnerChanged($event, row)">
+                            <mat-option *ngFor="let biz of filteredbusinessPartner | async" [value]="biz">
+                              {{ biz.name }}
+                            </mat-option>
+                          </mat-autocomplete>
+                        </ng-template>
+                      </td>
+
+                      <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+                        <ng-container *ngIf="
+                            row.editing == undefined || row.editing == false;
+                            else editPlate
+                          ">
+                          {{ row.truck?.plateNo ?? "N/A" }}
+                        </ng-container>
+
+                        <ng-template #editPlate>
+                          <input matInput placeholder="Plate No" [formControl]="truckFrmControl"
+                            [matAutocomplete]="autoTruck" class="form-control" (keyup.enter)="onEnter(row)" />
+
+                          <mat-autocomplete #autoTruck="matAutocomplete" [displayWith]="displayFnTruck"
+                            (optionSelected)="
+                              onSelectionTruckChanged($event, row)
+                            ">
+                            <mat-option *ngFor="let truck of filteredTruck | async" [value]="truck">
+                              {{ truck.plateNo }}
+                            </mat-option>
+                          </mat-autocomplete>
+                        </ng-template>
+                      </td>
+
+                      <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+                        <ng-container *ngIf="
+                            row.editing == undefined || row.editing == false;
+                            else editDriverTel
+                          ">
+                          {{ row.driverTel ?? "N/A" }}
+                        </ng-container>
+
+                        <ng-template #editDriverTel>
+                          <input matInput type="text" [(ngModel)]="row.driverTel" name="driverTel"
+                            placeholder="Driver Tel" class="form-control" (keyup.enter)="onEnter(row)" />
+                        </ng-template>
+                      </td>
+
+                      <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+                        <ng-container *ngIf="
+                            row.editing == undefined || row.editing == false;
+                            else editTrailer
+                          ">
+                          {{ row.trailerNo ?? "N/A" }}
+                        </ng-container>
+
+                        <ng-template #editTrailer>
+                          <input matInput type="text" [(ngModel)]="row.trailerNo" name="trailerNo"
+                            placeholder="Trailer No" class="form-control" (keyup.enter)="onEnter(row)" />
+                        </ng-template>
+                      </td>
+
+                      <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)" class="text-center">
+                        <!-- {{ row.containerStatus?.value }} -->
+
+                        <p *ngIf="row.containerStatus?.ID == pendingStatusID" class="status onPendingStatus">
+                          {{ row.containerStatus?.value }}
+                        </p>
+                        <p *ngIf="row.containerStatus?.ID == receivedStatusID" class="status onReceivedStatus">
+                          {{ row.containerStatus?.value }}
+                        </p>
+                        <p *ngIf="row.containerStatus?.ID == rejectStatusID" class="status onRejectStatus">
+                          {{ row.containerStatus?.value }}
+                        </p>
+                        <p *ngIf="row.containerStatus?.ID == checkingStatusID" class="status onCheckingStatus">
+                          {{ row.containerStatus?.value }}
+                        </p>
+                        <p *ngIf="row.containerStatus?.ID == confirmedStatusID" class="status onConfirmedStatus">
+                          {{ row.containerStatus?.value }}
+                        </p>
+                        <p *ngIf="row.containerStatus?.ID == canceledStatusID" class="status onCanceledStatus">
+                          {{ row.containerStatus?.value }}
+                        </p>
+                        <p *ngIf="row.containerStatus?.ID == doneStatusID" class="status onDoneStatus">
+                          {{ row.containerStatus?.value }}
+                        </p>
+                      </td>
+
+                      <td class="text-center">
+                        <ng-container class="d-flex justify-content-center" *ngIf="row.editing">
+                          <button mat-raised-button type="button" (click)="onEnter(row)"
+                            class="btn btn-primary btn-round btn-sm p-1 m-0">
+                            <i class="material-icons">save</i>
+                          </button>
+                        </ng-container>
+
+                        <ng-container class="d-flex justify-content-center" *ngIf="!row.editing">
+                          <button mat-raised-button type="button" class="btn btn-success btn-round btn-sm p-1 m-0"
+                            (click)="onEditEven(row)">
+                            <i class="material-icons">edit</i>
+                          </button>
+                        </ng-container>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- <div class="row mt-4 m-0 p-0" *ngIf="booking">
+                <div class="col-md-6 m-0 p-0">
+                  <mat-form-field appearance="outline">
+                    <mat-label>Fleet Remark</mat-label>
+                    <textarea
+                      matInput
+                      placeholder="Fleet Remark"
+                      [(ngModel)]="booking.bookingremark"
+                      [ngModelOptions]="{ standalone: true }"
+                    ></textarea>
+                  </mat-form-field>
+                </div>
+              </div> -->
+
+              <div class="mt-2 d-flex justify-content-end">
+                <button mat-raised-button color="primary" (click)="onClickSave_Fleet()">
+                  Save
+                </button>
+              </div>
+            </mat-tab>
+
+            <mat-tab>
+              <ng-template mat-tab-label>
+                <span>Cost</span>
+              </ng-template>
+              <mat-accordion [multi]="true">
+                <mat-expansion-panel class="nav-pills" *ngFor="let container of booking?.container">
+                  <mat-expansion-panel-header>
+                    <mat-panel-title>
+                      <span class="color_primary">
+                        {{ container.truck?.plateNo ?? "N/A" }}
+                      </span>
+                      <span class="ml-5">
+                        {{ container.containerNo ?? "N/A" }}
+                      </span>
+
+                      <span class="ml-5">
+                        {{
+                        container?.cost?.totalAmount
+                        | currency : "USD" : "symbol" : "1.2-2"
+                        }}
+                      </span>
+                    </mat-panel-title>
+                    <mat-panel-description>
+                      <span class="mr-4">
+                        <!-- {{ container?.cost?.status?.value ?? "N/A" }} -->
+                        <p *ngIf="
+                            container?.cost?.status?.value == costPendingStatus
+                          " class="status pendingStatus">
+                          {{ container?.cost?.status?.value }}
+                        </p>
+                        <p *ngIf="
+                            container?.cost?.status?.value == costPaidStatus
+                          " class="status paidStatus">
+                          {{ container?.cost?.status?.value }}
+                        </p>
+                      </span>
+                    </mat-panel-description>
+                  </mat-expansion-panel-header>
+
+                  <app-cost-form-tag [container]="container" #viewCost></app-cost-form-tag>
+                </mat-expansion-panel>
+              </mat-accordion>
+              <!-- <div class="mt-3 mb-1 d-flex justify-content-end">
+                <button
+                  type="button"
+                  mat-raised-button
+                  color="primary"
+                  (click)="onClickSaveAll_Cost()"
+                >
+                  Save All
+                </button>
+              </div> -->
+            </mat-tab>
+
+            <mat-tab>
+              <ng-template mat-tab-label>
+                <span>Diesel</span>
+              </ng-template>
+              <mat-accordion [multi]="true">
+                <mat-expansion-panel class="nav-pills" *ngFor="let container of booking?.container">
+                  <mat-expansion-panel-header>
+                    <mat-panel-title>
+                      <span class="color_primary">{{
+                        container.truck?.plateNo ?? "N/A"
+                        }}</span>
+
+                      <span class="ml-5">{{
+                        container.containerNo ?? "N/A"
+                        }}</span>
+
+                      <span class="ml-5">{{ booking?.CKSNFile ?? "N/A" }}</span>
+                    </mat-panel-title>
+                  </mat-expansion-panel-header>
+
+                  <app-diesel-form-tag [container]="container" #viewDiesel></app-diesel-form-tag>
+                </mat-expansion-panel>
+              </mat-accordion>
+            </mat-tab>
+          </mat-tab-group>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

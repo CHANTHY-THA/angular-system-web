@@ -1,0 +1,71 @@
+table {
+  width: 100%;
+}
+
+th {
+  text-transform: uppercase;
+  font-size: 12px !important;
+  font-weight: bold;
+}
+
+td {
+  font-size: 12px;
+}
+
+.tbl-container {
+  height: 70vh;
+}
+
+.subHeaderTitle {
+  font-size: 16px;
+}
+
+.mat-row:hover {
+  background: whitesmoke;
+}
+
+.text_center {
+  text-align: center;
+}
+
+.action_button {
+  display: flex;
+  align-items: center;
+}
+
+.action_icon {
+  display: flex;
+  align-items: center;
+  font-size: 18px;
+}
+
+.mat_manu_icon {
+  font-size: 20px;
+  color: gray;
+}
+
+.mat_manu_icon:hover {
+  color: black;
+}
+
+.link {
+  cursor: pointer;
+}
+
+.link:hover {
+  color: blue;
+}
+
+.font-bold {
+  font-weight: bold;
+}
+
+.litter {
+  display: inline-block;
+  background-color: #dcfce7;
+  color: #15803d;
+  padding: 0.18rem 0.6rem;
+  border-radius: 9999px;
+  font-weight: 500;
+  line-height: 1.2;
+}

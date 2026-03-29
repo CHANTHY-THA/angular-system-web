@@ -1,0 +1,20 @@
+<h1 mat-dialog-title>{{ data.title }}</h1>
+<div mat-dialog-content>
+  <p>{{ data.message }}</p>
+  <div *ngIf="data.items?.length" class="items-container">
+    <span *ngFor="let item of data.items" class="item-badge">
+      {{ item }}
+    </span>
+  </div>
+</div>
+<div mat-dialog-actions>
+  <button
+    mat-stroked-button
+    color="primary"
+    (click)="onYesClick()"
+    cdkFocusInitial
+  >
+    YES
+  </button>
+  <button mat-button (click)="onNoClick()">NO</button>
+</div>

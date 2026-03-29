@@ -1,0 +1,52 @@
+li {
+  list-style: none;
+}
+
+.sidebar-background {
+  display: flex;
+  justify-content: space-evenly;
+  align-items: center;
+  margin: 0px 5px;
+}
+
+.background-image {
+  margin-bottom: 15px;
+}
+
+.text-center {
+  text-align: center;
+}
+
+.font-bold {
+  font-weight: bold;
+}
+
+.radio-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.radio-button {
+  margin: 5px;
+}
+
+img {
+  width: 100px;
+  border-radius: 7px;
+  //   transition: transform 0.3s ease;
+}
+
+.active {
+  border: 3px solid #00bfff;
+  border-radius: 10px;
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+.background-image:hover {
+  // border: 2px solid #00bfff;
+  transform: scale(1.05);
+  // border-radius: 7px;
+}

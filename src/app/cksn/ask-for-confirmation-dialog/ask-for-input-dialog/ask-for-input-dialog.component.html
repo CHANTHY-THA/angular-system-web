@@ -1,0 +1,23 @@
+<h1 mat-dialog-title>{{ data.title }}</h1>
+<div mat-dialog-content>
+  <p>{{ data.message }}</p>
+  <mat-form-field>
+    <mat-label>Remark</mat-label>
+    <textarea matInput [(ngModel)]="remark"></textarea>
+  </mat-form-field>
+</div>
+<div
+  mat-dialog-actions
+  style="display: flex; justify-content: center; align-items: center"
+>
+  <button
+    mat-stroked-button
+    color="primary"
+    (click)="onYesClick()"
+    [disabled]="!remark"
+    cdkFocusInitial
+  >
+    YES
+  </button>
+  <button mat-stroked-button (click)="onNoClick()">NO</button>
+</div>

@@ -1,0 +1,104 @@
+<h2 mat-dialog-title class="import-dialog-title">
+  <mat-icon class="title-icon">cloud_upload</mat-icon>
+  <span class="title-text">{{ data.title }}</span>
+  <button
+    mat-icon-button
+    mat-dialog-close
+    class="dialog-close-btn"
+  >
+    <mat-icon>close</mat-icon>
+  </button>
+</h2>
+
+<mat-dialog-content>
+  <label
+    class="upload-zone"
+    [class.upload-zone--selected]="fileName && !isDragging"
+    [class.upload-zone--dragging]="isDragging"
+    (dragover)="onDragOver($event)"
+    (dragleave)="onDragLeave($event)"
+    (drop)="onDrop($event)"
+  >
+    <input type="file" accept=".csv" hidden (change)="onFileSelected($event)" />
+    <ng-container *ngIf="!fileName">
+      <mat-icon class="upload-icon">upload_file</mat-icon>
+      <span class="upload-label">Click or drag & drop a CSV file here</span>
+      <span class="upload-hint"
+        >Only <strong>.csv</strong> format is supported</span
+      >
+    </ng-container>
+    <ng-container *ngIf="fileName">
+      <mat-icon class="upload-icon upload-icon--selected"
+        >check_circle</mat-icon
+      >
+      <span class="upload-label upload-label--selected">{{ fileName }}</span>
+      <span class="upload-hint">Click to change file</span>
+    </ng-container>
+  </label>
+
+  <!-- Column hints -->
+  <div class="columns-section">
+    <div class="columns-group">
+      <span class="columns-label columns-label--required">Required columns</span>
+      <div class="columns-chips">
+        <span class="col-chip">COMPANY</span>
+        <span class="col-chip">NAME</span>
+        <span class="col-chip">TYPE</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Result summary -->
+  <div class="result-section" *ngIf="impSuccess > 0 || impFail > 0">
+    <div class="result-row result-row--success" *ngIf="impSuccess > 0">
+      <mat-icon>check_circle</mat-icon>
+      <span
+        >Success: <strong>{{ impSuccess }}</strong> records</span
+      >
+      <button
+        mat-button
+        color="primary"
+        class="report-btn"
+        (click)="exportSuccessReport()"
+      >
+        <mat-icon>download</mat-icon> Report
+      </button>
+    </div>
+    <div class="result-row result-row--fail" *ngIf="impFail > 0">
+      <mat-icon>error</mat-icon>
+      <span
+        >Failed: <strong>{{ impFail }}</strong> records</span
+      >
+      <button
+        mat-button
+        color="warn"
+        class="report-btn"
+        (click)="exportFailReport()"
+      >
+        <mat-icon>download</mat-icon> Report
+      </button>
+    </div>
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button mat-dialog-close>Cancel</button>
+  <button
+    *ngIf="!importStatus"
+    mat-raised-button
+    color="primary"
+    [disabled]="!selectedFile"
+    (click)="onImport()"
+  >
+    <mat-icon>upload</mat-icon>
+    Import
+  </button>
+  <button *ngIf="importStatus" mat-raised-button color="primary" disabled>
+    <span
+      class="spinner-border spinner-border-sm"
+      role="status"
+      aria-hidden="true"
+    ></span>
+    &nbsp;Importing...
+  </button>
+</mat-dialog-actions>

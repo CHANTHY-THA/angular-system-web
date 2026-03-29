@@ -1,0 +1,203 @@
+.card {
+  margin: 0;
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+
+  .card-body {
+    padding: 10px 20px;
+  }
+}
+
+th,
+.status-button {
+  text-transform: uppercase;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: #344563;
+  letter-spacing: 0.4px;
+}
+
+td {
+  font-size: 13px !important;
+  color: #374151;
+}
+
+.onDraftStatus {
+  background-color: rgba(122, 122, 129, 0.894);
+}
+
+.onRejectStatus {
+  background-color: rgba(227, 27, 37, 0.894);
+}
+
+.onSubmitStatus {
+  background-color: rgba(53, 172, 160, 0.883);
+}
+
+.onApproveStatus {
+  background-color: rgba(65, 78, 177, 0.858);
+}
+
+// ─── Table Width ─────────────────────────────────────────────────────────────
+
+table {
+  width: 100%;
+  table-layout: auto;
+}
+
+// ─── Column Widths ───────────────────────────────────────────────────────────
+
+.mat-column-checkbox {
+  width: 55px;
+  min-width: 55px;
+  max-width: 55px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.mat-column-CKSNFile {
+  min-width: 100px;
+  white-space: nowrap;
+}
+
+.mat-column-customer,
+.mat-column-consignee {
+  min-width: 140px;
+  max-width: 200px;
+  white-space: nowrap;
+}
+
+.mat-column-user {
+  min-width: 120px;
+}
+
+.mat-column-rate {
+  min-width: 110px;
+  white-space: nowrap;
+}
+
+.mat-column-amountKH {
+  min-width: 130px;
+  white-space: nowrap;
+}
+
+.mat-column-amount {
+  min-width: 100px;
+  white-space: nowrap;
+}
+
+.mat-column-submit_date {
+  min-width: 115px;
+  white-space: nowrap;
+}
+
+.mat-column-remark {
+  min-width: 150px;
+  max-width: 220px;
+}
+
+.mat-column-approve_by {
+  min-width: 120px;
+}
+
+.mat-column-approve_date {
+  min-width: 115px;
+  white-space: nowrap;
+}
+
+.mat-column-modify_date {
+  min-width: 160px;
+  white-space: nowrap;
+}
+
+.mat-column-status {
+  width: 85px;
+  min-width: 85px;
+  max-width: 85px;
+  padding: 0 !important;
+  white-space: nowrap;
+}
+
+.mat-column-action {
+  width: 40px;
+  min-width: 40px;
+  max-width: 40px;
+  text-align: center;
+  padding: 0 !important;
+  white-space: nowrap;
+}
+
+// ─── Action Button ───────────────────────────────────────────────────────────
+
+.action_button {
+  display: flex;
+  align-items: center;
+}
+
+.action_icon {
+  display: flex;
+  align-items: center;
+  font-size: 18px;
+}
+
+// ─── Modal ───────────────────────────────────────────────────────────────────
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e0e0e0;
+
+  .modal-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    color: #333;
+  }
+
+  .close {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    padding: 4px;
+
+    mat-icon {
+      color: #666;
+    }
+
+    &:hover mat-icon {
+      color: #333;
+    }
+  }
+}
+
+.modal-body {
+  padding: 20px;
+
+  .full-width {
+    width: 100%;
+  }
+}
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 12px 16px;
+  // border-top: 1px solid #e0e0e0;
+
+  .filterBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+      line-height: 18px;
+    }
+  }
+}

@@ -1,0 +1,719 @@
+<div class="main-content p-0 m-0">
+  <div class="container-fluid">
+    <div class="card m-0">
+      <mat-progress-bar
+        [hidden]="!isSaving"
+        mode="indeterminate"
+      ></mat-progress-bar>
+      <div class="card-body">
+        <div class="myHeader">
+          <div class="d-flex justify-content-start">
+            <h4>Template form</h4>
+            <div style="margin-top: -9px">
+              <button mat-icon-button [matMenuTriggerFor]="menu">
+                <mat-icon class="head-menu-icon">more_vert</mat-icon>
+              </button>
+              <mat-menu #menu="matMenu">
+                <button
+                  [disabled]="isEdit == '0'"
+                  mat-menu-item
+                  (click)="onCloneTemplate()"
+                >
+                  <mat-icon>file_copy</mat-icon>
+                  <span>Clone Template</span>
+                </button>
+              </mat-menu>
+            </div>
+          </div>
+
+          <button
+            matTooltip="Close form"
+            type="button"
+            class="close square-btn"
+            routerLink="/template-component"
+          >
+            <i class="material-icons">clear</i>
+          </button>
+        </div>
+
+        <div class="row">
+          <div class="col-md-2"></div>
+          <div class="col-md-8 d-flex justify-content-center">
+            <textarea
+              matInput
+              class="templateName"
+              [(ngModel)]="extemplate.title"
+              cdkTextareaAutosize
+              #autosize="cdkTextareaAutosize"
+              cdkAutosizeMinRows="1"
+              cdkAutosizeMaxRows="5"
+              placeholder="Title"
+            ></textarea>
+          </div>
+          <div class="col-md-2"></div>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <div class="tbPreExpense">
+              <form [formGroup]="expenseDetailForm">
+                <div class="table-responsive">
+                  <table class="table table-responsive table-striped">
+                    <thead class="thead-dark">
+                      <tr>
+                        <th style="width: 3%" class="txt_center number">NO</th>
+                        <th id="serviceName">PRODUCT/SERVICE</th>
+                        <th id="description">DESCRIPTION</th>
+                        <th id="type">TYPE</th>
+                        <th id="quantityHeader">QTY</th>
+                        <th id="costHeader">COST</th>
+                        <th id="costHeader">SECOND COST</th>
+                        <th id="costHeader">AMOUNT</th>
+                        <th class="txt_center" id="flexible_header">FLX</th>
+                        <th class="txt_center" id="flexible_header">ISC</th>
+                        <th style="width: 7%">ACTIONS</th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      <tr class="input-row">
+                        <td></td>
+                        <td>
+                          <input
+                            (keyup)="checkService()"
+                            (keyup.enter)="onClick_AddExpTem()"
+                            required
+                            type="text"
+                            placeholder="Service name"
+                            formControlName="sop"
+                            [(ngModel)]="serviceops"
+                            matInput
+                            [matAutocomplete]="autoExpense"
+                            tabindex="2"
+                            class="khmertext"
+                          />
+                          <mat-autocomplete
+                            #autoExpense="matAutocomplete"
+                            [displayWith]="displayFnServiceOps"
+                            (optionSelected)="
+                              onSelectionServiceChanged($event, Cost)
+                            "
+                          >
+                            <mat-option
+                              *ngFor="let tem of filterTempalte | async"
+                              [value]="tem"
+                              class="khmertext"
+                            >
+                              {{ tem.Kh_name }} - {{ tem.En_name }}
+                            </mat-option>
+                          </mat-autocomplete>
+                        </td>
+
+                        <td>
+                          <input
+                            (keyup.enter)="onClick_AddExpTem()"
+                            matInput
+                            formControlName="description"
+                            [(ngModel)]="Description"
+                            type="text"
+                            tabindex="3"
+                            placeholder="Description"
+                          />
+                        </td>
+                        <td>
+                          <mat-select
+                            (keyup.enter)="onClick_AddExpTem()"
+                            formControlName="Type"
+                            name="type"
+                            type="text"
+                            matInput
+                            tabindex="4"
+                          >
+                            <mat-option
+                              *ngFor="let type of serviceTypeList"
+                              [value]="type.ID"
+                              >{{ type.value }}</mat-option
+                            >
+                          </mat-select>
+                        </td>
+
+                        <td>
+                          <input
+                            required
+                            (keyup)="checkService()"
+                            (keyup.enter)="onClick_AddExpTem()"
+                            matInput
+                            formControlName="qty"
+                            [(ngModel)]="qty"
+                            type="number"
+                            tabindex="5"
+                            placeholder="Quantity"
+                            class="no-spinner text-center"
+                          />
+                        </td>
+                        <td>
+                          <input
+                            (keyup)="checkService()"
+                            (keyup.enter)="onClick_AddExpTem()"
+                            matInput
+                            type="number"
+                            formControlName="Cost"
+                            [(ngModel)]="Cost"
+                            tabindex="6"
+                            placeholder="Cost"
+                            class="no-spinner"
+                          />
+                        </td>
+                        <td>
+                          <input
+                            (keyup)="checkService()"
+                            (keyup.enter)="onClick_AddExpTem()"
+                            matInput
+                            type="number"
+                            formControlName="secondCost"
+                            [(ngModel)]="secondCost"
+                            tabindex="7"
+                            placeholder="Second cost"
+                            class="no-spinner"
+                          />
+                        </td>
+                        <td>
+                          <div class="numAmount">
+                            <div>$</div>
+                            <div>
+                              {{ (Cost + secondCost) * qty | number : "1.2-2" }}
+                            </div>
+                          </div>
+                        </td>
+
+                        <td>
+                          <mat-checkbox
+                            matTooltip="Flexible Item"
+                            class="flexible"
+                            formControlName="isFlexible"
+                            tabindex="9"
+                          ></mat-checkbox>
+                        </td>
+                        <td>
+                          <mat-checkbox
+                            matTooltip="Second Cost Item"
+                            class="flexible"
+                            formControlName="isSecondCost"
+                            tabindex="9"
+                          ></mat-checkbox>
+                        </td>
+
+                        <td class="text-center">
+                          <button
+                            mat-raised-button
+                            type="button"
+                            tabindex="10"
+                            (click)="onClick_AddExpTem()"
+                            [disabled]="
+                              expenseDetailForm.value.qty % 1 != 0 ||
+                              serviceops == undefined
+                            "
+                            id="onAction"
+                            class="btn btn-success btn-round btn-sm p-1 ml-1"
+                          >
+                            <i class="material-icons">add</i>
+                          </button>
+                        </td>
+                      </tr>
+
+                      <!-- =======================Loop to display the lists================ -->
+                      <tr
+                        id="rowPreExpense"
+                        *ngFor="
+                          let row of extemplate.servicetemplate;
+                          let i = index
+                        "
+                      >
+                        <td>
+                          <div class="noselect txt_center">
+                            {{ i + 1 }}
+                          </div>
+                        </td>
+
+                        <td
+                          (dblclick)="onEditEven(row)"
+                          (click)="onCellClick(row)"
+                        >
+                          <ng-preExpense
+                            *ngIf="
+                              row.editing == undefined || row.editing == false
+                            "
+                            class="khmertext"
+                            [hidden]="row.serviceops.ID == undefined"
+                          >
+                            {{ row.serviceops.Kh_name }} -
+                            {{ row.serviceops.En_name }}
+                          </ng-preExpense>
+
+                          <ng-preExpense *ngIf="row.editing == true">
+                            <input
+                              class="khmertext"
+                              (keyup)="checkService()"
+                              (keyup.enter)="onEnter(row)"
+                              type="text"
+                              placeholder="Service name"
+                              formControlName="serviceName"
+                              [(ngModel)]="row.serviceops"
+                              matInput
+                              tabindex="10"
+                              [matAutocomplete]="autoExpense"
+                            />
+                            <mat-autocomplete
+                              #autoExpense="matAutocomplete"
+                              [displayWith]="displayFnServiceOps"
+                              (optionSelected)="
+                                onSelectionServiceChanged($event, row)
+                              "
+                            >
+                              <mat-option
+                                *ngFor="let tem of filterTempalte | async"
+                                [value]="tem"
+                                class="khmertext"
+                              >
+                                {{ tem.Kh_name }} - {{ tem.En_name }}
+                              </mat-option>
+                            </mat-autocomplete>
+                          </ng-preExpense>
+                        </td>
+
+                        <td
+                          (dblclick)="onEditEven(row)"
+                          (click)="onCellClick(row)"
+                        >
+                          <ng-preExpense
+                            *ngIf="
+                              row.editing == undefined || row.editing == false
+                            "
+                          >
+                            <div>{{ row.Description }}</div>
+                          </ng-preExpense>
+
+                          <ng-preExpense *ngIf="row.editing == true">
+                            <input
+                              matInput
+                              [(ngModel)]="row.Description"
+                              id="ctn"
+                              tabindex="11"
+                              (keyup.enter)="onEnter(row)"
+                              placeholder="Description"
+                              [ngModelOptions]="{ standalone: true }"
+                            />
+                          </ng-preExpense>
+                        </td>
+                        <td
+                          (dblclick)="onEditEven(row)"
+                          (click)="onCellClick(row)"
+                        >
+                          <ng-preExpense
+                            *ngIf="
+                              row.editing == undefined || row.editing == false
+                            "
+                          >
+                            <div>
+                              {{
+                                row.Type == 1
+                                  ? serviceTypeList[0].value
+                                  : row.Type == 2
+                                  ? serviceTypeList[1].value
+                                  : ""
+                              }}
+                            </div>
+                          </ng-preExpense>
+
+                          <ng-preExpense *ngIf="row.editing == true">
+                            <mat-select
+                              [(ngModel)]="row.Type"
+                              required
+                              name="type"
+                              tabindex="12"
+                              [ngModelOptions]="{ standalone: true }"
+                            >
+                              <mat-option
+                                *ngFor="let type of serviceTypeList"
+                                [value]="type.ID"
+                                >{{ type.value }}</mat-option
+                              >
+                            </mat-select>
+                          </ng-preExpense>
+                        </td>
+                        <td
+                          (dblclick)="onEditEven(row)"
+                          (click)="onCellClick(row)"
+                        >
+                          <ng-preExpense
+                            *ngIf="
+                              row.editing == undefined || row.editing == false
+                            "
+                          >
+                            <div id="quantity">{{ row.quantity }}</div>
+                          </ng-preExpense>
+
+                          <ng-preExpense *ngIf="row.editing == true">
+                            <input
+                              matInput
+                              [(ngModel)]="row.quantity"
+                              id="ctn"
+                              type="number"
+                              tabindex="13"
+                              (keyup.enter)="onEnter(row)"
+                              placeholder="Quantity"
+                              [ngModelOptions]="{ standalone: true }"
+                              class="no-spinner text-center"
+                            />
+                          </ng-preExpense>
+                        </td>
+                        <td
+                          (dblclick)="onEditEven(row)"
+                          (click)="onCellClick(row)"
+                        >
+                          <ng-preExpense
+                            *ngIf="
+                              row.editing == undefined || row.editing == false
+                            "
+                          >
+                            <div class="numAmount">
+                              <span>$</span>
+                              <span>
+                                {{ row.Cost | number }}
+                              </span>
+                            </div>
+                          </ng-preExpense>
+
+                          <ng-preExpense *ngIf="row.editing == true">
+                            <input
+                              (keyup)="checkService()"
+                              matInput
+                              type="number"
+                              [(ngModel)]="row.Cost"
+                              id="ctn"
+                              tabindex="14"
+                              (keyup.enter)="onEnter(row)"
+                              placeholder="Cost"
+                              [ngModelOptions]="{ standalone: true }"
+                              class="no-spinner"
+                            />
+                          </ng-preExpense>
+                        </td>
+                        <td
+                          (dblclick)="onEditEven(row)"
+                          (click)="onCellClick(row)"
+                        >
+                          <ng-preExpense
+                            *ngIf="
+                              row.editing == undefined || row.editing == false
+                            "
+                          >
+                            <div class="numAmount">
+                              <span>$</span>
+                              <span>
+                                {{ row.secondCost | number }}
+                              </span>
+                            </div>
+                          </ng-preExpense>
+
+                          <ng-preExpense *ngIf="row.editing == true">
+                            <input
+                              (keyup)="checkService()"
+                              matInput
+                              type="number"
+                              [(ngModel)]="row.secondCost"
+                              id="ctn"
+                              tabindex="14"
+                              (keyup.enter)="onEnter(row)"
+                              placeholder="Second cost"
+                              [ngModelOptions]="{ standalone: true }"
+                              class="no-spinner"
+                            />
+                          </ng-preExpense>
+                        </td>
+                        <td
+                          (dblclick)="onEditEven(row)"
+                          (click)="onCellClick(row)"
+                        >
+                          <ng-preExpense
+                            *ngIf="
+                              row.editing == undefined || row.editing == false
+                            "
+                          >
+                            <div class="numAmount">
+                              <span>$</span>
+                              <span>
+                                {{ row.Cost * row.quantity | number }}
+                              </span>
+                            </div>
+                          </ng-preExpense>
+
+                          <ng-preExpense *ngIf="row.editing == true">
+                            <input
+                              matInput
+                              type="number"
+                              [(ngModel)]="row.Cost * row.quantity"
+                              id="ctn"
+                              tabindex="15"
+                              (keyup.enter)="onEnter(row)"
+                              placeholder="Total amount"
+                              [ngModelOptions]="{ standalone: true }"
+                              [readonly]="true"
+                            />
+                          </ng-preExpense>
+                        </td>
+
+                        <td
+                          (dblclick)="onEditEven(row)"
+                          (click)="onCellClick(row)"
+                        >
+                          <mat-checkbox
+                            matTooltip="Flexible Item"
+                            class="flexible"
+                            [(ngModel)]="row.isFlexible"
+                            (keyup.enter)="onEnter(row)"
+                            [ngModelOptions]="{ standalone: true }"
+                            tabindex="16"
+                          ></mat-checkbox>
+                        </td>
+                        <td
+                          (dblclick)="onEditEven(row)"
+                          (click)="onCellClick(row)"
+                        >
+                          <mat-checkbox
+                            matTooltip="Second Cost Item"
+                            class="flexible"
+                            [(ngModel)]="row.isSecondCost"
+                            (keyup.enter)="onEnter(row)"
+                            [ngModelOptions]="{ standalone: true }"
+                            tabindex="17"
+                          ></mat-checkbox>
+                        </td>
+
+                        <td class="text-center">
+                          <ng-container
+                            class="d-flex justify-content-center"
+                            *ngIf="row.editing"
+                          >
+                            <button
+                              matTooltip="Save"
+                              mat-raised-button
+                              type="button"
+                              (click)="onEnter(row)"
+                              mat-raised-button
+                              type="button"
+                              class="btn btn-primary btn-round btn-sm p-1 m-0"
+                            >
+                              <i class="material-icons">save</i>
+                            </button>
+                            <button
+                              mat-raised-button
+                              type="button"
+                              mat-raised-button
+                              type="button"
+                              class="btn btn-primary btn-sm p-1 m-0 ml-2 invisible-button"
+                            >
+                              <i class="material-icons">save</i>
+                            </button>
+                          </ng-container>
+
+                          <ng-container
+                            class="d-flex justify-content-center"
+                            *ngIf="!row.editing"
+                          >
+                            <button
+                              matTooltip="Edit"
+                              mat-raised-button
+                              type="button"
+                              mat-raised-button
+                              type="button"
+                              (click)="onEditEven(row)"
+                              class="btn btn-success btn-round btn-sm p-1 m-0"
+                            >
+                              <i class="material-icons">edit</i>
+                            </button>
+                            <button
+                              matTooltip="Delete"
+                              mat-raised-button
+                              type="button"
+                              (click)="onClick_deleteService(row)"
+                              mat-raised-button
+                              class="btn btn-danger btn-round btn-sm p-1 m-0 ml-2"
+                            >
+                              <i class="material-icons">delete</i>
+                            </button>
+                          </ng-container>
+
+                          <!-- <button
+                            matTooltip="Delete"
+                            mat-raised-button
+                            type="button"
+                            (click)="onClick_deleteexpense(row)"
+                            class="btn btn-danger btn-round btn-sm p-1 ml-1"
+                            id="onAction"
+                          >
+                            <i class="material-icons">delete</i>
+                          </button> -->
+                        </td>
+                      </tr>
+                    </tbody>
+                    <tfoot style="width: auto">
+                      <tr class="table-primary" style="border: none !important">
+                        <td class="no_color_no_border"></td>
+                        <td class="no_color_no_border"></td>
+                        <td class="no_color_no_border"></td>
+                        <td class="no_color_no_border"></td>
+                        <td class="no_color_no_border"></td>
+                        <td class="no_color_no_border"></td>
+                        <td id="amount">Total Amount:</td>
+                        <td class="totalAmount" id="total">
+                          <div class="numAmount">
+                            <span>$ </span>
+                            <span> {{ totalExpense | number }}</span>
+                          </div>
+                        </td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div class="row mt-3">
+          <div class="col-md-6">
+            <div class="ml-4">
+              <h5 class="tempOption">Turn template show or hide</h5>
+              <div class="col-md-8 d-flex justify-content-between">
+                <p>Customer</p>
+
+                <div style="width: 40%">
+                  <mat-card-content>
+                    <section class="example-section">
+                      <mat-slide-toggle
+                        class="example-margin"
+                        [color]="color"
+                        [(ngModel)]="extemplate.isCustomer"
+                      >
+                        {{ extemplate.isCustomer ? "hide" : "show" }}
+                      </mat-slide-toggle>
+                    </section>
+                  </mat-card-content>
+                </div>
+              </div>
+              <div class="col-md-8 d-flex justify-content-between">
+                <p>Shipper</p>
+                <div style="width: 40%">
+                  <mat-card-content>
+                    <section class="example-section">
+                      <mat-slide-toggle
+                        class="example-margin"
+                        [color]="color"
+                        [(ngModel)]="extemplate.isShipper"
+                      >
+                        {{ extemplate.isShipper ? "hide" : "show" }}
+                      </mat-slide-toggle>
+                    </section>
+                  </mat-card-content>
+                </div>
+              </div>
+              <div class="col-md-8 d-flex justify-content-between">
+                <p>Clearance Date</p>
+                <div style="width: 40%">
+                  <mat-card-content>
+                    <section class="example-section">
+                      <mat-slide-toggle
+                        class="example-margin"
+                        [color]="color"
+                        [(ngModel)]="extemplate.isClearance"
+                      >
+                        {{ extemplate.isClearance ? "hide" : "show" }}
+                      </mat-slide-toggle>
+                    </section>
+                  </mat-card-content>
+                </div>
+              </div>
+              <div class="col-md-8 d-flex justify-content-between">
+                <p>Commodity</p>
+                <div style="width: 40%">
+                  <mat-card-content>
+                    <section class="example-section">
+                      <mat-slide-toggle
+                        class="example-margin"
+                        [color]="color"
+                        [(ngModel)]="extemplate.isCommodity"
+                      >
+                        {{ extemplate.isCommodity ? "show" : "hide" }}
+                      </mat-slide-toggle>
+                    </section>
+                  </mat-card-content>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="col-md-8 d-flex justify-content-between">
+              <p>Special Template</p>
+              <div style="width: 40%">
+                <mat-card-content>
+                  <section class="example-section">
+                    <mat-slide-toggle
+                      class="example-margin"
+                      [color]="color"
+                      [(ngModel)]="extemplate.isSpecialtemp"
+                    >
+                      {{ extemplate.isSpecialtemp }}
+                    </mat-slide-toggle>
+                  </section>
+                </mat-card-content>
+              </div>
+            </div>
+            <div class="col-md-8 d-flex justify-content-between">
+              <p>Save Zero Number</p>
+              <div style="width: 40%">
+                <mat-card-content>
+                  <section class="example-section">
+                    <mat-slide-toggle
+                      class="example-margin"
+                      [color]="color"
+                      [(ngModel)]="extemplate.isSaveZeronum"
+                    >
+                      {{ extemplate.isSaveZeronum }}
+                    </mat-slide-toggle>
+                  </section>
+                </mat-card-content>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row mt-2">
+          <div class="col-md-6">
+            <button
+              (click)="onClickPrint()"
+              mat-stroked-button
+              color="primary"
+              matTooltip="Print Page"
+            >
+              <mat-icon class="action-icon">print</mat-icon>
+              Print
+            </button>
+          </div>
+
+          <div class="col-md-6 d-flex justify-content-end">
+            <button
+              mat-raised-button
+              color="primary"
+              type="button"
+              (click)="onClick_save()"
+              [hidden]="!permission.isAdd"
+            >
+              Save
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

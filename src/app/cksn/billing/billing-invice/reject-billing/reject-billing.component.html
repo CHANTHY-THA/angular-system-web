@@ -1,0 +1,195 @@
+<div class="main-content p-0 m-0" [hidden]="!permission.isView">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-md-12">
+        <div class="card m-0">
+          <mat-progress-bar
+            [hidden]="!inviableLoading"
+            mode="indeterminate"
+          ></mat-progress-bar>
+          <div class="card-body">
+            <div class="text-header">
+              <div class="myHeader">
+                <h4 class="subHeaderTitle">Request Reject Billing</h4>
+
+                <button
+                  matTooltip="Close form"
+                  type="button"
+                  class="close square-btn"
+                  data-dismiss="modal"
+                  routerLink="/billing-summary"
+                >
+                  <i class="material-icons">clear</i>
+                </button>
+              </div>
+
+              <form class="mt-2">
+                <div class="row">
+                  <div class="col-md-6">
+                    <div class="row">
+                      <div class="col-md-6 title-container">
+                        <span class="main-text">Invoice Number</span>
+                        <h3 class="sub-text">
+                          {{
+                            billingRequest.invoiceNumber
+                              ? billingRequest.invoiceNumber
+                              : "N/A"
+                          }}
+                        </h3>
+                      </div>
+                      <div class="col-md-6 title-container">
+                        <span class="main-text">CKSNFile Number</span>
+                        <h3 class="sub-text">
+                          {{ billingRequest.CKSNFile }}
+                        </h3>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="row mt-3">
+                  <div class="col-md-6">
+                    <mat-form-field appearance="outline">
+                      <mat-label>Send To Email</mat-label>
+                      <mat-chip-list
+                        #ToChipList
+                        aria-label="To email input"
+                        [formControl]="toEmailControl"
+                        required
+                      >
+                        <mat-chip
+                          *ngFor="let email of ToEmailList"
+                          [selectable]="true"
+                          [removable]="true"
+                          (removed)="removeToEmail(email)"
+                        >
+                          {{ email }}
+                          <button matChipRemove>
+                            <mat-icon>cancel</mat-icon>
+                          </button>
+                        </mat-chip>
+
+                        <input
+                          placeholder="Enter or select email..."
+                          [matChipInputFor]="ToChipList"
+                          [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+                          [matChipInputAddOnBlur]="false"
+                          [matAutocomplete]="autoTo"
+                          (matChipInputTokenEnd)="addToEmail($event)"
+                          [formControl]="toEmailInputControl"
+                        />
+                      </mat-chip-list>
+
+                      <mat-error *ngIf="toEmailControl.hasError('required')">
+                        At least one email is required.
+                      </mat-error>
+                    </mat-form-field>
+
+                    <mat-autocomplete
+                      #autoTo="matAutocomplete"
+                      (optionSelected)="selectToEmail($event.option.value)"
+                    >
+                      <mat-option
+                        *ngFor="let email of filteredToEmailList"
+                        [value]="email"
+                      >
+                        {{ email }}
+                      </mat-option>
+                    </mat-autocomplete>
+                  </div>
+                  <div class="col-md-6">
+                    <mat-form-field appearance="outline">
+                      <mat-label>Cc email(optional)</mat-label>
+                      <mat-chip-list #CCchipList aria-label="Cc email input">
+                        <mat-chip
+                          *ngFor="let email of CCEmailList"
+                          [removable]="true"
+                          (removed)="removeCCEmail(email)"
+                        >
+                          {{ email }}
+                          <button matChipRemove>
+                            <mat-icon>cancel</mat-icon>
+                          </button>
+                        </mat-chip>
+
+                        <input
+                          placeholder="Enter cc email address..."
+                          [matChipInputFor]="CCchipList"
+                          [matChipInputSeparatorKeyCodes]="separatorKeysCodes"
+                          [matChipInputAddOnBlur]="false"
+                          [matAutocomplete]="autoCc"
+                          (matChipInputTokenEnd)="addCCEmail($event)"
+                          [formControl]="ccEmailInputControl"
+                        />
+                      </mat-chip-list>
+                    </mat-form-field>
+
+                    <mat-autocomplete
+                      #autoCc="matAutocomplete"
+                      (optionSelected)="selectCcEmail($event.option.value)"
+                    >
+                      <mat-option
+                        *ngFor="let email of filteredCcEmailList"
+                        [value]="email"
+                      >
+                        {{ email }}
+                      </mat-option>
+                    </mat-autocomplete>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-md-6">
+                    <mat-form-field appearance="outline">
+                      <mat-label>Message</mat-label>
+                      <textarea
+                        matInput
+                        [formControl]="messageControl"
+                        [(ngModel)]="message"
+                        placeholder="Enter the message..."
+                        name="message"
+                        required
+                      ></textarea>
+
+                      <mat-error *ngIf="messageControl.hasError('required')">
+                        Message is required.
+                      </mat-error>
+                    </mat-form-field>
+                  </div>
+                  <div class="col-md-6"></div>
+                </div>
+
+                <div class="row">
+                  <div class="col-md-6"></div>
+                  <div class="col-md-6 d-flex justify-content-end">
+                    <button
+                      mat-raised-button
+                      color="primary"
+                      (click)="sendMail()"
+                      [disabled]="ToEmailList.length <= 0 || !message"
+                      *ngIf="!inviableLoading"
+                    >
+                      Send
+                    </button>
+                    <button
+                      mat-raised-button
+                      *ngIf="inviableLoading"
+                      color="primary"
+                      disabled
+                    >
+                      <span
+                        class="spinner-border spinner-border-sm"
+                        role="status"
+                        aria-hidden="true"
+                      ></span>
+                      Sending...
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

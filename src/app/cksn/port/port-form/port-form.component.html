@@ -1,0 +1,190 @@
+<div class="main-content p-0 m-0" [hidden]="!permission.isView">
+  <div class="container-fluid">
+    <form [formGroup]="portForm" (keydown.enter)="$event.preventDefault()">
+      <div class="card m-0">
+        <div class="card-body">
+          <div class="cardHeader">
+            <div class="d-flex justify-content-start">
+              <h4 class="subHeaderTitle">Port Form</h4>
+              <!-- <div style="margin-top: -10px">
+                <button
+                  mat-icon-button
+                  [matMenuTriggerFor]="menu"
+                  aria-label="icon-button with a menu"
+                >
+                  <mat-icon>more_vert</mat-icon>
+                </button>
+                <mat-menu #menu="matMenu">
+                  <button
+                    [disabled]="!permission.isAdd"
+                    (click)="onSave()"
+                    mat-menu-item
+                  >
+                    <span>Save</span>
+                  </button>
+                </mat-menu>
+              </div> -->
+            </div>
+
+            <div>
+              <button
+                matTooltip="Close port form"
+                type="button"
+                class="close"
+                routerLink="/port"
+              >
+                <i class="material-icons">clear</i>
+              </button>
+            </div>
+          </div>
+
+          <div class="m-2">
+            <div class="row" [hidden]="true">
+              <div class="col-sm-6">
+                <mat-form-field>
+                  <input matInput placeholder="ID" formControlName="ID" />
+                </mat-form-field>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm-6">
+                <!-- <mat-form-field>
+                    <input matInput required placeholder="Country"
+                      formControlName="country">
+                  </mat-form-field> -->
+                <mat-form-field>
+                  <input
+                    type="text"
+                    formControlName="country"
+                    placeholder="Country"
+                    matInput
+                    [matAutocomplete]="autoCountry"
+                  />
+                  <mat-autocomplete
+                    #autoCountry="matAutocomplete"
+                    [displayWith]="displayCountry"
+                    (optionSelected)="onSelectionCountryChanged($event)"
+                  >
+                    <mat-option
+                      *ngFor="let country of filteredCountry | async"
+                      [value]="country"
+                    >
+                      {{ country.description }}
+                    </mat-option>
+                  </mat-autocomplete>
+                </mat-form-field>
+              </div>
+              <div class="col-sm-6">
+                <mat-form-field>
+                  <input
+                    matInput
+                    placeholder="Port"
+                    formControlName="port"
+                    [(ngModel)]="port.port"
+                    (ngModelChange)="
+                      port.port =
+                        port.port != undefined ? $event.toUpperCase() : ''
+                    "
+                  />
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-sm-6">
+                <mat-form-field>
+                  <input
+                    matInput
+                    placeholder="Code"
+                    formControlName="code"
+                    [(ngModel)]="port.code"
+                    (ngModelChange)="
+                      port.code =
+                        port.code != undefined ? $event.toUpperCase() : ''
+                    "
+                  />
+                </mat-form-field>
+              </div>
+              <div class="col-sm-6">
+                <mat-form-field>
+                  <input
+                    matInput
+                    placeholder="LatLng"
+                    formControlName="latlong"
+                  />
+                </mat-form-field>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm-6">
+                <mat-form-field class="example-full-width">
+                  <input
+                    matInput
+                    placeholder="Telephone"
+                    formControlName="telephone"
+                  />
+                </mat-form-field>
+              </div>
+              <div class="col-sm-6">
+                <mat-form-field>
+                  <input matInput placeholder="Web" formControlName="web" />
+                </mat-form-field>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-sm-6" [hidden]="true">
+                <mat-form-field>
+                  <input
+                    matInput
+                    placeholder="Port Type"
+                    formControlName="portType"
+                  />
+                </mat-form-field>
+              </div>
+              <div class="col-sm-6" [hidden]="true">
+                <mat-form-field>
+                  <input
+                    matInput
+                    placeholder="Create Date"
+                    formControlName="createDate"
+                  />
+                </mat-form-field>
+              </div>
+              <div class="col-sm-6" [hidden]="true">
+                <mat-form-field>
+                  <input
+                    matInput
+                    placeholder="isActive"
+                    formControlName="isActive"
+                  />
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-sm-12 d-flex justify-content-end">
+                <button
+                  mat-raised-button
+                  class="btn btn-default btn-sm mr-4"
+                  routerLink="/port"
+                  mat-stroked-button
+                >
+                  Cancel
+                </button>
+
+                <button
+                  mat-raised-button
+                  class="btn btn-primary btn-sm"
+                  [disabled]="!permission.isAdd"
+                  (click)="onSave()"
+                >
+                  Save
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

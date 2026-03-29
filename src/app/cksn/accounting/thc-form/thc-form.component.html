@@ -1,0 +1,1035 @@
+<div class="main-content p-0 m-0" [hidden]="!permission.isView">
+  <div class="container-fluid">
+    <div class="card m-0">
+      <mat-progress-bar
+        [hidden]="!isSaving"
+        mode="indeterminate"
+      ></mat-progress-bar>
+      <div class="card-body">
+        <div class="myHeader card-header">
+          <h4 class="subHeaderTitle">Carrier Request form</h4>
+          <button
+            matTooltip="Close form"
+            type="button"
+            class="close square-btn"
+            routerLink="/thc-request"
+          >
+            <i class="material-icons">clear</i>
+          </button>
+        </div>
+
+        <div class="row">
+          <div class="col-md-2"></div>
+          <div class="col-md-8">
+            <textarea
+              matInput
+              class="title"
+              [(ngModel)]="thcRequest.title"
+              cdkTextareaAutosize
+              #autosize="cdkTextareaAutosize"
+              cdkAutosizeMinRows="1"
+              cdkAutosizeMaxRows="4"
+              placeholder="Title"
+            ></textarea>
+          </div>
+          <div class="col-md-2"></div>
+        </div>
+
+        <div class="row mt-2">
+          <div class="col">
+            <div class="tblThcRequest">
+              <form [formGroup]="thcDetailForm">
+                <div class="row">
+                  <div class="col-md-5">
+                    <p>
+                      Date Request:
+                      <span class="color_primary">{{
+                        thcRequest.datRequest | date: "dd-MMM-yyyy"
+                      }}</span>
+                    </p>
+                    <p>
+                      Customer:
+                      <span class="color_primary">{{ customer }}</span>
+                    </p>
+                    <p>
+                      Consignee:
+                      <span class="color_primary">{{ consignee }}</span>
+                    </p>
+                    <p>
+                      Shipper: <span class="color_primary">{{ shipper }}</span>
+                    </p>
+                    <p>
+                      Staff name:
+                      <span class="color_primary">{{ userName }}</span>
+                    </p>
+                    <p>
+                      Containers:
+                      <span class="color_primary">{{ containerLength }}</span>
+                    </p>
+                  </div>
+
+                  <div class="col-md-4">
+                    <p>
+                      Carrier: <span class="color_primary">{{ carrier }}</span>
+                    </p>
+                    <p>
+                      POL: <span class="color_primary">{{ portPol }}</span>
+                    </p>
+                    <p>
+                      POD: <span class="color_primary">{{ portPod }}</span>
+                    </p>
+                    <p>
+                      Shipping Mode:
+                      <span class="color_primary">{{ shippingMode }}</span>
+                    </p>
+                    <p>
+                      Department:
+                      <span class="color_primary">{{ department }}</span>
+                    </p>
+                  </div>
+                  <div class="col-md-3 cksnForm">
+                    <mat-form-field appearance="">
+                      <mat-label>File#</mat-label>
+                      <input
+                        class="cksnfile no_border color_primary"
+                        type="text"
+                        placeholder="File"
+                        aria-label="cksnfile"
+                        matInput
+                        required
+                        [matAutocomplete]="autoCKfile"
+                        formControlName="CKSNFile"
+                        tabindex="1"
+                        (keyup.enter)="onSearchfile()"
+                        [(ngModel)]="criterial"
+                      />
+
+                      <button
+                        id="iconBtn"
+                        matTooltip="Find CKSNFile"
+                        type="button"
+                        aria-label="search"
+                        mat-icon-button
+                        matSuffix
+                        mat-button
+                        (click)="onSearchfile()"
+                        [disabled]="!criterial"
+                      >
+                        <mat-icon>search</mat-icon>
+                      </button>
+
+                      <mat-autocomplete
+                        #autoCKfile="matAutocomplete"
+                        [displayWith]="displayFnCKSNfile"
+                        (optionSelected)="onSelectionCKSNfileChanged($event)"
+                      >
+                        <mat-option
+                          *ngFor="let ck of filtercksnfile | async"
+                          [value]="ck"
+                        >
+                          {{ ck.CKSNFile }}
+                        </mat-option>
+                      </mat-autocomplete>
+                    </mat-form-field>
+
+                    <p *ngIf="mode_type == 'Import'">
+                      MBL: <span class="color_primary">{{ mbl }}</span>
+                    </p>
+                    <div *ngIf="mode_type == 'Export'">
+                      <div *ngIf="checkShippingMode">
+                        <p>
+                          MBL: <span class="color_primary">{{ mbl }}</span>
+                        </p>
+                        <p>
+                          HBL: <span class="color_primary">{{ hbl }}</span>
+                        </p>
+                      </div>
+                      <p *ngIf="!checkShippingMode">
+                        Booking No:
+                        <span class="color_primary">{{ bookingNumber }}</span>
+                      </p>
+                    </div>
+
+                    <p>
+                      Commodity:
+                      <span class="color_primary">{{ commodity }}</span>
+                    </p>
+                    <p>
+                      ETD POL: <span class="color_primary">{{ etdPOL }}</span>
+                    </p>
+                    <p>
+                      ETA POD: <span class="color_primary">{{ etaPOD }}</span>
+                    </p>
+                  </div>
+                </div>
+
+                <!-- THC Request Table -->
+                <div class="table-responsive mt-2">
+                  <table class="table table-striped">
+                    <thead class="thead-dark">
+                      <tr>
+                        <th style="width: 3%" class="text-center">No</th>
+                        <th style="width: 40%">Description</th>
+                        <th class="text-center" style="width: 10%">Quality</th>
+                        <th style="width: 20%">Cost</th>
+                        <th style="width: 20%">Amount</th>
+                        <th class="text-center" style="width: 7%">Actions</th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      <tr class="input-row">
+                        <td class="text_center"></td>
+                        <td>
+                          <input
+                            required
+                            type="text"
+                            (keyup.enter)="onClick_AddCarrier()"
+                            placeholder="Description"
+                            formControlName="serviceItem"
+                            matInput
+                            [matAutocomplete]="autoThcRequest"
+                            tabindex="2"
+                          />
+                          <mat-autocomplete
+                            #autoThcRequest="matAutocomplete"
+                            [displayWith]="displayFnCarrierThc"
+                          >
+                            <mat-option
+                              *ngFor="
+                                let thcService of filterCarrierThc | async
+                              "
+                              [value]="thcService"
+                            >
+                              {{ thcService.serviceName }}
+                            </mat-option>
+                          </mat-autocomplete>
+                        </td>
+
+                        <td class="text_center">
+                          <input
+                            (keyup.enter)="onClick_AddCarrier()"
+                            (keyup)="checkCarrierTotalAmount()"
+                            matInput
+                            type="number"
+                            tabindex="3"
+                            formControlName="quantity"
+                            placeholder="Quantity"
+                            class="no-spinner"
+                          />
+                        </td>
+
+                        <td>
+                          <input
+                            (keyup.enter)="onClick_AddCarrier()"
+                            (keyup)="checkCarrierTotalAmount()"
+                            matInput
+                            type="number"
+                            tabindex="4"
+                            formControlName="amount"
+                            placeholder="Amount"
+                            class="no-spinner"
+                          />
+                        </td>
+
+                        <td>
+                          <div class="numAmount">
+                            <div>$</div>
+                            <div>
+                              {{ totalAmount | number }}
+                            </div>
+                          </div>
+                        </td>
+
+                        <td class="text_center action">
+                          <button
+                            mat-raised-button
+                            type="button"
+                            id="onAction"
+                            tabindex="6"
+                            (click)="onClick_AddCarrier()"
+                            class="btn btn-success btn-round btn-sm p-1 m-0"
+                          >
+                            <i class="material-icons">add</i>
+                          </button>
+                        </td>
+                      </tr>
+
+                      <!-- =======================Loop to display thc carrier lists================ -->
+                      <tr
+                        id="rowThcRequest"
+                        *ngFor="
+                          let row of this.thcRequest.thcRequestcarrier;
+                          let i = index
+                        "
+                      >
+                        <td class="text_center">{{ i + 1 }}</td>
+                        <td
+                          style="width: 30%"
+                          (dblclick)="onEditCarrierEven(row)"
+                          (click)="onClickCarrier(row)"
+                        >
+                          <ng-thcrequest
+                            *ngIf="
+                              row.editing == undefined || row.editing == false
+                            "
+                          >
+                            {{
+                              row.serviceItem
+                                ? row.serviceItem?.serviceName
+                                : row.description?.value
+                            }}
+                          </ng-thcrequest>
+
+                          <ng-thcrequest *ngIf="row.editing == true">
+                            <input
+                              (keyup)="checkCarrierTotalAmount()"
+                              (keyup.enter)="onCarrierEnter(row)"
+                              type="text"
+                              placeholder="Description"
+                              formControlName="editServiceItem"
+                              [(ngModel)]="row.serviceItem"
+                              matInput
+                              tabindex="7"
+                              [matAutocomplete]="autoThcRequest"
+                            />
+                            <mat-autocomplete
+                              #autoThcRequest="matAutocomplete"
+                              [displayWith]="displayFnCarrierThc"
+                              (optionSelected)="
+                                onSelectionCarrierChanged($event, row)
+                              "
+                            >
+                              <mat-option
+                                *ngFor="
+                                  let thcService of filterCarrierThc | async
+                                "
+                                [value]="thcService"
+                              >
+                                {{ thcService.serviceName }}
+                              </mat-option>
+                            </mat-autocomplete>
+                          </ng-thcrequest>
+                        </td>
+
+                        <td
+                          (dblclick)="onEditCarrierEven(row)"
+                          (click)="onClickCarrier(row)"
+                          class="text_center"
+                        >
+                          <ng-thcrequest
+                            *ngIf="
+                              row.editing == undefined || row.editing == false
+                            "
+                          >
+                            <div>{{ row.quantity }}</div>
+                          </ng-thcrequest>
+
+                          <ng-thcrequest *ngIf="row.editing == true">
+                            <input
+                              matInput
+                              type="number"
+                              [(ngModel)]="row.quantity"
+                              tabindex="8"
+                              (keyup.enter)="onCarrierEnter(row)"
+                              placeholder="Quantity"
+                              [ngModelOptions]="{ standalone: true }"
+                              class="no-spinner text-center"
+                            />
+                          </ng-thcrequest>
+                        </td>
+
+                        <td
+                          (dblclick)="onEditCarrierEven(row)"
+                          (click)="onClickCarrier(row)"
+                        >
+                          <ng-preExpense
+                            *ngIf="
+                              row.editing == undefined || row.editing == false
+                            "
+                          >
+                            <div class="numAmount">
+                              <div>$</div>
+                              <div>
+                                {{ row.amount | number }}
+                              </div>
+                            </div>
+                          </ng-preExpense>
+
+                          <ng-preExpense *ngIf="row.editing == true">
+                            <input
+                              matInput
+                              type="number"
+                              [(ngModel)]="row.amount"
+                              class="no-spinner"
+                              tabindex="9"
+                              (keyup.enter)="onCarrierEnter(row)"
+                              placeholder="Amount"
+                              [ngModelOptions]="{ standalone: true }"
+                            />
+                          </ng-preExpense>
+                        </td>
+                        <td
+                          (dblclick)="onEditCarrierEven(row)"
+                          (click)="onClickCarrier(row)"
+                        >
+                          <ng-preExpense>
+                            <div class="numAmount">
+                              <div>$</div>
+                              <div>
+                                {{ row.quantity * row.amount | number }}
+                              </div>
+                            </div>
+                          </ng-preExpense>
+                        </td>
+
+                        <td class="text_center action">
+                          <button
+                            *ngIf="!row.editing"
+                            matTooltip="Edit"
+                            mat-raised-button
+                            type="button"
+                            mat-raised-button
+                            (click)="onEditCarrierEven(row)"
+                            class="btn btn-success btn-round btn-sm p-1 m-0"
+                          >
+                            <i class="material-icons">edit</i>
+                          </button>
+
+                          <button
+                            *ngIf="row.editing"
+                            matTooltip="Save"
+                            mat-raised-button
+                            type="button"
+                            (click)="onCarrierEnter(row)"
+                            mat-raised-button
+                            class="btn btn-primary btn-round btn-sm p-1 m-0"
+                          >
+                            <i class="material-icons">save</i>
+                          </button>
+
+                          <button
+                            matTooltip="Delete carrier"
+                            mat-raised-button
+                            type="button"
+                            (click)="onClick_deleteCarrer(row)"
+                            mat-raised-button
+                            class="btn btn-danger btn-round btn-sm p-1 m-0 ml-2"
+                          >
+                            <i class="material-icons">delete</i>
+                          </button>
+                        </td>
+                      </tr>
+                    </tbody>
+                    <tfoot style="width: auto">
+                      <tr class="table-primary" style="border: none !important">
+                        <td class="no_color no_border"></td>
+                        <td class="no_color no_border"></td>
+                        <td class="no_color no_border"></td>
+                        <td class="no_color font_bold text_end">Total:</td>
+                        <td class="no_color font_bold">
+                          <div class="numAmount">
+                            <div>$</div>
+                            <div>{{ totalCarrThcAmount | number }}</div>
+                          </div>
+                        </td>
+                        <td class="no_color no_border action"></td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+
+                <div class="table-responsive mt-4">
+                  <table class="table table-striped">
+                    <thead class="thead-dark">
+                      <tr>
+                        <th style="width: 3%" class="text-center">No</th>
+                        <th style="width: 40%">Description</th>
+                        <th style="width: 10%" class="text-center">Quality</th>
+                        <th style="width: 15%" class="text-center">Size</th>
+                        <th style="width: 10%">Cost</th>
+                        <th style="width: 15%">Amount</th>
+                        <th style="width: 7%" class="text-center">Actions</th>
+                      </tr>
+                    </thead>
+                    <!-- =======================Loop to display the container lists================ -->
+                    <tbody>
+                      <tr
+                        id="rowThcRequest"
+                        *ngFor="
+                          let row of thcRequest.thcRequestcontainer;
+                          let i = index
+                        "
+                      >
+                        <td class="text_center">
+                          {{ i + 1 }}
+                        </td>
+                        <td
+                          (dblclick)="onEditEven(row)"
+                          (click)="onCellClick(row)"
+                        >
+                          Deposit Container
+                        </td>
+                        <td
+                          class="text_center"
+                          (dblclick)="onEditEven(row)"
+                          (click)="onCellClick(row)"
+                        >
+                          <ng-thcrequest
+                            *ngIf="
+                              row.editing == undefined || row.editing == false
+                            "
+                          >
+                            <div>{{ row.quantity }}</div>
+                          </ng-thcrequest>
+
+                          <ng-thcrequest *ngIf="row.editing == true">
+                            <input
+                              matInput
+                              type="number"
+                              [(ngModel)]="row.quantity"
+                              (keyup.enter)="onEnter(row)"
+                              placeholder="Quantity"
+                              class="no-spinner"
+                              [ngModelOptions]="{ standalone: true }"
+                            />
+                          </ng-thcrequest>
+                        </td>
+                        <td
+                          class="text_center"
+                          (dblclick)="onEditEven(row)"
+                          (click)="onCellClick(row)"
+                        >
+                          {{ row.containerSize }}
+                        </td>
+
+                        <td
+                          (dblclick)="onEditEven(row)"
+                          (click)="onCellClick(row)"
+                        >
+                          <ng-preExpense
+                            *ngIf="
+                              row.editing == undefined || row.editing == false
+                            "
+                          >
+                            <div class="numAmount">
+                              <div>$</div>
+                              <div>{{ row.amount | number }}</div>
+                            </div>
+                          </ng-preExpense>
+
+                          <ng-preExpense *ngIf="row.editing == true">
+                            <input
+                              matInput
+                              type="number"
+                              [(ngModel)]="row.amount"
+                              class="cost no-spinner"
+                              tabindex="10"
+                              (keyup.enter)="onEnter(row)"
+                              placeholder="Amount"
+                              [ngModelOptions]="{ standalone: true }"
+                            />
+                          </ng-preExpense>
+                        </td>
+
+                        <td
+                          (dblclick)="onEditEven(row)"
+                          (click)="onCellClick(row)"
+                        >
+                          <ng-preExpense>
+                            <div class="numAmount">
+                              <div>$</div>
+                              <div>
+                                {{ row.quantity * row.amount | number }}
+                              </div>
+                            </div>
+                          </ng-preExpense>
+                        </td>
+
+                        <td class="text_center">
+                          <button
+                            *ngIf="!row.editing"
+                            matTooltip="Edit"
+                            mat-raised-button
+                            type="button"
+                            mat-raised-button
+                            type="button"
+                            (click)="onEditEven(row)"
+                            class="btn btn-success btn-round btn-sm p-1 m-0"
+                          >
+                            <i class="material-icons">edit</i>
+                          </button>
+
+                          <button
+                            *ngIf="row.editing"
+                            matTooltip="Save"
+                            mat-raised-button
+                            type="button"
+                            (click)="onEnter(row)"
+                            mat-raised-button
+                            type="button"
+                            class="btn btn-primary btn-round btn-sm p-1 m-0"
+                          >
+                            <i class="material-icons">save</i>
+                          </button>
+                        </td>
+                      </tr>
+                    </tbody>
+
+                    <tfoot style="width: auto">
+                      <tr class="table-primary" style="border: none !important">
+                        <td class="no_color no_border"></td>
+                        <td class="no_color no_border"></td>
+                        <td class="no_color no_border"></td>
+                        <td class="no_color no_border"></td>
+                        <td class="no_color font_bold text_end">Total:</td>
+                        <td class="no_color font_bold">
+                          <div class="numAmount">
+                            <div>$</div>
+                            <div>{{ totalThcAmount | number }}</div>
+                          </div>
+                        </td>
+                        <td class="no_color no_border"></td>
+                      </tr>
+                      <tr class="table-primary" style="border: none !important">
+                        <td class="no_color no_border"></td>
+                        <td class="no_color no_border"></td>
+                        <td class="no_color no_border"></td>
+                        <td class="no_color no_border"></td>
+                        <td class="no_color text_end font_bold">
+                          Grand Total:
+                        </td>
+                        <td class="font_bold">
+                          <div class="numAmount">
+                            <div>$</div>
+                            <div>{{ grandTotalAmount | number }}</div>
+                          </div>
+                        </td>
+                        <td class="no_color no_border"></td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+              </form>
+
+              <div class="row mb-1">
+                <div class="col-md-6">
+                  <mat-form-field appearance="outline">
+                    <mat-label>Remark</mat-label>
+                    <textarea
+                      matInput
+                      [(ngModel)]="thcRequest.remark"
+                      placeholder="Remark"
+                    ></textarea>
+                  </mat-form-field>
+                </div>
+
+                <div class="col-md-4">
+                  <!-- <div class="row mt-3">
+                    <div class="col-md-6">
+                      <mat-checkbox
+                        class="check-box mt-2"
+                        [(ngModel)]="thcRequest.isLinkPaymentVoucher"
+                        matTooltip="Link Payment Voucher"
+                        >Link Payment Voucher</mat-checkbox
+                      >
+                    </div>
+
+                    <div class="col-md-6">
+                      <mat-form-field>
+                        <mat-label>Payment Voucher Type</mat-label>
+                        <mat-select [(ngModel)]="voucherType">
+                          <mat-option
+                            *ngFor="let voucherType of voucherTypeList"
+                            [value]="voucherType"
+                          >
+                            {{ voucherType.value }} ({{ voucherType.type }})
+                          </mat-option>
+                        </mat-select>
+                      </mat-form-field>
+                    </div>
+                  </div> -->
+                </div>
+
+                <div
+                  class="col-md-2"
+                  [hidden]="
+                    !approveBy ||
+                    isSaving ||
+                    (thcRequest.thcStatusID != thcStatusApproveID &&
+                      thcRequest.thcStatusID != thcStatusCompleteID)
+                  "
+                >
+                  <p class="approveStatus">
+                    Approved <br />
+                    {{ approveBy }}<br />
+                    {{ approvedDate }}
+                  </p>
+                </div>
+              </div>
+
+              <!-- upload file  -->
+              <div class="row mt-2 mb-4">
+                <div class="col-md-6">
+                  <div class="upload-file">
+                    <div
+                      class="file-list"
+                      *ngIf="existingFiles && existingFiles.length > 0"
+                    >
+                      <div
+                        class="file-item"
+                        *ngFor="let file of existingFiles; let i = index"
+                      >
+                        <div class="file-left">
+                          <img
+                            [src]="getFilePreview(file)"
+                            alt="file icon"
+                            class="file-preview"
+                          />
+                          <div class="file-info">
+                            <div
+                              class="file-name"
+                              (click)="getFilesUploadByName(file)"
+                              title="{{ file?.fileName }}"
+                            >
+                              {{ file?.fileName }}
+                            </div>
+                            <div class="file-size">
+                              <i
+                                class="material-icons"
+                                style="
+                                  font-size: 12px;
+                                  color: #10b981;
+                                  vertical-align: middle;
+                                "
+                                >check_circle</i
+                              >
+                              {{ file.size / 1024 | number: "1.0-0" }} KB
+                            </div>
+                          </div>
+                        </div>
+
+                        <div
+                          class="file-actions"
+                          [hidden]="!permission.isUpdate"
+                          *ngIf="
+                            ((!permission.isViewAll &&
+                              !permission.isDepartment &&
+                              user.ID == thcRequest.operationID &&
+                              (permission.isDraft || permission.isSubmit)) ||
+                              ((permission.isViewAll ||
+                                permission.isDepartment) &&
+                                (permission.isDraft || permission.isSubmit)) ||
+                              ((permission.isViewAll ||
+                                permission.isDepartment) &&
+                                permission.isApprove) ||
+                              (permission.isViewAll &&
+                                permission.isComplete)) &&
+                            (thcStatusID == thcStatusDraftID ||
+                              thcStatusID == thcStatusRejectID ||
+                              thcStatusID == thcStatusSubmitID)
+                          "
+                        >
+                          <button
+                            class="remove-file"
+                            (click)="
+                              $event.stopPropagation();
+                              deleteExistingFile(file, i)
+                            "
+                            title="Delete file"
+                            type="button"
+                          >
+                            <i class="material-icons">delete</i>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div
+                      class="file-list"
+                      *ngIf="selectedFiles && selectedFiles.length > 0"
+                    >
+                      <div
+                        class="file-item"
+                        *ngFor="let file of selectedFiles; let i = index"
+                        (click)="openFile(file)"
+                        style="cursor: pointer"
+                      >
+                        <div class="file-left">
+                          <img
+                            [src]="getFilePreview(file)"
+                            alt="file icon"
+                            class="file-preview"
+                          />
+                          <div class="file-info">
+                            <div class="file-name" title="{{ file?.name }}">
+                              {{ file?.name }}
+                            </div>
+                            <div
+                              *ngIf="file.progress < 100"
+                              class="progress-container"
+                            >
+                              <mat-progress-bar
+                                mode="determinate"
+                                [value]="file.progress"
+                                [color]="getProgressColor(file.progress)"
+                              >
+                              </mat-progress-bar>
+                              <span class="progress-text"
+                                >{{ file.progress }}%</span
+                              >
+                            </div>
+                            <div
+                              *ngIf="file.progress === 100"
+                              class="file-size"
+                            >
+                              <i
+                                class="material-icons"
+                                style="
+                                  font-size: 12px;
+                                  color: #10b981;
+                                  vertical-align: middle;
+                                "
+                                >check_circle</i
+                              >
+                              {{ file.size / 1024 | number: "1.0-0" }} KB
+                            </div>
+                          </div>
+                        </div>
+                        <div class="file-actions">
+                          <button
+                            class="remove-file"
+                            (click)="
+                              $event.stopPropagation(); removeFile(i, true)
+                            "
+                            title="Delete file"
+                            type="button"
+                          >
+                            <i class="material-icons">delete</i>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div
+                      class="upload-container"
+                      [class.dragging-over]="isDraggingOver"
+                      [class.disabled]="getTotalFileCount() >= 5"
+                      (click)="
+                        getTotalFileCount() < 5 ? fileInput.click() : null
+                      "
+                      (drop)="onFileDrop($event)"
+                      (dragover)="onDragOver($event)"
+                      (dragleave)="onDragLeave($event)"
+                      [style.cursor]="
+                        getTotalFileCount() >= 5 ? 'not-allowed' : 'pointer'
+                      "
+                      [style.opacity]="getTotalFileCount() >= 5 ? '0.5' : '1'"
+                    >
+                      <div class="upload-area">
+                        <div class="upload-icon">
+                          <svg viewBox="0 0 24 24">
+                            <path d="M9 16h6v-6h4l-7-7-7 7h4zm-4 2h14v2H5z" />
+                          </svg>
+                        </div>
+                        <div class="upload-text">
+                          <span *ngIf="getTotalFileCount() < 5">
+                            Drag and drop file(s) here or click on <br />
+                            <span
+                              class="add-files-link"
+                              (click)="
+                                $event.stopPropagation(); fileInput.click()
+                              "
+                            >
+                              "Upload files"
+                            </span>
+                          </span>
+                          <span
+                            *ngIf="getTotalFileCount() >= 5"
+                            style="color: #dc2626; font-weight: 500"
+                          >
+                            <i
+                              class="material-icons"
+                              style="vertical-align: middle"
+                              >block</i
+                            >
+                            Maximum 5 files reached
+                          </span>
+                        </div>
+                      </div>
+                      <input
+                        type="file"
+                        #fileInput
+                        (change)="selectFile($event)"
+                        accept=".pdf,.png,.jpg,.jpeg"
+                        multiple
+                        [disabled]="getTotalFileCount() >= 5"
+                        hidden
+                      />
+                    </div>
+
+                    <div
+                      class="upload-file-button mt-3"
+                      [hidden]="!permission.isUpdate || isEdit == '0'"
+                      *ngIf="
+                        ((!permission.isViewAll &&
+                          !permission.isDepartment &&
+                          user.ID == thcRequest.operationID &&
+                          (permission.isDraft || permission.isSubmit)) ||
+                          ((permission.isViewAll || permission.isDepartment) &&
+                            (permission.isDraft || permission.isSubmit)) ||
+                          ((permission.isViewAll || permission.isDepartment) &&
+                            permission.isApprove) ||
+                          (permission.isViewAll && permission.isComplete)) &&
+                        (thcStatusID == thcStatusApproveID ||
+                          thcStatusID == thcStatusCompleteID)
+                      "
+                    >
+                      <button
+                        [disabled]="!selectedFiles || selectedFiles.length == 0"
+                        matTooltip="Save File"
+                        mat-raised-button
+                        color="primary"
+                        (click)="onClickUpload()"
+                      >
+                        Save File
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- actions button -->
+        <div class="row confirmbtn">
+          <div class="col-md-6">
+            <button
+              matTooltip="Print Page"
+              (click)="onClickPrint()"
+              mat-stroked-button
+              color="primary"
+            >
+              <mat-icon class="action-icon">print</mat-icon>
+              Print
+            </button>
+          </div>
+
+          <!-------------------Display list select status------------------->
+          <div
+            class="btnfooter col-md-6"
+            [hidden]="
+              (!permission.isUpdate && isEdit == '1') ||
+              (!permission.isViewAll &&
+                !permission.isSubmit &&
+                thcStatusID != thcStatusDraftID &&
+                thcStatusID != thcStatusRejectID &&
+                isEdit == '1') ||
+              (!permission.isViewAll &&
+                !permission.isApprove &&
+                thcStatusID != thcStatusDraftID &&
+                thcStatusID != thcStatusRejectID &&
+                isEdit == '1')
+            "
+            *ngIf="permissionList.length >= 3"
+          >
+            <button
+              mat-raised-button
+              color="primary"
+              [disabled]="isSaving"
+              (click)="onClickSave()"
+            >
+              Confirm
+            </button>
+
+            <div class="col-md-3">
+              <mat-form-field>
+                <mat-select
+                  placeholder="Save As"
+                  tabindex="14"
+                  [(ngModel)]="thcExpenseStatus"
+                >
+                  <mat-option
+                    *ngFor="let status of permissionList"
+                    [value]="status"
+                  >
+                    {{ status }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+          </div>
+
+          <!----------------------Display Button---------------------->
+          <div
+            class="btnfooter col-md-6"
+            [hidden]="
+              (!permission.isUpdate && isEdit == '1') ||
+              (!permission.isViewAll &&
+                (permission.isDraft || permission.isSubmit) &&
+                thcStatusID != thcStatusDraftID &&
+                thcStatusID != thcStatusRejectID &&
+                thcStatusID != thcStatusSubmitID &&
+                isEdit == '1') ||
+              (permission.isViewAll &&
+                (permission.isDraft || permission.isSubmit) &&
+                thcStatusID != thcStatusDraftID &&
+                thcStatusID != thcStatusRejectID &&
+                thcStatusID != thcStatusSubmitID &&
+                isEdit == '1') ||
+              (permission.isViewAll &&
+                permission.isApprove &&
+                thcStatusID != thcStatusSubmitID &&
+                thcStatusID != thcStatusApproveID &&
+                isEdit == '1') ||
+              (permission.isViewAll &&
+                permission.isComplete &&
+                thcStatusID != thcStatusApproveID &&
+                isEdit == '1')
+            "
+            *ngIf="permissionList.length < 3 && permissionList.length > 0"
+          >
+            <!-- View their thc expense only -->
+            <button
+              mat-raised-button
+              (click)="onClick_BtnStatus(unActiveBtn)"
+              [hidden]="!unActiveBtn"
+              [disabled]="isSaving"
+            >
+              {{ unActiveBtn }}
+            </button>
+
+            <button
+              mat-raised-button
+              color="primary"
+              (click)="onClick_BtnStatus(activeBtn)"
+              class="ml-3"
+              [hidden]="
+                (permission.isApprove && thcStatusID == thcStatusApproveID) ||
+                isSaving ||
+                activeBtn == undefined
+              "
+            >
+              {{ activeBtn }}
+            </button>
+
+            <button
+              mat-raised-button
+              color="primary"
+              class="ml-3"
+              [hidden]="
+                !permission.isApprove ||
+                thcStatusID != thcStatusApproveID ||
+                isSaving
+              "
+              [disabled]="true"
+            >
+              {{ thcRequest.thcStatus?.value }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

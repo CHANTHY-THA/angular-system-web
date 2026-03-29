@@ -1,0 +1,277 @@
+<div class="main-content" [hidden]="!permission.isView">
+  <div class="container-fluid">
+    <div class="card">
+      <mat-progress-bar
+        [hidden]="!isSaving"
+        mode="indeterminate"
+      ></mat-progress-bar>
+
+      <div class="card-body">
+        <div class="header">
+          <h4 class="subHeaderTitle">Partner Expense Form</h4>
+          <button
+            matTooltip="Close form"
+            type="button"
+            class="close square-btn"
+            data-dismiss="modal"
+            routerLink="/partner-request"
+          >
+            <i class="material-icons">clear</i>
+          </button>
+        </div>
+        <div class="row">
+          <div class="col">
+            <div class="tblPortal">
+              <h4 class="title">{{ partnerRequest.title }}</h4>
+
+              <div class="row">
+                <div class="col-md-9">
+                  <p>
+                    CKSNFile:
+                    <span class="color_primary font-bold">{{
+                      partnerRequest.CKSNFile
+                    }}</span>
+                  </p>
+                  <p>
+                    Consignee:
+                    <span class="color_primary">{{
+                      partnerRequest.booking
+                        ? partnerRequest.booking.consignee
+                          ? partnerRequest.booking.consignee.name
+                          : ""
+                        : ""
+                    }}</span>
+                  </p>
+                  <p>
+                    Customer:
+                    <span class="color_primary">{{
+                      partnerRequest.booking
+                        ? partnerRequest.booking.customer
+                          ? partnerRequest.booking.customer.name
+                          : ""
+                        : ""
+                    }}</span>
+                  </p>
+                  <p>
+                    Memo:
+                    <span class="color_primary">{{ partnerRequest.memo }}</span>
+                  </p>
+                </div>
+
+                <div class="col-md-3">
+                  <p>
+                    Revision:
+                    <span class="color_primary">{{
+                      partnerRequest.rejectNo
+                    }}</span>
+                  </p>
+                  <p>
+                    Clearance Date:
+                    <span class="color_primary">{{
+                      partnerRequest.clearance_date | date: "dd-MMM-yyyy"
+                    }}</span>
+                  </p>
+                  <p>
+                    Submit Date:
+                    <span class="color_primary">{{
+                      partnerRequest.submit_date | date: "dd-MMM-yyyy"
+                    }}</span>
+                  </p>
+                </div>
+              </div>
+
+              <div class="row mt-2">
+                <div class="col-md-12 table-responsive">
+                  <table class="table table-striped">
+                    <thead class="thead-dark">
+                      <tr>
+                        <th class="text-center number">NO</th>
+                        <th id="serviceName">PRODUCT/SERVICE</th>
+                        <th id="description">DESCRIPTION</th>
+                        <th id="quantityHeader">QTY</th>
+                        <th id="costHeader">COST</th>
+                        <th id="amountHeader">AMOUNT</th>
+                      </tr>
+                    </thead>
+
+                    <tbody>
+                      <!-- =======================Loop to display the lists================ -->
+                      <tr
+                        id="rowHover"
+                        *ngFor="
+                          let row of partnerRequest.portalServiceItem;
+                          let i = index
+                        "
+                      >
+                        <td>
+                          <div class="noselect text-center">
+                            {{ i + 1 }}
+                          </div>
+                        </td>
+
+                        <td>
+                          <ng-preExpense
+                            *ngIf="
+                              row.editing == undefined || row.editing == false
+                            "
+                            [hidden]="row.sopID == undefined"
+                          >
+                            <span class="khmer-font mr-1">
+                              {{ row.serviceOperation?.Kh_name }}</span
+                            >
+                            <span>{{ row.serviceOperation?.En_name }}</span>
+                          </ng-preExpense>
+                        </td>
+
+                        <td>
+                          <ng-preExpense
+                            *ngIf="
+                              row.editing == undefined || row.editing == false
+                            "
+                          >
+                            <div>{{ row.description }}</div>
+                          </ng-preExpense>
+                        </td>
+                        <td>
+                          <ng-preExpense
+                            *ngIf="
+                              row.editing == undefined || row.editing == false
+                            "
+                          >
+                            <div class="text-center">{{ row.quantity }}</div>
+                          </ng-preExpense>
+                        </td>
+                        <td>
+                          <ng-preExpense
+                            *ngIf="
+                              row.editing == undefined || row.editing == false
+                            "
+                          >
+                            <div id="cost">$ {{ row.cost | number }}</div>
+                          </ng-preExpense>
+                        </td>
+                        <td>
+                          <ng-preExpense>
+                            <div id="total">
+                              $ {{ row.cost * row.quantity | number }}
+                            </div>
+                          </ng-preExpense>
+                        </td>
+                      </tr>
+                    </tbody>
+                    <tfoot style="width: auto">
+                      <tr class="table-primary" style="border: none !important">
+                        <td
+                          class="no_color_no_border userName"
+                          colspan="2"
+                        >
+                          {{ userName }}
+                        </td>
+                        <td class="no_color_no_border"></td>
+                        <td class="totalAmount text-center" colspan="2">
+                          Total Amount
+                        </td>
+                        <td class="totalAmount">
+                          $ {{ partnerRequest.amount | number }}
+                        </td>
+                      </tr>
+                    </tfoot>
+                  </table>
+                </div>
+              </div>
+
+              <div class="row mt-3">
+                <div class="col-md-6">
+                  <mat-form-field appearance="outline">
+                    <mat-label>Remark</mat-label>
+                    <textarea
+                      matInput
+                      [(ngModel)]="partnerRequest.remark"
+                      placeholder="Remark"
+                    ></textarea>
+                    <button
+                      matTooltip="Copy Text"
+                      class="clipboardBtn"
+                      mat-icon-button
+                      (click)="copyText(partnerRequest.remark)"
+                    >
+                      <mat-icon>content_copy</mat-icon>
+                    </button>
+                  </mat-form-field>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row confirmbtn">
+          <div class="col-md-6 d-flex">
+            <button
+              matTooltip="Print Page"
+              (click)="onClickPrint()"
+              mat-stroked-button
+              color="primary"
+            >
+              <mat-icon class="action-icon">print</mat-icon>
+              Print
+            </button>
+
+            <button
+              matTooltip="Download"
+              (click)="onClickDownload()"
+              mat-stroked-button
+              class="ml-3"
+              color="accent"
+            >
+              <mat-icon class="action-icon">download</mat-icon>
+              Download
+            </button>
+          </div>
+
+          <!-- -------------------Display Button---------------------- -->
+          <div
+            class="conBtn col-md-6"
+            [hidden]="
+              (!permission.isUpdate && isEdit == '1') ||
+              (permission.isViewAll &&
+                permission.isApprove &&
+                portalStatusID != partnerStatusSubmitID &&
+                portalStatusID != partnerStatusApproveID &&
+                portalStatusID != partnerStatusCompleteID &&
+                isEdit == '1') ||
+              (permission.isViewAll &&
+                permission.isComplete &&
+                portalStatusID != partnerStatusApproveID &&
+                isEdit == '1')
+            "
+          >
+            <div>
+              <button
+                mat-raised-button
+                color="warn"
+                (click)="onClickButtonStatus(actionButton1)"
+                [hidden]="!actionButton1"
+              >
+                {{ actionButton1 }}
+              </button>
+
+              <button
+                mat-raised-button
+                color="primary"
+                class="ml-3"
+                (click)="onClickButtonStatus(actionButton2)"
+                [disabled]="
+                  permission.isApprove &&
+                  portalStatusID != partnerStatusSubmitID &&
+                  isEdit == '1'
+                "
+              >
+                {{ actionButton2 }}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

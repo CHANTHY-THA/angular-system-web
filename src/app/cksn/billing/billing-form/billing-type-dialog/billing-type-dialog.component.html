@@ -1,0 +1,28 @@
+<h1 class="text_center title" mat-dialog-title>{{ data.title }}</h1>
+<div mat-dialog-content>
+  <mat-radio-group class="radio-group" [(ngModel)]="billingType">
+    <mat-radio-button
+      class="radio-button"
+      *ngFor="let billingType of billTypeList"
+      [value]="billingType"
+      >{{ billingType.value }}</mat-radio-button
+    >
+  </mat-radio-group>
+</div>
+<div
+  mat-dialog-actions
+  style="display: flex; justify-content: center; align-items: center"
+>
+  <button
+    mat-raised-button
+    title="Save"
+    color="primary"
+    (click)="onClickCreate()"
+    cdkFocusInitial
+  >
+    Yes
+  </button>
+  <button mat-raised-button title="Cancel" (click)="onNoClick()" class="ml-3">
+    No
+  </button>
+</div>

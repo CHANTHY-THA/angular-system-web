@@ -1,0 +1,418 @@
+// ─── Card ───────────────────────────────────────────────────────────────────
+
+.card {
+  margin: 0;
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+
+  .card-body {
+    padding: 10px 20px;
+  }
+}
+
+th,
+.status-button {
+  text-transform: uppercase;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: #344563;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+
+td {
+  font-size: 13px !important;
+  color: #374151;
+}
+
+mat-table {
+  min-width: 1300px;
+}
+
+// ─── Column Widths ─────────────────────────────────────────────────────────
+
+.mat-column-checkbox {
+  width: 40px;
+  min-width: 40px;
+  max-width: 40px;
+  padding: 0 !important;
+  text-align: center !important;
+}
+
+.mat-column-invoiceNumber {
+  width: 110px;
+  min-width: 100px;
+  max-width: 120px;
+  white-space: nowrap;
+}
+
+.mat-column-CKSNFile {
+  width: 110px;
+  min-width: 100px;
+  max-width: 120px;
+  white-space: nowrap;
+}
+
+.mat-column-billing_to {
+  width: 180px;
+  min-width: 160px;
+  max-width: 200px;
+  white-space: nowrap;
+}
+
+.mat-column-shippingmode {
+  width: 130px;
+  min-width: 90px;
+  max-width: 130px;
+}
+
+.mat-column-totalAmount {
+  width: 110px;
+  min-width: 100px;
+  max-width: 120px;
+  white-space: nowrap;
+}
+
+.mat-column-remark {
+  width: 140px;
+  min-width: 100px;
+  max-width: 150px;
+}
+
+.mat-column-bk_user {
+  width: 120px;
+  min-width: 100px;
+  max-width: 130px;
+}
+
+.mat-column-user {
+  width: 120px;
+  min-width: 100px;
+  max-width: 130px;
+}
+
+.mat-column-approve_by {
+  width: 120px;
+  min-width: 100px;
+  max-width: 130px;
+}
+
+.mat-column-billing_date {
+  width: 95px;
+  min-width: 90px;
+  max-width: 105px;
+  white-space: nowrap;
+}
+
+.mat-column-submitDate {
+  width: 95px;
+  min-width: 90px;
+  max-width: 105px;
+  white-space: nowrap;
+}
+
+.mat-column-modify_date {
+  width: 165px;
+  min-width: 160px;
+  max-width: 175px;
+  white-space: nowrap;
+}
+
+.mat-column-status {
+  width: 100px;
+  min-width: 95px;
+  max-width: 110px;
+  padding: 0 6px !important;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.mat-column-action {
+  width: 50px;
+  min-width: 50px;
+  max-width: 50px;
+  text-align: center;
+  padding: 0 !important;
+  white-space: nowrap;
+}
+
+// ─── View Expense Checkbox ──────────────────────────────────────────────────
+
+.view-expense-checkbox {
+  animation: statusBarSlideIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+// ─── Misc ───────────────────────────────────────────────────────────────────
+
+.selectedItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.action_button {
+  display: flex;
+  align-items: center;
+}
+
+.action_icon {
+  display: flex;
+  align-items: center;
+  font-size: 18px;
+}
+
+// ─── Progress Bar ───────────────────────────────────────────────────────────
+
+.progress-container {
+  position: relative;
+  width: 100%;
+  height: 30px;
+  background-color: #e0e0e0;
+  border-radius: 5px;
+}
+
+.progress-bar {
+  height: 100%;
+  background-color: #3b5998;
+  border-radius: 5px;
+  transition: width 0.5s ease-in-out;
+}
+
+.progress-text {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 16px;
+  font-weight: bold;
+  color: white;
+}
+
+.alert-message {
+  font-size: 13px;
+}
+
+// ─── Spin Utility ───────────────────────────────────────────────────────────
+
+.spin {
+  display: inline-block;
+  animation: spin 0.8s linear infinite;
+}
+
+// ─── Update Status Progress Card ────────────────────────────────────────────
+
+.update-progress-card {
+  background: #fff;
+  border: 1px solid #e0e0e0;
+  border-left: 4px solid #1e88e5;
+  border-radius: 6px;
+  padding: 10px 16px 12px;
+  margin-top: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  animation: progressCardSlideIn 0.3s cubic-bezier(0.34, 1.3, 0.64, 1) both;
+  transition: border-left-color 0.4s ease;
+
+  &.done {
+    border-left-color: #43a047;
+    animation:
+      progressCardSlideIn 0.3s cubic-bezier(0.34, 1.3, 0.64, 1) both,
+      doneGlow 0.5s ease-out 0.1s both;
+
+    .update-progress-header mat-icon {
+      color: #43a047;
+      animation: donePop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+
+    .update-progress-header span {
+      color: #43a047;
+    }
+  }
+
+  .update-progress-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #333;
+    margin-bottom: 8px;
+    animation: fadeInLeft 0.35s ease-out 0.1s both;
+
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+      color: #1e88e5;
+      transition: color 0.4s ease;
+    }
+  }
+
+  .update-progress-sub {
+    display: block;
+    margin-top: 4px;
+    font-size: 11px;
+    color: #666;
+    animation: fadeInLeft 0.3s ease-out 0.2s both;
+  }
+
+  mat-progress-bar {
+    border-radius: 4px;
+    animation: fadeInLeft 0.4s ease-out 0.15s both;
+  }
+}
+
+// ─── Progress Card Keyframes ─────────────────────────────────────────────────
+
+@keyframes progressCardSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scaleY(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scaleY(1);
+  }
+}
+
+@keyframes fadeInLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes donePop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.2);
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes doneGlow {
+  from {
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  }
+  to {
+    box-shadow: 0 2px 14px rgba(67, 160, 71, 0.25);
+  }
+}
+
+// ─── Responsive Design ─────────────────────────────────────────────────────
+
+@media (max-width: 1200px) {
+  mat-table {
+    min-width: 1200px;
+  }
+}
+
+@media (max-width: 992px) {
+  mat-table {
+    min-width: 1100px;
+  }
+
+  .card .card-body {
+    padding: 10px 12px;
+  }
+
+  .status-update-bar {
+    width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .tbl-container {
+    height: 58vh;
+  }
+
+  mat-table {
+    min-width: 1000px;
+  }
+
+  ::ng-deep .mat-header-cell {
+    padding: 0 6px !important;
+    font-size: 10px !important;
+  }
+
+  ::ng-deep .mat-cell {
+    padding: 0 6px !important;
+    font-size: 12px !important;
+  }
+
+  .card .card-body {
+    padding: 8px 10px;
+  }
+
+  .page-title {
+    font-size: 15px;
+  }
+
+  // Vertical gap between stacked toolbar rows
+  .toolbar-row {
+    row-gap: 8px;
+  }
+
+  // Create button stretches when stacked on its own row
+  .create-btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .status-update-bar {
+    width: 100%;
+  }
+}
+
+@media (max-width: 576px) {
+  .tbl-container {
+    height: 52vh;
+  }
+
+  mat-table {
+    min-width: 900px;
+  }
+
+  .card .card-body {
+    padding: 6px 8px;
+  }
+
+  .page-title {
+    font-size: 14px;
+  }
+
+  // Release ALL sticky columns on small phones
+  ::ng-deep .mat-column-checkbox,
+  ::ng-deep .mat-column-invoiceNumber,
+  ::ng-deep .mat-column-status,
+  ::ng-deep .mat-column-action {
+    position: static !important;
+  }
+
+  // Paginator — compact on phones
+  ::ng-deep .mat-paginator-container {
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 4px 8px;
+  }
+
+  ::ng-deep .mat-paginator-page-size {
+    margin-right: 0;
+  }
+
+  // Filter modal — full width on phones
+  .modal-dialog {
+    margin: 8px;
+    max-width: calc(100% - 16px);
+  }
+}

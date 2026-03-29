@@ -1,0 +1,590 @@
+<div class="main-content p-0 m-0">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-md-12">
+        <div class="card m-0">
+          <mat-progress-bar
+            [hidden]="!isSaving"
+            mode="indeterminate"
+          ></mat-progress-bar>
+          <div class="card-body">
+            <div class="myHeader card-header">
+              <div class="d-flex justify-content-start">
+                <h4 class="subHeaderTitle">Duty Tax Form</h4>
+              </div>
+
+              <button
+                matTooltip="Close form"
+                type="button"
+                class="close square-btn"
+                data-dismiss="modal"
+                routerLink="/duty-tax-summary"
+              >
+                <i class="material-icons">clear</i>
+              </button>
+            </div>
+
+            <div class="row">
+              <div class="col">
+                <h4 class="title">{{ dutyTaxRequest.title }}</h4>
+                <form
+                  [formGroup]="dutyTaxDetailForm"
+                  (keydown.enter)="$event.preventDefault()"
+                >
+                  <div class="row">
+                    <div class="col-md-6">
+                      <p class="col-md-6 m-0 p-0">
+                        <mat-form-field appearance="">
+                          <mat-label class="file">File</mat-label>
+                          <input
+                            class="booking-file color_primary"
+                            type="text"
+                            placeholder="Select file"
+                            matInput
+                            required
+                            [matAutocomplete]="autoCKfile"
+                            formControlName="CKSNFile"
+                            tabindex="1"
+                            (keyup.enter)="onSearchFile()"
+                            [(ngModel)]="criterial"
+                          />
+
+                          <button
+                            style="font-size: 15px"
+                            matTooltip="Find CKSNFile"
+                            type="button"
+                            aria-label="search"
+                            mat-icon-button
+                            matSuffix
+                            mat-button
+                            (click)="onSearchFile()"
+                            [disabled]="!criterial"
+                          >
+                            <mat-icon>search</mat-icon>
+                          </button>
+
+                          <mat-autocomplete
+                            #autoCKfile="matAutocomplete"
+                            [displayWith]="displayFnCKSNFile"
+                            (optionSelected)="
+                              onSelectionCKSNFileChanged($event)
+                            "
+                          >
+                            <mat-option
+                              *ngFor="let ck of filterCKSNFile | async"
+                              [value]="ck"
+                            >
+                              {{ ck.CKSNFile }}
+                            </mat-option>
+                          </mat-autocomplete>
+                        </mat-form-field>
+                      </p>
+                      <p class="col-md-6 m-0 p-0">
+                        <mat-form-field>
+                          <input
+                            matInput
+                            (focus)="DatePicker.open()"
+                            formControlName="submit_date"
+                            [ngModel]="dutyTaxRequest.submit_date"
+                            [matDatepicker]="DatePicker"
+                            class="submit_date color_primary"
+                            name="submit_date"
+                            placeholder="Submit Date"
+                            (dateChange)="onChangeDate($event)"
+                          />
+                          <mat-datepicker-toggle
+                            matSuffix
+                            [for]="DatePicker"
+                          ></mat-datepicker-toggle>
+                          <mat-datepicker #DatePicker></mat-datepicker>
+                        </mat-form-field>
+                      </p>
+                      <p>
+                        Customer:
+                        <span class="color_primary">{{ customer }}</span>
+                      </p>
+                      <p>
+                        Commodity:
+                        <span class="color_primary">{{ commodity }}</span>
+                      </p>
+                      <p>
+                        Staff Name:
+                        <span class="color_primary"> {{ userName }}</span>
+                      </p>
+                    </div>
+                    <div class="col-md-6">
+                      <p class="col-md-6 m-0 p-0">
+                        <mat-form-field>
+                          <mat-label>Reimbursed Type</mat-label>
+                          <mat-select
+                            formControlName="reimburseType"
+                            [(ngModel)]="dutyTaxRequest.reimburseType"
+                            (selectionChange)="onReimburseTypeChange()"
+                          >
+                            <mat-option
+                              *ngFor="let re of reimburseList"
+                              [value]="re.value"
+                              >{{ re.value }}
+                            </mat-option>
+                          </mat-select>
+                        </mat-form-field>
+                      </p>
+                      <p class="col-md-6 m-0 p-0">
+                        <mat-form-field>
+                          <mat-label>Type Of Payment</mat-label>
+                          <mat-select
+                            formControlName="bankType"
+                            [(ngModel)]="dutyTaxRequest.bankType"
+                          >
+                            <mat-option
+                              *ngFor="let bank of paymentList"
+                              [value]="bank.value"
+                              >{{ bank.value }}
+                            </mat-option>
+                          </mat-select>
+                        </mat-form-field>
+                      </p>
+                      <p>
+                        Consignee:
+                        <span class="color_primary">{{ consignee }}</span>
+                      </p>
+                      <p>
+                        VATTIN:
+                        <span class="color_primary">{{
+                          dutyTaxRequest.vatNo
+                        }}</span>
+                      </p>
+                      <p class="col-md-6 m-0 p-0">
+                        <mat-form-field class="example-full-width">
+                          <input
+                            type="text"
+                            placeholder="Clearance Port"
+                            formControlName="clearancePort"
+                            aria-label="clearancePort"
+                            matInput
+                            [matAutocomplete]="autoPOD"
+                          />
+                          <mat-autocomplete
+                            #autoPOD="matAutocomplete"
+                            [displayWith]="displayFnPOD"
+                            (optionSelected)="onSelectionPODChanged($event)"
+                          >
+                            <mat-option
+                              *ngFor="let port of filteredPOD | async"
+                              [value]="port"
+                            >
+                              {{
+                                port.code
+                                  ? port.port.toUpperCase() +
+                                    " (" +
+                                    port.code +
+                                    ")"
+                                  : port.port.toUpperCase()
+                              }}
+                            </mat-option>
+                          </mat-autocomplete>
+                        </mat-form-field>
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="row mt-2">
+                    <div class="col-md-12 table-responsive">
+                      <table class="table table-striped">
+                        <thead class="thead-dark">
+                          <tr>
+                            <th class="numberNo text-center">NO</th>
+                            <th class="serviceName">DESCRIPTION</th>
+                            <th class="fileNumber">FILE NUMBER</th>
+                            <th class="amountNumber">AMOUNT KHR</th>
+                            <th class="action text-center">ACTIONS</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          <tr class="input-row">
+                            <td></td>
+                            <td>
+                              <input
+                                required
+                                matInput
+                                type="text"
+                                tabindex="1"
+                                placeholder="Service name"
+                                formControlName="serviceName"
+                                [(ngModel)]="dutyTaxServiceItem.serviceItem"
+                                [matAutocomplete]="autoBilling"
+                                (keyup.enter)="onAddRateItem()"
+                              />
+                              <mat-autocomplete
+                                #autoBilling="matAutocomplete"
+                                [displayWith]="displayDutyTaxItem"
+                                (optionSelected)="
+                                  onSelectionChangeItem($event, cost)
+                                "
+                              >
+                                <mat-option
+                                  *ngFor="let item of filterDutyTaxItem | async"
+                                  [value]="item"
+                                >
+                                  {{ item.En_name }}
+                                  {{ item.type ? "(" + item.type + ")" : "" }}
+                                </mat-option>
+                              </mat-autocomplete>
+                            </td>
+
+                            <td>
+                              <input
+                                (keyup.enter)="onAddRateItem()"
+                                matInput
+                                type="text"
+                                tabindex="2"
+                                placeholder="File number"
+                                formControlName="fileNumber"
+                                [(ngModel)]="dutyTaxServiceItem.fileNumber"
+                              />
+                            </td>
+                            <td>
+                              <input
+                                (keyup.enter)="onAddRateItem()"
+                                matInput
+                                type="number"
+                                tabindex="3"
+                                placeholder="Amount KHR"
+                                formControlName="amountKH"
+                                [(ngModel)]="dutyTaxServiceItem.amountKH"
+                                class="no-spinner"
+                              />
+                            </td>
+                            <td class="text_center">
+                              <button
+                                (click)="onAddRateItem()"
+                                mat-raised-button
+                                matTooltip="Add+"
+                                type="button"
+                                tabindex="6"
+                                [disabled]="
+                                  dutyTaxServiceItem.serviceID == undefined
+                                "
+                                class="btn btn-success btn-round btn-sm p-1 m-0"
+                              >
+                                <i class="material-icons">add</i>
+                              </button>
+                            </td>
+                          </tr>
+
+                          <!-- =======================Loop to display the lists================ -->
+                          <tr
+                            id="rowDutyTax"
+                            *ngFor="
+                              let row of dutyTaxRequest.dutyTaxService;
+                              let i = index
+                            "
+                          >
+                            <td>
+                              <div class="text_center">
+                                {{ i + 1 }}
+                              </div>
+                            </td>
+                            <td (dblclick)="onEditEven(row)">
+                              <ng-billing
+                                *ngIf="
+                                  row.editing == undefined ||
+                                  row.editing == false
+                                "
+                                [hidden]="row.serviceID == undefined"
+                              >
+                                <div class="d-flex">
+                                  <span class="serviceItemName">{{
+                                    row.serviceItem.En_name
+                                  }}</span>
+                                </div>
+                              </ng-billing>
+
+                              <ng-billing *ngIf="row.editing == true">
+                                <input
+                                  (keyup.enter)="onEnter(row)"
+                                  type="text"
+                                  placeholder="service name"
+                                  formControlName="serviceNameEdit"
+                                  [(ngModel)]="row.serviceItem"
+                                  matInput
+                                  tabindex="9"
+                                  [matAutocomplete]="autoExpense"
+                                />
+                                <mat-autocomplete
+                                  #autoExpense="matAutocomplete"
+                                  [displayWith]="displayDutyTaxItem"
+                                  (optionSelected)="
+                                    onSelectionChangeItem($event, row)
+                                  "
+                                >
+                                  <mat-option
+                                    *ngFor="
+                                      let item of filterDutyTaxItem | async
+                                    "
+                                    [value]="item"
+                                  >
+                                    {{ item.En_name }}
+                                    {{ item.type ? "(" + item.type + ")" : "" }}
+                                  </mat-option>
+                                </mat-autocomplete>
+                              </ng-billing>
+                            </td>
+
+                            <td (dblclick)="onEditEven(row)">
+                              <ng-billing
+                                *ngIf="
+                                  row.editing == undefined ||
+                                  row.editing == false
+                                "
+                              >
+                                <div>{{ row.fileNumber }}</div>
+                              </ng-billing>
+
+                              <ng-billing *ngIf="row.editing == true">
+                                <input
+                                  matInput
+                                  [(ngModel)]="row.fileNumber"
+                                  tabindex="10"
+                                  (keyup.enter)="onEnter(row)"
+                                  placeholder="file number"
+                                  [ngModelOptions]="{ standalone: true }"
+                                />
+                              </ng-billing>
+                            </td>
+                            <td (dblclick)="onEditEven(row)">
+                              <ng-billing
+                                *ngIf="
+                                  row.editing == undefined ||
+                                  row.editing == false
+                                "
+                              >
+                                <div class="numAmount">
+                                  <div>KHR</div>
+                                  <div>
+                                    {{ row.amountKH | number }}
+                                  </div>
+                                </div>
+                              </ng-billing>
+
+                              <ng-billing *ngIf="row.editing == true">
+                                <input
+                                  matInput
+                                  type="number"
+                                  required
+                                  [(ngModel)]="row.amountKH"
+                                  tabindex="11"
+                                  (keyup.enter)="onEnter(row)"
+                                  placeholder="amount KHR"
+                                  [ngModelOptions]="{ standalone: true }"
+                                  class="no-spinner"
+                                />
+                              </ng-billing>
+                            </td>
+                            <td class="text-center">
+                              <ng-container
+                                class="d-flex justify-content-center"
+                                *ngIf="row.editing"
+                              >
+                                <button
+                                  matTooltip="Save"
+                                  mat-raised-button
+                                  type="button"
+                                  (click)="onEnter(row)"
+                                  mat-raised-button
+                                  type="button"
+                                  class="btn btn-primary btn-round btn-sm p-1 m-0"
+                                >
+                                  <i class="material-icons">save</i>
+                                </button>
+                                <button
+                                  mat-raised-button
+                                  type="button"
+                                  mat-raised-button
+                                  type="button"
+                                  class="btn btn-primary btn-sm p-1 m-0 invisible-button"
+                                >
+                                  <i class="material-icons">save</i>
+                                </button>
+                              </ng-container>
+
+                              <ng-container
+                                class="d-flex justify-content-center"
+                                *ngIf="!row.editing"
+                              >
+                                <button
+                                  matTooltip="Edit"
+                                  mat-raised-button
+                                  type="button"
+                                  mat-raised-button
+                                  type="button"
+                                  (click)="onEditEven(row)"
+                                  class="btn btn-success btn-round btn-sm p-1 m-0"
+                                >
+                                  <i class="material-icons">edit</i>
+                                </button>
+                                <button
+                                  matTooltip="Delete"
+                                  mat-raised-button
+                                  type="button"
+                                  (click)="onDeleteDutyTaxItem(row)"
+                                  mat-raised-button
+                                  class="btn btn-danger btn-round btn-sm p-1 m-0 ml-2"
+                                >
+                                  <i class="material-icons">delete</i>
+                                </button>
+                              </ng-container>
+                            </td>
+                          </tr>
+                        </tbody>
+                        <!-- Footer Duty Tax Table -->
+                        <tfoot style="width: auto">
+                          <tr
+                            class="table-primary"
+                            style="border: none !important"
+                          >
+                            <td class="no_color_no_border"></td>
+                            <td class="no_color_no_border"></td>
+                            <td class="font_bold text_end">
+                              Total Net Due (KHR)
+                            </td>
+                            <td class="font_bold">
+                              <div class="numAmount">
+                                <div>KHR</div>
+                                <div>
+                                  {{ dutyTaxRequest.KHRAmount | number }}
+                                </div>
+                              </div>
+                            </td>
+                            <td class="no_color_no_border"></td>
+                          </tr>
+                          <tr
+                            class="table-primary"
+                            style="border: none !important"
+                          >
+                            <td
+                              style="font-size: 12px"
+                              class="no_color_no_border"
+                              colspan="2"
+                            ></td>
+                            <td class="font_bold text_end">Rate</td>
+                            <td class="font_bold">
+                              <div class="numAmount">
+                                <div>KHR</div>
+                                <div>
+                                  {{ dutyTaxRequest.rateAmount | number }}
+                                </div>
+                              </div>
+                            </td>
+                            <td class="no_color_no_border"></td>
+                          </tr>
+                          <tr
+                            class="table-primary"
+                            style="border: none !important"
+                          >
+                            <td
+                              style="font-size: 12px"
+                              class="no_color_no_border"
+                              colspan="2"
+                            ></td>
+                            <td class="font_bold text_end">Total (USD)</td>
+                            <td class="font_bold">
+                              <div class="numAmount">
+                                <div>$</div>
+                                <div [hidden]="dutyTaxRequest.rateAmount <= 0">
+                                  {{
+                                    dutyTaxRequest.KHRAmount /
+                                      dutyTaxRequest.rateAmount
+                                      | number : "1.2-2"
+                                  }}
+                                </div>
+                              </div>
+                            </td>
+                            <td class="no_color_no_border"></td>
+                          </tr>
+                        </tfoot>
+                      </table>
+                    </div>
+                  </div>
+
+                  <div class="row mt-4">
+                    <div class="col-md-6">
+                      <mat-form-field appearance="outline">
+                        <mat-label>Remark</mat-label>
+                        <textarea
+                          matInput
+                          [(ngModel)]="dutyTaxRequest.remark"
+                          formControlName="remark"
+                          placeholder="Enter remark here..."
+                          tabindex="5"
+                        ></textarea>
+                        <button
+                          matTooltip="Copy Text"
+                          class="clipboardBtn"
+                          mat-icon-button
+                          (click)="copyText(dutyTaxRequest.remark)"
+                        >
+                          <mat-icon>content_copy</mat-icon>
+                        </button>
+                      </mat-form-field>
+                    </div>
+                  </div>
+
+                  <div class="row confirmBtn">
+                    <div class="col-md-6 d-flex"></div>
+                    <!-- -------------------Display Button---------------------- -->
+                    <div
+                      class="actionBtn col-md-6"
+                      [hidden]="
+                        (!permission.isUpdate && isEdit == '1') ||
+                        ((!permission.isViewAll || permission.isViewAll) &&
+                          (permission.isDraft || permission.isSubmit) &&
+                          dutyTaxStatusID != dutyTaxStatusDraftID &&
+                          dutyTaxStatusID != dutyTaxStatusRejectID &&
+                          dutyTaxStatusID != dutyTaxStatusSubmitID &&
+                          isEdit == '1') ||
+                        (permission.isViewAll &&
+                          permission.isApprove &&
+                          dutyTaxStatusID != dutyTaxStatusSubmitID &&
+                          dutyTaxStatusID != dutyTaxStatusApproveID &&
+                          isEdit == '1')
+                      "
+                      *ngIf="
+                        permissionList.length <= 2 && permissionList.length > 0
+                      "
+                    >
+                      <button
+                        mat-raised-button
+                        type="button"
+                        class="mr-3"
+                        (click)="onClick_BtnStatus(unActiveBtn)"
+                        [hidden]="!unActiveBtn"
+                      >
+                        {{ unActiveBtn }}
+                      </button>
+
+                      <button
+                        mat-raised-button
+                        color="primary"
+                        type="button"
+                        (click)="onClick_BtnStatus(activeBtn)"
+                        [hidden]="!activeBtn"
+                        [disabled]="
+                          permission.isApprove &&
+                          dutyTaxStatusID != dutyTaxStatusSubmitID &&
+                          isEdit == '1'
+                        "
+                      >
+                        {{ activeBtn }}
+                      </button>
+                    </div>
+                  </div>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

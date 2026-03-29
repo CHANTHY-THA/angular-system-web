@@ -1,0 +1,379 @@
+// Progress Bar
+mat-progress-bar {
+  height: 3px;
+
+  ::ng-deep .mat-progress-bar-fill::after {
+    background-color: #007bff;
+  }
+
+  ::ng-deep .mat-progress-bar-buffer {
+    background-color: #e3f2fd;
+  }
+}
+
+.card mat-progress-bar {
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+// Table borders
+tbody,
+th,
+td {
+  border: 1px solid rgb(210, 204, 204);
+}
+
+thead tr th {
+  font-size: 12px !important;
+  padding: 8px 6px !important;
+  font-weight: bold;
+}
+
+tbody tr td {
+  padding: 4px 3px !important;
+  vertical-align: middle;
+  font-size: 13px;
+  color: #333;
+}
+
+// Table inputs
+table td input,
+table td .form-control {
+  width: 100%;
+  padding: 5px;
+  box-sizing: border-box;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: white;
+  font-size: 13px;
+  color: #333;
+}
+
+table td input:focus,
+table td .form-control:focus {
+  outline: none;
+  box-shadow: 0 0 5px rgba(63, 81, 181, 0.3);
+  border-color: #1a73e8;
+}
+
+table td input::placeholder,
+table td .form-control::placeholder {
+  color: #999;
+  font-size: 12px;
+}
+
+// Remove spinner from number inputs
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+}
+
+// Action buttons
+.action-btn {
+  padding: 2px 4px !important;
+  min-width: 22px;
+  height: 22px;
+  line-height: 1;
+}
+
+.action-btn .material-icons {
+  font-size: 16px;
+  line-height: 1;
+}
+
+// Table Container
+.table-responsive {
+  margin-top: 20px;
+  overflow-x: auto;
+  background-color: #fff;
+  border-radius: 4px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+// Table
+table {
+  width: 100%;
+  border-collapse: collapse;
+  background-color: #fff;
+}
+
+// Table Header
+thead.thead-dark {
+  background-color: #343a40;
+  color: white;
+}
+
+thead.thead-dark th {
+  font-size: 12px;
+  padding: 8px 6px;
+  font-weight: 600;
+  text-align: left;
+  border: 1px solid #454d55;
+}
+
+thead.thead-dark th.text-center {
+  text-align: center;
+}
+
+// Table Body
+tbody tr {
+  border-bottom: 1px solid #dee2e6;
+  transition: background-color 0.2s ease;
+}
+
+tbody tr:hover {
+  background-color: #f8f9fa;
+}
+
+tbody td.text-center {
+  text-align: center;
+}
+
+// Input Row
+.input-row {
+  background-color: #f8f9fa !important;
+}
+
+.input-row:hover {
+  background-color: #f8f9fa !important;
+}
+
+// Buttons
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 8px;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-round {
+  border-radius: 50%;
+  width: 28px;
+  height: 28px;
+  padding: 0 !important;
+}
+
+.btn-sm {
+  font-size: 11px;
+}
+
+.btn-success {
+  background-color: #28a745;
+  color: white;
+}
+
+.btn-success:hover:not(:disabled) {
+  background-color: #218838;
+}
+
+.btn-danger {
+  background-color: #dc3545;
+  color: white;
+}
+
+.btn-danger:hover:not(:disabled) {
+  background-color: #c82333;
+}
+
+.btn-secondary {
+  background-color: #6c757d;
+  color: white;
+}
+
+.btn-secondary:hover:not(:disabled) {
+  background-color: #5a6268;
+}
+
+.btn-primary {
+  background-color: #007bff;
+  color: white;
+  padding: 4px 12px;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: #0056b3;
+}
+
+.material-icons {
+  font-size: 16px;
+  line-height: 1;
+  user-select: none;
+}
+
+// Action button spacing
+td.text-center .btn {
+  margin: 0 2px;
+}
+
+td.text-center .btn:first-child {
+  margin-left: 0;
+}
+
+td.text-center .btn:last-child {
+  margin-right: 0;
+}
+
+// Card
+.card {
+  border-radius: 4px;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.card-header {
+  border-bottom: 1px solid #dee2e6;
+  padding: 15px 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.card-body {
+  padding: 20px;
+}
+
+.subHeaderTitle {
+  font-size: 18px;
+  font-weight: 600;
+  color: #212529;
+  margin: 0;
+}
+
+.square-btn {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 35px;
+  height: 35px;
+  border: 1px solid #ccc;
+  background-color: white;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: background 0.2s ease;
+}
+
+.square-btn:hover {
+  background-color: #f0f0f0;
+}
+
+.square-btn:focus {
+  outline: none;
+  border: 1px solid #3f51b5;
+  box-shadow: 0 0 5px rgba(63, 81, 181, 0.3);
+}
+
+// Responsive
+@media (max-width: 768px) {
+  thead.thead-dark th {
+    font-size: 11px;
+    padding: 6px 4px;
+  }
+
+  tbody td {
+    padding: 3px 2px;
+    font-size: 12px;
+  }
+
+  table input,
+  table .form-control {
+    padding: 4px 5px;
+    font-size: 12px;
+  }
+
+  .btn-round {
+    width: 24px;
+    height: 24px;
+  }
+
+  .material-icons {
+    font-size: 14px;
+  }
+
+  .card-body {
+    padding: 15px;
+  }
+}
+
+@media (max-width: 576px) {
+  .table-responsive {
+    overflow-x: scroll;
+  }
+
+  table {
+    min-width: 700px;
+  }
+
+  .card-header {
+    padding: 12px 15px;
+  }
+
+  .subHeaderTitle {
+    font-size: 16px;
+  }
+}
+
+// Utility Classes
+.mt-3 {
+  margin-top: 1rem;
+}
+
+.d-flex {
+  display: flex;
+}
+
+.justify-content-end {
+  justify-content: flex-end;
+}
+
+.bg-light {
+  background-color: #f8f9fa !important;
+}
+
+.mr-1 {
+  margin-right: 0.25rem;
+}
+
+.ml-2 {
+  margin-left: 0.5rem;
+}
+
+.ml-3 {
+  margin-left: 1rem;
+}
+
+.m-0 {
+  margin: 0;
+}
+
+.p-0 {
+  padding: 0;
+}
+
+.p-1 {
+  padding: 0.25rem;
+}
+
+.text-center {
+  text-align: center;
+}

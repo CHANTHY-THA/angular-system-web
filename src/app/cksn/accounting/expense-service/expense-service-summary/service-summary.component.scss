@@ -1,0 +1,62 @@
+.card {
+  margin: 0;
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+
+  .card-body {
+    padding: 10px 20px;
+  }
+}
+
+th {
+  text-transform: uppercase;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: #344563;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+
+td {
+  font-size: 13px !important;
+  color: #374151;
+}
+
+.action_button {
+  display: flex;
+  align-items: center;
+}
+
+.action_icon {
+  display: flex;
+  align-items: center;
+  font-size: 18px;
+}
+
+// ─── Table Width ─────────────────────────────────────────────────────────────
+
+table {
+  min-width: 900px;
+}
+
+@media (max-width: 765px) {
+  table {
+    min-width: 700px;
+  }
+}
+
+// ─── Column Widths ───────────────────────────────────────────────────────────
+
+.mat-column-action {
+  width: 60px;
+  min-width: 60px;
+  max-width: 60px;
+  text-align: center;
+  padding: 0 !important;
+  white-space: nowrap;
+}
+
+.khmer-font {
+  font-size: 14px !important;
+}

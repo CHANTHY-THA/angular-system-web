@@ -1,0 +1,350 @@
+// ─── Card ───────────────────────────────────────────────────────────────────
+
+.card {
+  margin: 0;
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+  animation: fadeInDown 0.4s ease-out;
+
+  .card-body {
+    padding: 10px 20px;
+  }
+}
+
+.table-card {
+  animation: fadeInUp 0.35s ease-out;
+}
+
+/* Remove default Material elevation and add custom border */
+mat-expansion-panel {
+  box-shadow: none !important;
+  border: 1px solid #e0e0e0 !important;
+  border-radius: 4px !important;
+  margin-bottom: 8px;
+  background: white;
+}
+
+mat-expansion-panel.mat-expanded {
+  box-shadow: none !important;
+}
+
+/* Header styling */
+mat-expansion-panel-header {
+  padding: 0 24px !important;
+  height: 56px !important;
+  background: white !important;
+}
+
+mat-expansion-panel-header:hover {
+  background: #fafafa !important;
+}
+
+/* Panel title container - spans on left side */
+mat-panel-title {
+  font-weight: 500;
+  font-size: 14px;
+  color: #333;
+  align-items: center;
+  display: flex;
+  flex-grow: 1;
+  margin-right: 16px;
+}
+
+/* Spacing for your spans */
+mat-panel-title .ml-5 {
+  margin-left: 20px;
+}
+
+mat-panel-title .color_primary {
+  color: #1976d2; /* Adjust to your primary color */
+  font-weight: 600;
+}
+
+/* Panel description - right side */
+mat-panel-description {
+  justify-content: flex-end;
+  align-items: center;
+  flex-grow: 0;
+  color: #666;
+  font-size: 14px;
+  margin-right: 8px;
+}
+
+/* Icon styling if you add it back */
+mat-panel-description mat-icon {
+  margin-left: 8px;
+  color: #666;
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
+}
+
+/* Expansion indicator icon */
+.mat-expansion-indicator::after {
+  color: #666;
+}
+
+/* Panel body */
+.mat-expansion-panel-body {
+  padding: 16px 24px;
+  border-top: 1px solid #e0e0e0;
+}
+
+/* Accordion container */
+mat-accordion {
+  display: block;
+}
+
+/* Remove extra spacing */
+mat-accordion.mat-accordion {
+  display: block;
+}
+
+.status {
+  margin: 0;
+  padding: 4px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  color: #fff;
+  display: inline-block;
+  text-align: center;
+  white-space: nowrap;
+}
+
+// cost color status
+.pendingStatus {
+  background-color: rgba(227, 27, 37, 0.894);
+}
+
+.paidStatus {
+  background-color: rgba(53, 172, 160, 0.883);
+}
+
+// container color status
+.onPendingStatus {
+  background-color: #ea0c0c;
+}
+
+.onReceivedStatus {
+  background-color: #0909de;
+}
+
+.onRejectStatus {
+  background-color: #ea0c0c;
+}
+
+.onCheckingStatus {
+  background-color: #ebc807;
+}
+
+.onConfirmedStatus {
+  background-color: #000000;
+}
+
+.onCanceledStatus {
+  background-color: #8b0000;
+}
+
+.onDoneStatus {
+  background-color: rgba(24, 125, 23, 0.745);
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+tbody,
+th,
+td {
+  border: 1px solid rgb(210, 204, 204);
+}
+
+thead tr th {
+  font-size: 13px !important;
+  padding: 5px 6px !important;
+  font-weight: bold;
+}
+
+tbody tr td {
+  padding: 4px 4px !important;
+}
+
+tfoot tr td {
+  padding: 4px 3px !important;
+}
+
+.rowDetail:hover {
+  background: whitesmoke;
+}
+
+.input-row {
+  background-color: #ffffff !important;
+}
+
+.input-row:hover {
+  background-color: #ffffff !important;
+}
+
+table td input {
+  width: 100%;
+  padding: 7px 5px;
+  box-sizing: border-box;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  background: white;
+}
+
+table td input:focus {
+  box-shadow: 0 0 5px rgba(63, 81, 181, 0.3);
+  border-color: #1a73e8;
+}
+
+.custom-row-height tr,
+.custom-row-height th,
+.custom-row-height td {
+  height: 32px;
+  padding-top: 2px !important;
+  padding-bottom: 2px !important;
+  line-height: 1.2 !important;
+  vertical-align: middle !important;
+}
+
+.custom-row-height td {
+  cursor: pointer;
+}
+
+.custom-row-height input.form-control,
+.custom-row-height input.form-control-sm {
+  padding: 2px 4px !important;
+  font-size: 13px !important;
+  height: 24px !important;
+}
+
+.custom-row-height tbody tr {
+  transition: background 0.2s;
+}
+.custom-row-height tbody tr:hover {
+  background-color: #f5f5f5 !important; /* light gray */
+}
+.custom-row-height tbody tr.table-striped:nth-child(even):hover {
+  background-color: #fff !important; /* white for gray rows */
+}
+
+.custom-icon-size {
+  font-size: 18px;
+  width: 18px;
+  height: 18px;
+  line-height: 18px;
+}
+
+.main-content-details {
+  width: 100%;
+  height: auto;
+  margin-top: 10px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 16px;
+}
+
+.info-list {
+  width: 18.5%;
+  height: 100%;
+}
+
+.info-list-details {
+  width: 81.5%;
+  height: 100%;
+}
+
+.info-text {
+  font-size: 12px;
+  margin: 2px 0px;
+}
+
+.info-value {
+  font-size: 13px;
+  margin: 2px 0px;
+}
+
+.cardHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+}
+
+.no-spinner::-webkit-outer-spin-button,
+.no-spinner::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.no-spinner {
+  -moz-appearance: textfield;
+}
+
+.no_color_no_border {
+  border: none;
+  background-color: white;
+}
+
+.no_border {
+  border: none;
+}
+
+.no_color {
+  background-color: white;
+}
+
+.text-end {
+  text-align: end;
+}
+
+.font-bold {
+  font-weight: bold;
+}
+
+.square-btn {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 35px;
+  height: 35px;
+  border: 1px solid #ccc;
+  background-color: white;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: background 0.2s ease;
+}
+
+.square-btn:hover {
+  background-color: #f0f0f0;
+}
+
+.square-btn:focus {
+  outline: none;
+  border: 1px solid #3f51b5;
+  box-shadow: 0 0 5px rgba(63, 81, 181, 0.3);
+}
+
+.color_primary {
+  color: blue;
+}
+
+// ::ng-deep .mat-tab-label {
+//   border-radius: 6px;
+//   font-weight: 550;
+// }
+
+// ::ng-deep .mat-tab-label:hover {
+//   background: #f5f5f5;
+// }
+
+// ::ng-deep .mat-tab-label-active {
+//   background: #e0e0e0;
+// }

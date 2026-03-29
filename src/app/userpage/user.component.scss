@@ -1,0 +1,243 @@
+.main-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+// User profile style
+.profile-container {
+  padding: 50px;
+  max-width: 100%;
+  margin: auto;
+}
+
+// ─── Profile Image Upload ──────────────────────────────────
+.image-upload-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  cursor: pointer;
+  margin: 0 auto;
+}
+
+.avatar-wrapper {
+  position: relative;
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+
+  &:hover .avatar-overlay {
+    opacity: 1;
+  }
+}
+
+.preview-image {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #fff;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.18);
+  display: block;
+  transition: filter 0.2s ease;
+}
+
+.avatar-wrapper:hover .preview-image {
+  filter: brightness(0.6);
+}
+
+.avatar-overlay {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+  margin-right: 10px;
+  // gap: 2px;
+
+  i {
+    font-size: 24px;
+  }
+
+  span {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+}
+
+.image-spinner {
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: #f1f1f1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+// Remove the old .btn-change-image entirely
+.btn-change-image {
+  display: none;
+}
+
+
+.preview-image {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #f1f1f1;
+  padding: 2px;
+  transition: 0.25s;
+  border: 3px solid #b9b3b5;
+}
+
+.preview-image:hover {
+  opacity: 0.85;
+  transform: scale(1.03);
+  border: 3px solid #ff2b78;
+}
+
+.btn-change-image {
+  margin-top: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 16px;
+  border-radius: 8px;
+  border: 1px solid #d0d0d0;
+  background: #fff;
+  font-size: 13px;
+  font-weight: 500;
+  color: #444;
+  cursor: pointer;
+  transition: all 0.2s ease;
+
+  i {
+    font-size: 16px;
+    color: #888;
+  }
+
+  &:hover {
+    background: #f0f4ff;
+    border-color: #4d75ff;
+    color: #4d75ff;
+
+    i {
+      color: #4d75ff;
+    }
+  }
+}
+
+.image-card,
+.profile-card {
+  background: #fff;
+  border-radius: 20px;
+  padding: 25px;
+  box-shadow: 0 4px 20px rgba(61, 61, 61, 0.08);
+}
+
+.image-card:hover,
+.profile-card:hover {
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.15);
+}
+
+.profile-info {
+  margin: 0;
+  padding: 0;
+  font-size: 18px;
+}
+
+.profile-form {
+  margin: 0;
+  padding: 0;
+}
+
+.profile-form label {
+  font-size: 14px;
+  color: #555;
+  margin-bottom: 5px;
+  margin-top: 5px;
+  display: block;
+}
+
+.profile-form input,
+.profile-form select {
+  width: 100%;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid #e0e0e0;
+  // background: #fafafa;
+  background: #ffffff;
+  font-size: 14px;
+}
+
+.profile-form input:hover,
+.profile-form select:hover {
+  background: #f5f7ff;
+  border-color: #c9d4ff;
+}
+
+.profile-form input:focus,
+.profile-form select:focus {
+  // background: #ffffff;
+  border-color: #4d75ff;
+  box-shadow: 0 0 0 3px rgba(77, 117, 255, 0.15);
+}
+
+.profile-form input:disabled,
+.profile-form select:disabled {
+  background: #f4f4f4;
+}
+
+.user-info {
+  text-align: center;
+  margin: auto;
+  margin-top: 10px;
+}
+
+.name {
+  font-size: 16px;
+  font-weight: 500;
+  color: #222;
+}
+
+.dob {
+  font-size: 14px;
+  color: #777;
+  line-height: 5px;
+}
+
+.profile-form .btn-action {
+  margin: 0;
+  padding: 0;
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.btn-update {
+  background-color: #007bff;
+  color: #fff;
+  padding: 2px 25px;
+  border-radius: 8px;
+  border: none;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.15);
+}
+
+.btn-update:hover {
+  background-color: #0056b3;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+  transform: translateY(-1px);
+}

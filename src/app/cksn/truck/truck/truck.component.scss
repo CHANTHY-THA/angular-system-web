@@ -1,0 +1,125 @@
+table {
+  width: 100%;
+}
+
+th {
+  text-transform: uppercase;
+  font-size: 12px !important;
+  font-weight: bold;
+}
+
+td {
+  font-size: 12px !important;
+}
+
+.tbl-container {
+  height: 70vh;
+}
+
+mat-cell,
+td {
+  font-weight: 400;
+}
+
+td {
+  width: 30%;
+}
+
+.link:hover {
+  cursor: pointer;
+  color: blue;
+  transition: 0.2s;
+}
+
+.search-field {
+  display: flex;
+  align-items: center;
+  border: 1px solid rgb(158, 153, 153);
+  border-radius: 4px;
+  padding: 2px 5px;
+  background-color: white;
+  max-width: 400px;
+  width: 100%;
+  transition: box-shadow 0.3s ease, border-color 0.3s ease;
+}
+
+.search-field.focused {
+  box-shadow: 0 0 0 1px #1a73e8;
+  border-color: #1a73e8;
+}
+
+.search-icon {
+  margin-right: 5px;
+  color: #888;
+}
+
+.search-input {
+  border: none;
+  outline: none;
+  font-size: 14px;
+  padding: 5px 0px;
+  flex: 1;
+  background: transparent;
+}
+
+.clear-button,
+.search-action {
+  width: 28px;
+  height: 28px;
+  line-height: 28px;
+}
+
+.clear-button mat-icon,
+.search-action mat-icon {
+  font-size: 20px;
+  color: #555;
+}
+
+.search-action:hover mat-icon,
+.clear-button:hover mat-icon {
+  color: #000;
+}
+
+/* 
+@media screen and (max-height: 1000px) {
+  .tbl-container {
+    height: 700px;
+    overflow: auto;
+  }
+}
+
+@media screen and (max-height: 900px) {
+  .tbl-container {
+    height: 425px;
+    overflow: auto;
+  }
+} */
+
+.mat-row:hover {
+  background: whitesmoke;
+}
+
+.action_button {
+  display: flex;
+  align-items: center;
+}
+
+.action_icon {
+  display: flex;
+  align-items: center;
+  font-size: 18px;
+}
+
+.mat_menu_icon {
+  font-size: 20px;
+}
+
+.head-menu-icon,
+.mat_menu_icon {
+  color: gray;
+}
+
+.head-menu-icon:hover,
+.mat_menu_icon:hover {
+  color: black;
+}

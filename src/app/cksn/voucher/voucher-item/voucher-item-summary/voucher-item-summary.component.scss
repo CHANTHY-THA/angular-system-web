@@ -1,0 +1,391 @@
+// Main Container
+.main-content {
+  padding: 0;
+  margin: 0;
+}
+
+// Card Styling
+.card {
+  margin: 0;
+  border-radius: 8px;
+  position: relative;
+
+  .card-body {
+    padding: 10px 20px;
+  }
+}
+
+// Progress Bar
+mat-progress-bar {
+  height: 3px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 10;
+
+  ::ng-deep .mat-progress-bar-fill::after {
+    background-color: #1976d2;
+  }
+
+  ::ng-deep .mat-progress-bar-buffer {
+    background-color: #e3f2fd;
+  }
+}
+
+// Header Section
+.header-section {
+  display: flex;
+  align-items: center;
+
+  .page-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 500;
+    color: #333;
+  }
+
+  .menu-button {
+    mat-icon {
+      color: #666;
+      transition: color 0.2s;
+    }
+
+    &:hover mat-icon {
+      color: #333;
+    }
+  }
+}
+
+.search-field {
+  display: flex;
+  align-items: center;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 4px 8px;
+  background-color: #fff;
+  max-width: 400px;
+  transition: all 0.3s ease;
+  margin-bottom: 10px;
+
+  &.focused {
+    border-color: #1976d2;
+    box-shadow: 0 0 0 2px rgba(25, 118, 210, 0.1);
+  }
+
+  .search-icon {
+    color: #999;
+    margin-right: 8px;
+  }
+
+  .search-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 14px;
+    padding: 6px 4px;
+    background: transparent;
+    color: #333;
+
+    &::placeholder {
+      color: #999;
+    }
+  }
+
+  .icon-button {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 4px;
+    transition: background-color 0.2s;
+
+    mat-icon {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+      color: #666;
+    }
+
+    &:hover {
+      background-color: #f5f5f5;
+
+      mat-icon {
+        color: #333;
+      }
+    }
+  }
+}
+
+// Table Container
+.table-container {
+  height: 70vh;
+  overflow: auto;
+  border: 1px solid #e0e0e0;
+  border-radius: 4px;
+}
+
+// Table Styling
+mat-table {
+  width: 100%;
+  background: #fff;
+  min-width: 100%;
+}
+
+mat-header-cell,
+mat-cell {
+  padding: 8px 12px;
+  box-sizing: border-box;
+}
+
+mat-header-cell {
+  font-size: 12px;
+  font-weight: 700;
+  color: #555;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+}
+
+mat-cell {
+  font-size: 13px;
+  color: #333;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+}
+
+mat-header-row {
+  min-height: 48px;
+  display: flex;
+}
+
+mat-row {
+  min-height: 48px;
+  display: flex;
+  transition: background-color 0.2s;
+
+  &:hover {
+    background-color: #f9f9f9;
+  }
+}
+
+// Clickable Cells
+.clickable-cell {
+  cursor: pointer;
+  transition: all 0.2s;
+  color: blue;
+
+  &:hover {
+    color: rgba(21, 101, 192, 0.836);
+  }
+}
+
+// Price Styling
+.price-positive,
+.price-zero {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 9999px;
+  font-weight: 550;
+  line-height: 1.2;
+  background-color: #dcfce7;
+  color: #15803d;
+}
+
+.price-zero {
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
+// Description Cell
+.description-cell {
+  color: #666;
+  white-space: nowrap;
+}
+
+// Status Styling
+.status-column {
+  justify-content: center !important;
+  text-align: center !important;
+}
+
+.status-active {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 9999px;
+  font-weight: 550;
+  line-height: 1.2;
+  background-color: #dcfce7;
+  color: #15803d;
+}
+
+.status-inactive {
+  display: inline-block;
+  padding: 0.15rem 0.5rem;
+  border-radius: 9999px;
+  font-weight: 550;
+  line-height: 1.2;
+  background-color: #fee2e2;
+  color: #b91c1c;
+}
+
+// Action Cell
+.action-header {
+  text-align: center;
+  justify-content: center;
+  padding: 8px 8px !important;
+  min-width: 90px;
+  max-width: 90px;
+}
+
+.action-cell {
+  text-align: center;
+  justify-content: center;
+  padding: 8px 8px !important;
+  min-width: 90px;
+  max-width: 90px;
+
+  button {
+    width: 32px;
+    height: 32px;
+    line-height: 32px;
+
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+      color: #666;
+      transition: color 0.2s;
+    }
+
+    &:hover mat-icon {
+      color: #333;
+    }
+  }
+}
+
+// No Data Message
+.no-data {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 20px;
+  color: #999;
+
+  mat-icon {
+    font-size: 64px;
+    width: 64px;
+    height: 64px;
+    margin-bottom: 16px;
+    color: #ddd;
+  }
+
+  p {
+    margin: 0;
+    font-size: 16px;
+    color: #666;
+  }
+}
+
+// Paginator
+mat-paginator {
+  border-top: 1px solid #e0e0e0;
+  background-color: #fafafa;
+  border-bottom: 4px;
+
+  &[disabled] {
+    pointer-events: none;
+    opacity: 0.6;
+  }
+}
+
+// Responsive Design
+@media (max-width: 900px) {
+  mat-table {
+    min-width: 1100px;
+  }
+
+  .table-container {
+    overflow-x: auto;
+    overflow-y: auto;
+  }
+
+  .search-field {
+    max-width: 100%;
+  }
+
+  .card-body {
+    padding: 15px;
+  }
+}
+
+@media (max-width: 768px) {
+  .table-container {
+    height: 60vh;
+  }
+
+  mat-header-cell,
+  mat-cell {
+    padding: 6px 8px;
+    font-size: 11px;
+  }
+
+  .card-body {
+    padding: 10px;
+  }
+}
+
+// Material Menu Styling
+::ng-deep .mat-menu-panel {
+  min-width: 180px;
+}
+
+::ng-deep .mat-menu-item {
+  display: flex;
+  align-items: center;
+  font-size: 14px;
+
+  mat-icon {
+    margin-right: 12px;
+    color: #666;
+  }
+
+  &:hover mat-icon {
+    color: #333;
+  }
+}
+
+// Sticky columns
+.sticky-left {
+  position: sticky;
+  left: 0;
+  z-index: 3;
+}
+
+.sticky-right {
+  position: sticky;
+  right: 0;
+  z-index: 3;
+}
+
+// Header cells sit above body cells
+mat-header-cell.sticky-left,
+mat-header-cell.sticky-right {
+  z-index: 4;
+}
+
+// No Column Width
+.no-column {
+  min-width: 60px !important;
+  max-width: 60px !important;
+  width: 60px !important;
+  justify-content: center !important;
+  text-align: center !important;
+}

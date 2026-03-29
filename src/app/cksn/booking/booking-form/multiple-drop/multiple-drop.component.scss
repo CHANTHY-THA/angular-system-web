@@ -1,0 +1,575 @@
+// ── Variables ─────────────────────────────────────────────────
+$primary: #1976d2;
+$success: #43a047;
+$danger: #e53935;
+$warning: #fb8c00;
+$gray-100: #f8f9fa;
+$gray-200: #e9ecef;
+$gray-500: #adb5bd;
+$gray-700: #495057;
+$border: #dee2e6;
+$radius: 6px;
+
+// ── Wrapper ───────────────────────────────────────────────────
+.multi-drop-wrapper {
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  overflow-y: auto;
+}
+
+.khmer-font {
+  font-size: 14px !important;
+}
+
+// ── Dialog Header ─────────────────────────────────────────────
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 20px;
+  background: $primary;
+  color: #fff;
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    .header-icon {
+      font-size: 26px;
+      width: 26px;
+      height: 26px;
+      opacity: 0.9;
+    }
+  }
+
+  .dialog-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .dialog-subtitle {
+    font-size: 12px;
+    opacity: 0.85;
+  }
+
+  .close-btn {
+    color: #fff;
+    opacity: 0.8;
+    &:hover {
+      opacity: 1;
+    }
+  }
+}
+
+// ── Table Section ─────────────────────────────────────────────
+.table-section {
+  padding: 14px 14px 0;
+}
+
+.drop-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+
+  thead tr {
+    background: $primary;
+    th {
+      color: #fff;
+      padding: 9px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      border: none;
+      white-space: nowrap;
+    }
+  }
+
+  tbody tr {
+    border-bottom: 1px solid $border;
+    transition: background 0.15s;
+    &:hover {
+      background: $gray-100;
+    }
+  }
+
+  td {
+    padding: 5px 8px;
+    border: 1px solid $border;
+    vertical-align: middle;
+  }
+}
+
+// Column widths
+.col-no {
+  width: 3%;
+  text-align: center;
+}
+.col-factory {
+  width: 19%;
+}
+.col-phone {
+  width: 13%;
+}
+.col-address {
+  width: 25%;
+}
+.col-location {
+  width: 18%;
+}
+.col-date {
+  width: 13%;
+}
+.col-actions {
+  width: 10%;
+  text-align: center;
+}
+
+// ── Input row ─────────────────────────────────────────────────
+.input-row {
+  background: #e8f4fd !important;
+  &:hover {
+    background: #ddeefa !important;
+  }
+}
+
+.cell-input {
+  width: 100%;
+  padding: 5px 8px;
+  border: 1px solid $gray-200;
+  border-radius: $radius;
+  font-size: 13px;
+  background: #fff;
+  box-sizing: border-box;
+  transition:
+    border-color 0.2s,
+    box-shadow 0.2s;
+
+  &:focus {
+    outline: none;
+    border-color: $primary;
+    box-shadow: 0 0 0 2px rgba(25, 118, 210, 0.15);
+  }
+
+  &::placeholder {
+    color: $gray-500;
+  }
+}
+
+.date-input {
+  font-size: 12px;
+  padding: 4px 6px;
+}
+
+.no-border {
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent;
+}
+
+// ── Location cell ─────────────────────────────────────────────
+.location-cell {
+  display: flex;
+  align-items: center;
+  // flex-direction: column;
+  gap: 4px;
+}
+
+// Row of icon buttons (GPS + Map pin + clear)
+.loc-buttons {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+.loc-btn {
+  width: 28px;
+  height: 28px;
+  line-height: 28px;
+  transition:
+    color 0.18s,
+    transform 0.15s;
+  flex-shrink: 0;
+
+  .mat-icon {
+    font-size: 17px;
+    width: 17px;
+    height: 17px;
+    line-height: 17px;
+  }
+
+  &:hover {
+    transform: scale(1.12);
+  }
+}
+
+.gps-btn {
+  color: $gray-500;
+  &:hover {
+    color: $primary;
+  }
+
+  &.locating {
+    color: $primary;
+    animation: pulse 1s infinite;
+  }
+}
+
+.pin-btn {
+  color: $gray-500;
+  &:hover {
+    color: $danger;
+  }
+  &.pinned {
+    color: $danger;
+  }
+}
+
+.gmaps-btn {
+  color: $primary;
+  &:hover {
+    color: darken($primary, 12%);
+  }
+}
+
+.clear-coord-btn {
+  color: $gray-500;
+  &:hover {
+    color: $danger;
+  }
+}
+
+// Coordinate badge — shown below the buttons when location is set
+.coord-badge {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  background: #e8f5e9;
+  border: 1px solid #a5d6a7;
+  border-radius: 4px;
+  padding: 2px 5px;
+
+  .coord-icon {
+    font-size: 12px;
+    width: 12px;
+    height: 12px;
+    color: $success;
+    flex-shrink: 0;
+  }
+}
+
+.coord-text {
+  font-size: 10px;
+  color: #2e7d32;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.no-location-hint {
+  font-size: 10px;
+  color: $gray-500;
+  font-style: italic;
+}
+
+// ── Action cell ───────────────────────────────────────────────
+.action-cell {
+  display: flex;
+  justify-content: center;
+  // flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 0;
+}
+
+// Checkbox + "All" label
+.all-con-label {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  margin: 0;
+
+  // reduce default mat-checkbox spacing
+  ::ng-deep .mat-checkbox-layout {
+    margin-bottom: 0;
+  }
+}
+
+.all-con-text {
+  font-size: 11px;
+  color: $gray-700;
+  user-select: none;
+  line-height: 1;
+}
+
+// Add button — compact raised button
+.add-btn {
+  height: 28px;
+  line-height: 28px;
+  font-size: 12px;
+  padding: 0 8px;
+  min-width: 0;
+
+  .mat-icon {
+    font-size: 15px;
+    width: 15px;
+    height: 15px;
+    margin-right: 2px;
+    vertical-align: middle;
+  }
+}
+
+// Row edit / delete / save — uses Bootstrap btn classes (same as container-tag)
+
+// ── Empty state ───────────────────────────────────────────────
+.empty-state {
+  text-align: center;
+  padding: 32px !important;
+  color: $gray-500;
+  background: $gray-100;
+
+  .mat-icon {
+    font-size: 40px;
+    width: 40px;
+    height: 40px;
+    display: block;
+    margin: 0 auto 8px;
+    opacity: 0.4;
+  }
+
+  p {
+    margin: 0;
+    font-size: 13px;
+  }
+}
+
+// ── Map Panel ─────────────────────────────────────────────────
+.map-panel {
+  margin: 12px 14px 14px;
+  border: 1px solid $border;
+  border-radius: $radius;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.map-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  background: $gray-100;
+  border-bottom: 1px solid $border;
+
+  .map-header-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    .map-header-icon {
+      color: $primary;
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  .map-header-title {
+    display: block;
+    font-weight: 600;
+    font-size: 13px;
+    color: $gray-700;
+    line-height: 1.3;
+  }
+
+  .map-header-sub {
+    display: block;
+    font-size: 11px;
+    color: $gray-500;
+    max-width: 380px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .pinned-count-badge {
+    display: inline-block;
+    margin-left: 8px;
+    padding: 1px 7px;
+    background: $primary;
+    color: #fff;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 600;
+    vertical-align: middle;
+    line-height: 16px;
+  }
+
+  .map-header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+.gps-inside-map-btn,
+.close-map-btn {
+  font-size: 12px;
+  height: 30px;
+  line-height: 30px;
+  padding: 0 10px;
+
+  .mat-icon {
+    font-size: 15px;
+    width: 15px;
+    height: 15px;
+    margin-right: 3px;
+    vertical-align: middle;
+  }
+}
+
+.map-instructions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  background: #fff8e1;
+  font-size: 12px;
+  color: darken($warning, 10%);
+  border-bottom: 1px solid #ffe082;
+
+  .mat-icon {
+    font-size: 15px;
+    width: 15px;
+    height: 15px;
+  }
+}
+
+#delivery-map {
+  height: 45vh;
+  min-height: 280px;
+  max-height: 560px;
+  width: 100%;
+  z-index: 0;
+}
+
+.coord-display {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  background: #e8f5e9;
+  border-top: 1px solid #a5d6a7;
+  font-size: 12px;
+  color: #2e7d32;
+
+  .mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    color: $success;
+  }
+
+  .coord-sep {
+    color: $gray-500;
+  }
+
+  .gmaps-link {
+    margin-left: auto;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    color: $primary;
+    text-decoration: none;
+
+    .mat-icon {
+      font-size: 13px;
+      width: 13px;
+      height: 13px;
+      color: $primary;
+    }
+  }
+}
+
+.coord-placeholder {
+  background: $gray-100;
+  border-top: 1px solid $border;
+  color: $gray-500;
+
+  .mat-icon {
+    color: $gray-500;
+  }
+}
+
+// ── Leaflet custom pin ─────────────────────────────────────────
+:host ::ng-deep .map-pin-wrapper {
+  background: transparent !important;
+  border: none !important;
+}
+
+:host ::ng-deep .map-pin-icon {
+  font-size: 36px;
+  display: block;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35));
+}
+
+:host ::ng-deep .map-pin-active     { color: $danger; }
+:host ::ng-deep .map-pin-new-active { color: $success; }
+:host ::ng-deep .map-pin-new        { color: darken($success, 15%); opacity: 0.75; }
+
+:host ::ng-deep .map-pin-badge {
+  width: 22px;
+  height: 22px;
+  background: $primary;
+  color: #fff;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+  font-weight: 700;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+  cursor: pointer;
+  transition: transform 0.15s;
+
+  &:hover {
+    transform: scale(1.15);
+  }
+}
+
+.pin-btn.map-editing {
+  color: $primary !important;
+  animation: mapEditPulse 1.5s ease-in-out infinite;
+}
+
+// ── Animation ─────────────────────────────────────────────────
+@keyframes mapEditPulse {
+  0%, 100% { transform: scale(1); }
+  50%       { transform: scale(1.2); }
+}
+
+@keyframes pulse {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: scale(1.2);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.invisible-button {
+  visibility: hidden;
+}

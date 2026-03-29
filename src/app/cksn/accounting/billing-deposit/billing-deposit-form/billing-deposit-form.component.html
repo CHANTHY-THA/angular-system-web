@@ -1,0 +1,278 @@
+<div class="main-content" [hidden]="!permission.isView">
+  <div class="container-fluid">
+    <div class="card">
+      <mat-progress-bar
+        [hidden]="!isSaving"
+        mode="indeterminate"
+      ></mat-progress-bar>
+      <form [formGroup]="depositDetailForm" (ngSubmit)="onClick_Save()">
+        <div class="card-body">
+          <div class="myHeader card-header">
+            <div class="d-flex justify-content-start">
+              <h4 class="subHeaderTitle">Deposit Form</h4>
+            </div>
+
+            <button
+              matTooltip="Close deposit form"
+              type="button"
+              class="close square-btn"
+              routerLink="/billing-deposit"
+            >
+              <i class="material-icons">clear</i>
+            </button>
+          </div>
+
+          <div class="card-body">
+            <div class="row">
+              <div class="col-md-6">
+                <mat-form-field>
+                  <input
+                    type="text"
+                    placeholder="CKSNFile"
+                    aria-label="CKSNFile"
+                    (keyup.enter)="onClick_Search()"
+                    formControlName="CKSNFile"
+                    [(ngModel)]="billingDeposit.booking"
+                    matInput
+                    required
+                    [matAutocomplete]="autoCKSNFile"
+                    tabindex="1"
+                  />
+
+                  <button
+                    matTooltip="Find CKSNFile"
+                    type="button"
+                    aria-label="search"
+                    mat-icon-button
+                    matSuffix
+                    mat-button
+                    (click)="onClick_Search()"
+                    [disabled]="!billingDeposit.booking"
+                  >
+                    <mat-icon>search</mat-icon>
+                  </button>
+
+                  <mat-autocomplete
+                    #autoCKSNFile="matAutocomplete"
+                    [displayWith]="displayFnCKSNfile"
+                    (optionSelected)="onSelectionCKSNfileChanged($event)"
+                  >
+                    <mat-option
+                      *ngFor="let ck of filtercksnfile | async"
+                      [value]="ck"
+                    >
+                      {{ ck.CKSNFile }}
+                    </mat-option>
+                  </mat-autocomplete>
+
+                  <mat-error
+                    *ngFor="let validation of validation_messages.CKSNFile"
+                  >
+                    <mat-error
+                      class="error-message"
+                      *ngIf="
+                        depositDetailForm
+                          .get('CKSNFile')
+                          .hasError(validation.type) &&
+                        (depositDetailForm.get('CKSNFile').dirty ||
+                          depositDetailForm.get('CKSNFile').touched)
+                      "
+                    >
+                      {{ validation.message }}
+                    </mat-error>
+                  </mat-error>
+                </mat-form-field>
+              </div>
+
+              <div class="col-md-6">
+                <mat-form-field>
+                  <input
+                    type="text"
+                    matInput
+                    placeholder="Customer"
+                    formControlName="customer"
+                    [readonly]="true"
+                  />
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6">
+                <mat-form-field>
+                  <input
+                    type="number"
+                    matInput
+                    required
+                    placeholder="Tax Amount (USD)"
+                    [(ngModel)]="billingDeposit.amount"
+                    formControlName="amount"
+                  />
+                  <mat-error
+                    *ngFor="let validation of validation_messages.amount"
+                  >
+                    <mat-error
+                      class="error-message"
+                      *ngIf="
+                        depositDetailForm
+                          .get('amount')
+                          .hasError(validation.type) &&
+                        (depositDetailForm.get('amount').dirty ||
+                          depositDetailForm.get('amount').touched)
+                      "
+                    >
+                      {{ validation.message }}
+                    </mat-error>
+                  </mat-error>
+                </mat-form-field>
+              </div>
+
+              <div class="col-md-6">
+                <mat-form-field>
+                  <input
+                    type="text"
+                    matInput
+                    [(ngModel)]="billingDeposit.description"
+                    placeholder="Description / Commodity"
+                    formControlName="description"
+                  />
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6">
+                <div class="row">
+                  <div class="col-md-6">
+                    <mat-form-field>
+                      <input
+                        type="text"
+                        matInput
+                        required
+                        placeholder="Ref No"
+                        [(ngModel)]="billingDeposit.refNo"
+                        formControlName="refNo"
+                      />
+                      <mat-error
+                        *ngFor="let validation of validation_messages.refNo"
+                      >
+                        <mat-error
+                          class="error-message"
+                          *ngIf="
+                            depositDetailForm
+                              .get('refNo')
+                              .hasError(validation.type) &&
+                            (depositDetailForm.get('refNo').dirty ||
+                              depositDetailForm.get('refNo').touched)
+                          "
+                        >
+                          {{ validation.message }}
+                        </mat-error>
+                      </mat-error>
+                    </mat-form-field>
+                  </div>
+                  <div class="col-md-6">
+                    <mat-form-field>
+                      <input
+                        matInput
+                        required
+                        (focus)="receiveDatePciker.open()"
+                        formControlName="receiveDate"
+                        [(ngModel)]="billingDeposit.receiveDate"
+                        [matDatepicker]="receiveDatePciker"
+                        name="ReceiveDate"
+                        placeholder="Receive Date"
+                      />
+                      <mat-datepicker-toggle
+                        matSuffix
+                        [for]="receiveDatePciker"
+                      ></mat-datepicker-toggle>
+                      <mat-datepicker #receiveDatePciker></mat-datepicker>
+
+                      <mat-error
+                        *ngFor="
+                          let validation of validation_messages.receiveDate
+                        "
+                      >
+                        <mat-error
+                          class="error-message"
+                          *ngIf="
+                            depositDetailForm
+                              .get('receiveDate')
+                              .hasError(validation.type) &&
+                            (depositDetailForm.get('receiveDate').dirty ||
+                              depositDetailForm.get('receiveDate').touched)
+                          "
+                        >
+                          {{ validation.message }}
+                        </mat-error>
+                      </mat-error>
+                    </mat-form-field>
+                  </div>
+                </div>
+              </div>
+
+              <div class="col-md-6">
+                <div class="row">
+                  <div class="col-md-6">
+                    <mat-form-field>
+                      <input
+                        type="text"
+                        matInput
+                        required
+                        placeholder="Bank Coa"
+                        [(ngModel)]="billingDeposit.bankCoa"
+                        formControlName="bankCoa"
+                      />
+                      <mat-error
+                        *ngFor="let validation of validation_messages.bankCoa"
+                      >
+                        <mat-error
+                          class="error-message"
+                          *ngIf="
+                            depositDetailForm
+                              .get('bankCoa')
+                              .hasError(validation.type) &&
+                            (depositDetailForm.get('bankCoa').dirty ||
+                              depositDetailForm.get('bankCoa').touched)
+                          "
+                        >
+                          {{ validation.message }}
+                        </mat-error>
+                      </mat-error>
+                    </mat-form-field>
+                  </div>
+                  <div class="col-md-6">
+                    <mat-form-field>
+                      <input
+                        type="text"
+                        matInput
+                        placeholder="Buy Duty Tax"
+                        [(ngModel)]="billingDeposit.buyDutyTax"
+                        formControlName="buyDutyTax"
+                      />
+                    </mat-form-field>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div
+            class="d-flex justify-content-end"
+            [hidden]="!permission.isAdd || !permission.isUpdate"
+          >
+            <button
+              mat-raised-button
+              type="submit"
+              color="primary"
+              [disabled]="depositDetailForm.valid == false"
+            >
+              Save
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

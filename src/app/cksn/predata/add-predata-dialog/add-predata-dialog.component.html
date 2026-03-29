@@ -1,0 +1,182 @@
+<h1 mat-dialog-title>Add/Edit</h1>
+<div class="row">
+  <div class="col">
+    <div class="row">
+      <mat-form-field class="col-md-6">
+        <input
+          matInput
+          [(ngModel)]="criterialSelected.criterial"
+          placeholder="Criterial"
+        />
+      </mat-form-field>
+
+      <mat-form-field class="col-md-6">
+        <input
+          matInput
+          [(ngModel)]="criterialSelected.value"
+          placeholder="Value"
+        />
+      </mat-form-field>
+    </div>
+
+    <div class="row">
+      <mat-form-field class="col-md-6">
+        <input
+          matInput
+          [(ngModel)]="criterialSelected.description"
+          placeholder="Description"
+        />
+      </mat-form-field>
+
+      <mat-form-field class="col-md-6">
+        <input
+          matInput
+          [(ngModel)]="criterialSelected.valueKh"
+          placeholder="Value Kh"
+        />
+      </mat-form-field>
+    </div>
+
+    <div class="row">
+      <mat-form-field class="col-md-6">
+        <input
+          matInput
+          [(ngModel)]="criterialSelected.type"
+          placeholder="Type"
+        />
+      </mat-form-field>
+    </div>
+
+    <div class="row">
+      <div class="col-md-6">
+        <div class="row">
+          <section class="col-md-6 status-section">
+            {{ criterialSelected.status == "1" ? "Enable" : "Disabled" }}
+            <mat-slide-toggle
+              [checked]="criterialSelected.status == 1 ? true : false"
+              (change)="change($event)"
+              class="ml-2"
+            >
+            </mat-slide-toggle>
+          </section>
+          <div class="col-md-6 d-flex justify-content-end">
+            <button
+              [disabled]="!criterialSelected.value || !criterial"
+              mat-raised-button
+              color="primary"
+              (click)="onClick_Add()"
+              cdkFocusInitial
+            >
+              Confirm
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row">
+  <div class="tbl-container table-responsive">
+    <table
+      mat-table
+      #tblPredata
+      [(dataSource)]="dataSourcePredata"
+      class="table table-striped custom-row-height"
+    >
+      <ng-container matColumnDef="No">
+        <th mat-header-cell *matHeaderCellDef>No</th>
+        <td
+          class="onCriterialNo"
+          mat-cell
+          matRipple
+          *matCellDef="let element; let i = index"
+        >
+          {{ i + 1 }}
+        </td>
+      </ng-container>
+
+      <ng-container *ngIf="isAll" matColumnDef="Value">
+        <th mat-header-cell *matHeaderCellDef>Criterial</th>
+        <td class="onValue" mat-cell matRipple *matCellDef="let element">
+          {{ element.criterial }}
+        </td>
+      </ng-container>
+
+      <ng-container *ngIf="!isAll" matColumnDef="Value">
+        <th mat-header-cell *matHeaderCellDef>Value</th>
+        <td class="onValueKh" mat-cell matRipple *matCellDef="let element">
+          {{ element.value }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="ValueKh">
+        <th mat-header-cell *matHeaderCellDef>Value KH</th>
+        <td class="onValue" mat-cell matRipple *matCellDef="let element">
+          {{ element.valueKh }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="Type">
+        <th mat-header-cell *matHeaderCellDef>Type</th>
+        <td class="onType" mat-cell matRipple *matCellDef="let element">
+          {{ element.type }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="Status">
+        <th mat-header-cell *matHeaderCellDef>Status</th>
+        <td class="onStatus" mat-cell matRipple *matCellDef="let element">
+          {{ element.status == "1" ? "ON" : "OFF" }}
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="Action">
+        <th mat-header-cell class="text_center" *matHeaderCellDef>Actions</th>
+        <td
+          class="onEditIcon text-center"
+          mat-cell
+          matRipple
+          *matCellDef="let element"
+        >
+          <!-- <mat-icon style="cursor: pointer;" [matMenuTriggerFor]="menu">more_vert</mat-icon>
+              <mat-menu #menu="matMenu">
+                <button mat-menu-item (click)="onClick_Edit(element)">
+                  <mat-icon>edit</mat-icon>
+                  <span>Edit</span>
+                </button>
+              </mat-menu> -->
+          <!-- <i
+            class="material-icons"
+            style="cursor: pointer"
+            (click)="onClick_Edit(element)"
+            >edit</i
+          > -->
+          <button
+            mat-raised-button
+            type="button"
+            (click)="onClick_Edit(element)"
+            class="btn btn-success btn-link p-0 m-0"
+          >
+            <i class="material-icons">edit</i>
+          </button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
+    </table>
+  </div>
+</div>
+<div mat-dialog-actions class="d-flex justify-content-end">
+  <button
+    mat-raised-button
+    color="primary"
+    cdkFocusInitial
+    [disabled]="!permission.isAdd"
+    (click)="onClick_Save()"
+  >
+    Save
+  </button>
+  <button class="ml-3" mat-raised-button (click)="onClick_No()">No</button>
+</div>

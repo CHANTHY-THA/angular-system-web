@@ -1,0 +1,31 @@
+mat-dialog-content {
+  overflow: visible !important;
+  height: auto;
+}
+
+.dialog-actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.radio-group {
+  display: flex;
+  flex-direction: column;
+  margin: 15px 0;
+  align-items: flex-start;
+}
+
+.title {
+  font-size: 17px;
+}
+
+.radio-button {
+  margin: 5px;
+}
+
+.radio-button:hover {
+  background-color: #f0f0f0;
+  border-radius: 4px;
+  transition: background-color 0.3s ease;
+}

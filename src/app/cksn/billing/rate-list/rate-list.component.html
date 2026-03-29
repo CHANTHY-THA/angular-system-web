@@ -1,0 +1,431 @@
+<div class="main-content" [hidden]="!permission.isView">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-md-12">
+        <div class="card">
+          <div class="card-body">
+            <div class="d-flex justify-content-start">
+              <h4>Service Summary</h4>
+              <div style="margin-top: -8px">
+                <button
+                  matTooltip="Service Menu"
+                  mat-icon-button
+                  [matMenuTriggerFor]="menu"
+                >
+                  <mat-icon class="head-menu-icon">more_vert</mat-icon>
+                </button>
+                <mat-menu #menu="matMenu">
+                  <button
+                    [disabled]="!permission.isAdd"
+                    mat-menu-item
+                    routerLink="/service-form"
+                  >
+                    <mat-icon>add_circle_outline</mat-icon>
+                    <span>New</span>
+                  </button>
+
+                  <button
+                    mat-menu-item
+                    data-toggle="modal"
+                    data-target="#serviceImport"
+                  >
+                    <mat-icon>cloud_upload</mat-icon>
+                    <span>CSV Import</span>
+                  </button>
+                </mat-menu>
+              </div>
+            </div>
+
+            <div class="row toolbar-row align-items-center">
+              <div
+                class="col-12 col-sm-6 col-md-4 d-flex align-items-center"
+                style="gap: 8px"
+              >
+                <div
+                  class="search-field flex-grow-1"
+                  [class.focused]="isFocused"
+                >
+                  <mat-icon class="search-icon">search</mat-icon>
+                  <input
+                    matInput
+                    type="text"
+                    placeholder="Search..."
+                    name="criterial"
+                    (keyup)="applyFilter($event)"
+                    (keyup.enter)="onClick_Search(criterial)"
+                    [(ngModel)]="criterial"
+                    class="search-input"
+                    (focus)="isFocused = true"
+                    (blur)="isFocused = false"
+                  />
+                  <mat-spinner
+                    *ngIf="isSearching"
+                    diameter="16"
+                    class="search-spinner"
+                  ></mat-spinner>
+                  <button
+                    *ngIf="criterial && !isSearching"
+                    class="clear-button"
+                    matTooltip="Clear"
+                    (click)="criterial = ''; refreshData(refresh)"
+                  >
+                    <mat-icon>close</mat-icon>
+                  </button>
+                </div>
+              </div>
+
+              <div class="col-md-4"></div>
+
+              <div
+                class="col-12 col-md-4 d-flex justify-content-start justify-content-md-end align-items-center mt-1 mt-md-0"
+                style="gap: 10px"
+              >
+                <button
+                  *ngIf="permission != null && permission.isAdd"
+                  mat-raised-button
+                  color="primary"
+                  class="create-btn"
+                  [disabled]="loading"
+                  routerLink="/service-form"
+                  matTooltip="Create new service"
+                >
+                  <mat-icon>add</mat-icon>
+                  Create
+                </button>
+              </div>
+            </div>
+
+            <div class="tbl-container table-responsive">
+              <table
+                mat-table
+                #tblBillingRate
+                [(dataSource)]="dataSourceRate"
+                matSort
+              >
+                <ng-expense matColumnDef="Kh_name">
+                  <th
+                    style="width: 20%"
+                    mat-header-cell
+                    *matHeaderCellDef
+                    mat-sort-header
+                  >
+                    SERVICE IN KHMER
+                  </th>
+                  <td
+                    class="khmer-font link"
+                    mat-cell
+                    matRipple
+                    *matCellDef="let element"
+                    title="{{ element.Kh_name }}"
+                    (click)="onClick_edit(element.ID)"
+                  >
+                    {{
+                      element.Kh_name
+                        ? element.Kh_name.length >= 40
+                          ? element.Kh_name.substr(0, 40) + "..."
+                          : element.Kh_name
+                        : ""
+                    }}
+                  </td>
+                </ng-expense>
+
+                <ng-expense matColumnDef="En_name">
+                  <th
+                    style="width: 20%"
+                    mat-header-cell
+                    *matHeaderCellDef
+                    mat-sort-header
+                  >
+                    SERVICE IN ENGLISH
+                  </th>
+                  <td
+                    mat-cell
+                    matRipple
+                    *matCellDef="let element"
+                    title="{{ element.En_name }}"
+                    class="link"
+                    (click)="onClick_edit(element.ID)"
+                  >
+                    {{
+                      element.En_name
+                        ? element.En_name.length >= 40
+                          ? element.En_name.substr(0, 40) + "..."
+                          : element.En_name
+                        : ""
+                    }}
+                  </td>
+                </ng-expense>
+
+                <ng-expense matColumnDef="Cost">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    PRICE
+                  </th>
+                  <td
+                    class="font_bold"
+                    mat-cell
+                    matRipple
+                    *matCellDef="let element"
+                  >
+                    <div
+                      [ngClass]="[
+                        'amount',
+                        element.Cost > 0 ? 'amount-active' : 'amount-inactive',
+                      ]"
+                    >
+                      $ {{ element.Cost | number }}
+                    </div>
+                  </td>
+                </ng-expense>
+
+                <ng-expense matColumnDef="Description">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    DESCRIPTION
+                  </th>
+                  <td
+                    mat-cell
+                    matRipple
+                    *matCellDef="let element"
+                    title="{{ element.Description }}"
+                  >
+                    {{
+                      element.Description
+                        ? element.Description.length >= 30
+                          ? element.Description.substr(0, 30) + "..."
+                          : element.Description
+                        : ""
+                    }}
+                  </td>
+                </ng-expense>
+
+                <ng-expense matColumnDef="main_service">
+                  <th
+                    style="width: 15%"
+                    mat-header-cell
+                    *matHeaderCellDef
+                    mat-sort-header
+                  >
+                    MAIN SERVICE
+                  </th>
+                  <td
+                    mat-cell
+                    matRipple
+                    *matCellDef="let element"
+                    title="{{ element.main_service }}"
+                  >
+                    {{
+                      element.main_service
+                        ? element.main_service.length >= 25
+                          ? element.main_service.substr(0, 25) + "..."
+                          : element.main_service
+                        : ""
+                    }}
+                  </td>
+                </ng-expense>
+
+                <ng-expense matColumnDef="Acc_code">
+                  <th mat-header-cell *matHeaderCellDef>ACC CODE</th>
+                  <td mat-cell matRipple *matCellDef="let element">
+                    {{ element.coa.Coa_code }}
+                  </td>
+                </ng-expense>
+
+                <ng-expense matColumnDef="Acc_name">
+                  <th mat-header-cell *matHeaderCellDef>ACC NAME</th>
+                  <td
+                    mat-cell
+                    matRipple
+                    *matCellDef="let element"
+                    title="{{ element.coa?.Coa_name }}"
+                  >
+                    {{
+                      element.coa
+                        ? element.coa.Coa_name
+                          ? element.coa.Coa_name.length >= 25
+                            ? element.coa.Coa_name.substr(0, 25) + "..."
+                            : element.coa.Coa_name
+                          : ""
+                        : ""
+                    }}
+                  </td>
+                </ng-expense>
+
+                <ng-expense matColumnDef="serviceMode">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    MODE
+                  </th>
+                  <td mat-cell matRipple *matCellDef="let element">
+                    {{ element.serviceMode ? element.serviceMode.value : "" }}
+                  </td>
+                </ng-expense>
+
+                <ng-expense matColumnDef="serviceType">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    Type
+                  </th>
+                  <td mat-cell matRipple *matCellDef="let element">
+                    {{ element.serviceType ? element.serviceType.value : "" }}
+                  </td>
+                </ng-expense>
+
+                <ng-expense matColumnDef="action" stickyEnd>
+                  <th
+                    mat-header-cell
+                    class="text-center"
+                    *matHeaderCellDef
+                  ></th>
+                  <td mat-cell *matCellDef="let element">
+                    <button mat-icon-button [matMenuTriggerFor]="beforeMenu">
+                      <mat-icon class="mat_menu_icon">more_vert</mat-icon>
+                    </button>
+                    <mat-menu #beforeMenu="matMenu" xPosition="before">
+                      <button
+                        mat-menu-item
+                        (click)="onClick_edit(element.ID)"
+                        [hidden]="!permission.isUpdate"
+                        class="action_button"
+                      >
+                        <mat-icon class="action_icon">edit</mat-icon>
+                        <span>Edit</span>
+                      </button>
+                      <button
+                        mat-menu-item
+                        (click)="onClick_remove(element)"
+                        [hidden]="!permission.isDelete"
+                        class="action_button"
+                      >
+                        <mat-icon class="action_icon">delete</mat-icon>
+                        <span>Delete</span>
+                      </button>
+                    </mat-menu>
+                  </td>
+                </ng-expense>
+
+                <tr
+                  mat-header-row
+                  *matHeaderRowDef="displayedColumns; sticky: true"
+                ></tr>
+                <tr
+                  class="mat-row row-animate"
+                  mat-row
+                  *matRowDef="let row; columns: displayedColumns; let i = index"
+                  [style.--row-delay]="(i * 35 > 600 ? 600 : i * 35) + 'ms'"
+                ></tr>
+
+                <tr class="mat-row no-data-row" *matNoDataRow>
+                  <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+                    <div class="no-data-content" *ngIf="loading">
+                      <mat-spinner [diameter]="30"></mat-spinner>
+                      <p>Loading...</p>
+                    </div>
+                    <div class="no-data-content" *ngIf="!loading">
+                      <mat-icon>inbox</mat-icon>
+                      <p>No data found</p>
+                    </div>
+                  </td>
+                </tr>
+              </table>
+            </div>
+
+            <mat-paginator
+              [length]="pageLength"
+              [pageSize]="pageSize"
+              [pageSizeOptions]="pageSizeOptions"
+              showFirstLastButtons
+              (page)="paginatorEvent($event)"
+            >
+            </mat-paginator>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Export Service Item List billing Modal -->
+<div
+  class="modal fade modal-mini modal-primary"
+  id="serviceImport"
+  tabindex="-1"
+  role="dialog"
+  aria-labelledby="myModalLabel"
+  aria-hidden="true"
+>
+  <div class="modal-dialog" style="max-width: 40% !important">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 class="modal-title">Service Billing Import</h4>
+        <button
+          mat-button
+          type="button"
+          class="close"
+          data-dismiss="modal"
+          aria-hidden="true"
+        >
+          <i class="material-icons">clear</i>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="row">
+          <div class="col-sm-12">
+            <input
+              class="form-control no_border"
+              (change)="onFileChange($event)"
+              matInput
+              type="file"
+              accept=".csv"
+              form
+              id="formFile"
+            />
+          </div>
+        </div>
+
+        <div class="row mt-2">
+          <ng-container *ngIf="impSuccess > 0">
+            <div class="col-sm-7 text-success">
+              Success : {{ impSuccess }} Records
+            </div>
+          </ng-container>
+          <ng-container *ngIf="impFail > 0">
+            <div class="col-sm-7 text-danger">
+              Failed : {{ impFail }} Records
+              <span
+                class="text-info"
+                style="cursor: pointer"
+                (click)="exportEvent()"
+                >(Download Report)</span
+              >
+            </div>
+          </ng-container>
+        </div>
+      </div>
+
+      <!-- Import button -->
+      <div class="modal-footer justify-content-center">
+        <ng-container *ngIf="importStatus == false">
+          <button
+            mat-raised-button
+            type="button"
+            (click)="onImport()"
+            class="btn btn-success"
+            [disabled]="file == undefined"
+          >
+            Import
+            <div class="ripple-container"></div>
+          </button>
+        </ng-container>
+
+        <!-- Importing status after choose the file -->
+        <ng-container *ngIf="importStatus == true">
+          <button class="btn btn-success" type="button" disabled>
+            <span
+              class="spinner-border spinner-border-sm"
+              role="status"
+              aria-hidden="true"
+            ></span>
+            Importing...
+          </button>
+        </ng-container>
+      </div>
+    </div>
+  </div>
+</div>

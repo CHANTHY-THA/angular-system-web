@@ -1,0 +1,76 @@
+// ─── Card ───────────────────────────────────────────────────────────────────
+
+.card {
+  margin: 0;
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+
+  .card-body {
+    padding: 10px 20px;
+  }
+}
+
+table {
+  width: 100%;
+}
+
+th {
+  text-transform: uppercase;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: #344563;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+
+td {
+  font-size: 13px !important;
+  color: #374151;
+}
+
+.khmer-font {
+  font-family: "Hanuman", "Khmer OS", serif;
+  font-size: 15px !important;
+}
+
+.mat-table.mat-table {
+  min-width: 1400px;
+}
+
+@media (max-width: 765px) {
+  .mat-table.mat-table {
+    min-width: 950px;
+  }
+
+  .mat-header-row,
+  .mat-footer-row,
+  .mat-row {
+    min-width: 700px;
+    /* 7 columns, 100px each */
+  }
+}
+
+.font_bold {
+  font-weight: bold;
+}
+
+.action_button {
+  display: flex;
+  align-items: center;
+}
+
+.action_icon {
+  display: flex;
+  align-items: center;
+  font-size: 18px;
+}
+
+.mat-column-action {
+  width: 45px;
+  min-width: 45px;
+  max-width: 45px;
+  text-align: center;
+  padding: 0 !important;
+  white-space: nowrap;
+}

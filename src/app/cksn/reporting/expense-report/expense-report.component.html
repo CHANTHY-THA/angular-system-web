@@ -1,0 +1,256 @@
+<div class="main-content" [hidden]="!permission.isView">
+  <div class="container-fluid">
+    <div class="card">
+      <div class="card-body">
+        <div class="page-title">
+          <mat-icon class="page-title-icon">attach_money</mat-icon>
+          <h4>Expense Report</h4>
+        </div>
+
+        <form [formGroup]="filterForm">
+          <div class="step-chip-row">
+            <div class="duration-chip-strip">
+              <button
+                type="button"
+                class="duration-chip"
+                [class.active]="durationFilter === d.value"
+                *ngFor="let d of durationList"
+                (click)="onChangeDuration(d.value)"
+              >
+                <span class="chip-dot"></span>
+                {{ d.label }}
+              </button>
+              <span class="range-hint" *ngIf="rangeHint">
+                <mat-icon class="range-icon">date_range</mat-icon>
+                {{ rangeHint }}
+              </span>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-3">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>From Date</mat-label>
+                <input
+                  matInput
+                  (focus)="fromDatePciker.open()"
+                  formControlName="fromDate"
+                  [matDatepicker]="fromDatePciker"
+                  name="fromDate"
+                  [min]="minFromDate"
+                  [max]="maxFromDate"
+                  (dateChange)="onChangeFilterDate()"
+                />
+                <mat-datepicker-toggle
+                  matSuffix
+                  [for]="fromDatePciker"
+                ></mat-datepicker-toggle>
+                <mat-datepicker #fromDatePciker></mat-datepicker>
+              </mat-form-field>
+            </div>
+            <div class="col-md-3">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>To Date</mat-label>
+                <input
+                  matInput
+                  [matDatepicker]="toDatePicker"
+                  formControlName="toDate"
+                  name="toDate"
+                  (focus)="toDatePicker.open()"
+                  [min]="minToDate"
+                  [max]="maxToDate"
+                  (dateChange)="onChangeFilterDate()"
+                />
+                <mat-datepicker-toggle
+                  matSuffix
+                  [for]="toDatePicker"
+                ></mat-datepicker-toggle>
+                <mat-datepicker #toDatePicker></mat-datepicker>
+              </mat-form-field>
+            </div>
+            <div class="col-md-3">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-label>User Operation</mat-label>
+                <input
+                  type="text"
+                  aria-label="user operation"
+                  matInput
+                  formControlName="userOperation"
+                  [matAutocomplete]="autoCompleteUserOperation"
+                />
+                <mat-icon matSuffix class="field-icon">badge</mat-icon>
+                <mat-autocomplete
+                  #autoCompleteUserOperation="matAutocomplete"
+                  [displayWith]="displayFNUserOperation"
+                  (optionSelected)="onSelectionUserOperationChanged($event)"
+                >
+                  <mat-option
+                    *ngFor="let us of filteredUserOperation | async"
+                    [value]="us"
+                  >
+                    {{ us.lastName + " " + us.firstName }}
+                  </mat-option>
+                </mat-autocomplete>
+              </mat-form-field>
+            </div>
+            <div class="col-md-3">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-icon matPrefix class="field-icon prefix-icon"
+                  >flag</mat-icon
+                >
+                <mat-label>Status</mat-label>
+                <mat-select
+                  formControlName="expenseStatus"
+                  name="expenseStatusID"
+                >
+                  <mat-option
+                    *ngFor="let expenseStatus of expenseStatusesReport"
+                    [value]="expenseStatus.ID"
+                  >
+                    {{ expenseStatus.value }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-3">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-icon matPrefix class="field-icon prefix-icon"
+                  >insert_chart</mat-icon
+                >
+                <mat-label>Selection Report Type</mat-label>
+                <mat-select
+                  formControlName="selectionReport"
+                  [ngModel]="reportType"
+                  (selectionChange)="reportSelection($event)"
+                >
+                  <mat-option
+                    *ngFor="let type of reportTypeList"
+                    [value]="type"
+                  >
+                    {{ type.label }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+            <div class="col-md-3">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-icon matPrefix class="field-icon prefix-icon"
+                  >date_range</mat-icon
+                >
+                <mat-label>Selection Date</mat-label>
+                <mat-select formControlName="selectionDate">
+                  <mat-option *ngFor="let d of dateFilter" [value]="d.value">
+                    {{ d.label }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+            <div class="col-md-3">
+              <mat-form-field appearance="outline" class="w-100">
+                <mat-icon matPrefix class="field-icon prefix-icon"
+                  >business</mat-icon
+                >
+                <mat-label>Office</mat-label>
+                <mat-select
+                  formControlName="office"
+                  matTooltip="Select Filter office"
+                  name="expenseOfficeID"
+                >
+                  <mat-option
+                    *ngFor="let office of officeList"
+                    [value]="office.ID"
+                  >
+                    {{ office.Name }}
+                  </mat-option>
+                </mat-select>
+              </mat-form-field>
+            </div>
+            <div class="col-md-3">
+              <div class="filterCKSNFile">
+                <mat-checkbox
+                  class="cksn-checkbox"
+                  [checked]="checked"
+                  (change)="checkExpenseCKSNFiLE($event.checked)"
+                ></mat-checkbox>
+                <mat-form-field appearance="outline" class="ml-2 w-100">
+                  <mat-label>Booking File</mat-label>
+                  <input type="text" matInput formControlName="CKSNFile" />
+                  <mat-icon matSuffix class="field-icon">description</mat-icon>
+                </mat-form-field>
+              </div>
+            </div>
+          </div>
+
+          <div class="row action-row">
+            <div class="col-md-3">
+              <span class="record-badge" [class.record-badge-pop]="badgePop">
+                <mat-icon class="record-icon">list_alt</mat-icon>
+                {{ record }} Record(s)
+              </span>
+            </div>
+            <div class="col-md-3"></div>
+            <div class="col-md-3">
+              <button
+                type="button"
+                class="btn btn-info btn-sm"
+                (click)="onClick_filter()"
+                [disabled]="!inviableLoading"
+              >
+                <ng-container *ngIf="inviableLoading">
+                  <mat-icon class="btn-icon">filter_list</mat-icon> Filter
+                </ng-container>
+                <ng-container *ngIf="!inviableLoading">
+                  <mat-icon class="btn-icon spin">refresh</mat-icon> Loading...
+                </ng-container>
+              </button>
+              <button
+                type="button"
+                class="btn btn-success btn-sm ml-3"
+                (click)="onClick_export()"
+                [disabled]="record <= 0"
+                [matTooltip]="
+                  record <= 0 ? 'No data to export' : 'Export to Excel'
+                "
+                aria-label="Export to Excel"
+              >
+                <mat-icon class="btn-icon">file_download</mat-icon> Export
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Table Card -->
+    <div
+      class="card mt-2 table-card"
+      [hidden]="!inviableLoading || reportingExpenseData.length <= 0"
+    >
+      <div class="card-body p-2">
+        <div class="tbl-container">
+          <table
+            class="table table-sm table-hover mb-0"
+            id="expenseReport"
+            #expenseReport
+          >
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- No Results -->
+    <div
+      class="no-result-card"
+      [hidden]="
+        !inviableLoading || record > 0 || reportingExpenseData.length > 0
+      "
+    >
+      <mat-icon class="no-result-icon">search_off</mat-icon>
+      <p>No records found. Try adjusting your filters.</p>
+    </div>
+  </div>
+</div>

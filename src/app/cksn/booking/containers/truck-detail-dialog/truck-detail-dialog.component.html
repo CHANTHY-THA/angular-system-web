@@ -1,0 +1,145 @@
+<!-- Header -->
+<div class="dialog-header">
+  <h4 class="dialog-title">
+    <mat-icon class="title-icon">local_shipping</mat-icon>
+    Assign Truck
+  </h4>
+  <button mat-icon-button (click)="onClose()" class="close-btn">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>
+
+<mat-divider></mat-divider>
+
+<!-- Driver info (editable) -->
+<!-- <div class="driver-fields">
+  <mat-form-field appearance="outline" class="driver-field">
+    <mat-label>Driver Name</mat-label>
+    <mat-icon matPrefix class="driver-icon">person</mat-icon>
+    <input matInput [(ngModel)]="driverName" placeholder="Enter driver name" />
+  </mat-form-field>
+  <mat-form-field appearance="outline" class="driver-field">
+    <mat-label>Driver Tel</mat-label>
+    <mat-icon matPrefix class="driver-icon">phone</mat-icon>
+    <input matInput [(ngModel)]="driverTel" placeholder="Enter phone number" />
+  </mat-form-field>
+</div>
+
+<mat-divider></mat-divider> -->
+
+<!-- Search + Radius -->
+<div class="search-bar">
+  <mat-form-field appearance="outline">
+    <mat-label>Search truck</mat-label>
+    <mat-icon matPrefix>search</mat-icon>
+    <input matInput [(ngModel)]="searchText" (ngModelChange)="onSearch($event)"
+      (keyup.enter)="onClick_Search(searchText)" placeholder="Plate no..." />
+    <button *ngIf="searchText" matSuffix mat-icon-button (click)="searchText = ''; refreshData('')">
+      <mat-icon>close</mat-icon>
+    </button>
+  </mat-form-field>
+</div>
+
+<div class="radius-bar">
+  <mat-icon class="radius-icon">radar</mat-icon>
+  <span class="radius-label">Radius:</span>
+  <mat-button-toggle-group [(ngModel)]="maxDistance" (change)="onRadiusChange()">
+    <mat-button-toggle *ngFor="let r of radiusOptions" [value]="r">{{ r }} km</mat-button-toggle>
+  </mat-button-toggle-group>
+  <input
+    class="radius-input"
+    type="number"
+    min="1"
+    [(ngModel)]="maxDistance"
+    (keyup.enter)="onRadiusChange()"
+    (blur)="onRadiusChange()"
+    placeholder="km"
+  />
+</div>
+
+<!-- Loading -->
+<div class="loading-state" *ngIf="loading">
+  <mat-spinner diameter="32"></mat-spinner>
+  <span>Loading trucks...</span>
+</div>
+
+<!-- Error -->
+<div class="error-state" *ngIf="errorMessage && !loading">
+  <mat-icon>error_outline</mat-icon>
+  <span>{{ errorMessage }}</span>
+</div>
+
+<!-- Truck list -->
+<div class="truck-list" *ngIf="!loading">
+  <div *ngFor="let truck of filteredTrucks" class="truck-row" [class.selected]="isSelected(truck)"
+    [class.current]="isCurrentlyAssigned(truck)" (click)="onSelectTruck(truck)">
+    <!-- Left: icon + plate + brand/model -->
+    <div class="truck-left-side">
+      <div class="truck-main">
+        <mat-icon class="truck-icon">directions_car</mat-icon>
+        <div class="truck-info">
+          <span class="plate-no">{{ truck.plateNumber || "-" }}</span>
+          <span class="truck-model">{{ truck.brand }} {{ truck.model }}</span>
+        </div>
+      </div>
+
+      <div class="driver-main">
+        <mat-icon class="driver-icon">person</mat-icon>
+        <div class="driver-info">
+          <span class="driver-name">{{ truck.driverName || "N/A" }}</span>
+          <span class="driver-tel">{{ truck.driverNumber || "N/A" }} {{ truck.driverNumberTwo }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: status + distance + year + device -->
+    <div class="truck-meta">
+      <span class="status-badge" [class.available]="truck.status === 'AVAILABLE'">
+        {{ truck.status }}
+      </span>
+      <span class="distance" *ngIf="truck.distance != null">
+        <mat-icon class="meta-icon">near_me</mat-icon>
+        {{ truck.distance | number: "1.1-1" }} km
+      </span>
+      <span class="made-year" *ngIf="truck.madeYear">
+        {{ truck.madeYear }}
+      </span>
+      <span class="device-name" *ngIf="truck.device?.name">
+        <mat-icon class="meta-icon">gps_fixed</mat-icon>
+        {{ truck.device.name }}
+      </span>
+      <!-- <span class="assigned-badge" *ngIf="isCurrentlyAssigned(truck)">
+        Assigned
+      </span> -->
+    </div>
+  </div>
+
+  <div class="no-data" *ngIf="filteredTrucks.length === 0 && !errorMessage">
+    <mat-icon>search_off</mat-icon>
+    <span>No trucks found</span>
+  </div>
+</div>
+
+<!-- Trailer No -->
+<!-- <div class="trailer-section">
+  <mat-form-field appearance="outline" class="trailer-field">
+    <mat-label>Trailer No</mat-label>
+    <mat-icon matPrefix class="driver-icon">rv_hookup</mat-icon>
+    <input matInput [(ngModel)]="trailerNo" placeholder="Enter trailer no" />
+  </mat-form-field>
+</div> -->
+
+<mat-divider></mat-divider>
+
+<!-- Actions -->
+<div class="dialog-actions">
+  <!-- <button mat-button (click)="onClose()">Close</button> -->
+  <button *ngIf="hasCurrentTruck" mat-stroked-button color="warn" (click)="onCancelTruck()">
+    <mat-icon>link_off</mat-icon>
+    Unassign
+  </button>
+  <button mat-raised-button color="primary" [disabled]="!selectedTruck" (click)="onAssignTruck()">
+    <mat-icon>check</mat-icon>
+    Assign
+  </button>
+</div>

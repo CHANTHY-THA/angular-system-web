@@ -1,0 +1,469 @@
+<div class="main-content p-0 m-0" [hidden]="!permission.isView">
+  <div class="container-fluid">
+    <div class="card m-0">
+      <mat-progress-bar
+        [hidden]="!isSaving"
+        mode="indeterminate"
+      ></mat-progress-bar>
+      <div class="card-body">
+        <div class="myHeader card-header">
+          <h4 class="subHeaderTitle">THC Predata Form</h4>
+          <button
+            matTooltip="Close form"
+            type="button"
+            class="close"
+            data-dismiss="modal"
+            aria-hidden="true"
+            routerLink="/carrier-thc-predata"
+          >
+            <i class="material-icons">clear</i>
+          </button>
+        </div>
+
+        <div class="row">
+          <div class="col">
+            <div class="tblThcPredata">
+              <form [formGroup]="thcPredataDetailForm">
+                <div class="row">
+                  <div class="col-md-6 mt-2">
+                    <mat-form-field appearance="">
+                      <mat-label>Carrier</mat-label>
+                      <input
+                        required
+                        class="no_border"
+                        type="text"
+                        placeholder="carrier"
+                        formControlName="carrier"
+                        matInput
+                        [matAutocomplete]="autoCarrier"
+                        tabindex="1"
+                      />
+                      <mat-autocomplete
+                        #autoCarrier="matAutocomplete"
+                        [displayWith]="displayCarrierThc"
+                        (optionSelected)="onSelectionCarrierChanged($event)"
+                      >
+                        <mat-option
+                          *ngFor="let carr of filterCarrierThc | async"
+                          [value]="carr"
+                        >
+                          {{ carr.name }}
+                        </mat-option>
+                      </mat-autocomplete>
+                    </mat-form-field>
+                  </div>
+                </div>
+
+                <div class="row">
+                  <!-- table consignee -->
+                  <div class="col-md-6">
+                    <div class="table-responsive">
+                      <table>
+                        <thead class="thead-dark">
+                          <tr>
+                            <th
+                              scope="col"
+                              style="width: 5%"
+                              class="txt_center text-primary"
+                            >
+                              No
+                            </th>
+                            <th
+                              scope="col"
+                              class="txt_center text-primary"
+                              style="width: 75%"
+                            >
+                              Consignee
+                            </th>
+                            <th
+                              scope="col"
+                              class="txt_center text-primary"
+                              style="width: 10%"
+                            >
+                              Action
+                            </th>
+                          </tr>
+                        </thead>
+
+                        <tbody>
+                          <tr class="tableInput">
+                            <td class="text_center"></td>
+                            <td style="width: 30%">
+                              <input
+                                required
+                                type="text"
+                                (keyup.enter)="onClick_AddConsignee()"
+                                placeholder="consignee"
+                                formControlName="consignee"
+                                matInput
+                                [matAutocomplete]="autoConsignee"
+                                tabindex="2"
+                              />
+                              <mat-autocomplete
+                                #autoConsignee="matAutocomplete"
+                                [displayWith]="displayConsignee"
+                              >
+                                <mat-option
+                                  *ngFor="let con of filterConsignee | async"
+                                  [value]="con"
+                                >
+                                  {{ con.name }}
+                                </mat-option>
+                              </mat-autocomplete>
+                            </td>
+
+                            <td class="text_center">
+                              <button
+                                mat-raised-button
+                                type="button"
+                                id="onAction"
+                                tabindex="6"
+                                (click)="onClick_AddConsignee()"
+                                class="btn btn-success btn-round btn-sm p-1 m-0"
+                              >
+                                <i class="material-icons">add</i>
+                              </button>
+                            </td>
+                          </tr>
+
+                          <!-- =======================Loop to display thc consignee lists================ -->
+                          <tr
+                            id="rowThcRequest"
+                            *ngFor="
+                              let row of this.thcPreData.thcPredataConsignee;
+                              let i = index
+                            "
+                          >
+                            <td class="text_center">{{ i + 1 }}</td>
+                            <td
+                              style="width: 30%"
+                              (dblclick)="onEditConsigneeEven(row)"
+                              (click)="onClickConsignee(row)"
+                            >
+                              <ng-preconsignee
+                                *ngIf="
+                                  row.editing == undefined ||
+                                  row.editing == false
+                                "
+                              >
+                                {{
+                                  row.consignee != null
+                                    ? row.consignee.name
+                                    : " "
+                                }}
+                              </ng-preconsignee>
+
+                              <ng-preconsignee *ngIf="row.editing == true">
+                                <input
+                                  (keyup.enter)="onConsigneeEnter(row)"
+                                  type="text"
+                                  placeholder="consignee"
+                                  formControlName="editconsignee"
+                                  [(ngModel)]="row.consignee"
+                                  matInput
+                                  tabindex="7"
+                                  [matAutocomplete]="autoConsignee"
+                                />
+                                <mat-autocomplete
+                                  #autoConsignee="matAutocomplete"
+                                  [displayWith]="displayConsignee"
+                                  (optionSelected)="
+                                    onSelectionConsigneeChanged($event, row)
+                                  "
+                                >
+                                  <mat-option
+                                    *ngFor="let con of filterConsignee | async"
+                                    [value]="con"
+                                  >
+                                    {{ con.name }}
+                                  </mat-option>
+                                </mat-autocomplete>
+                              </ng-preconsignee>
+                            </td>
+
+                            <td>
+                              <ng-container>
+                                <button
+                                  *ngIf="row.editing"
+                                  matTooltip="Save"
+                                  mat-raised-button
+                                  type="button"
+                                  (click)="onConsigneeEnter(row)"
+                                  mat-raised-button
+                                  class="btn btn-primary btn-round btn-sm p-1 m-0"
+                                >
+                                  <i class="material-icons">save</i>
+                                </button>
+                              </ng-container>
+
+                              <ng-container *ngIf="!row.editing">
+                                <button
+                                  matTooltip="Edit"
+                                  mat-raised-button
+                                  type="button"
+                                  mat-raised-button
+                                  [hidden]="!permission.isUpdate"
+                                  (click)="onEditConsigneeEven(row)"
+                                  class="btn btn-success btn-round btn-sm p-1 m-0"
+                                >
+                                  <i class="material-icons">edit</i>
+                                </button>
+
+                                <button
+                                  matTooltip="Delete"
+                                  mat-raised-button
+                                  type="button"
+                                  (click)="onClick_deleteConsignee(row)"
+                                  mat-raised-button
+                                  [hidden]="!permission.isDelete"
+                                  class="btn btn-danger btn-round btn-sm p-1 m-0 ml-2"
+                                >
+                                  <i class="material-icons">delete</i>
+                                </button>
+                              </ng-container>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  <!-- deposit container type -->
+                  <div class="col-md-6">
+                    <div class="table-responsive">
+                      <table>
+                        <thead class="thead-dark">
+                          <tr>
+                            <th
+                              scope="col"
+                              style="width: 5%"
+                              class="txt_center text-primary"
+                            >
+                              No
+                            </th>
+                            <th
+                              scope="col"
+                              class="txt_center text-primary"
+                              style="width: 55%"
+                            >
+                              Container Size
+                            </th>
+                            <th
+                              scope="col"
+                              class="txt_center text-primary"
+                              style="width: 20%"
+                            >
+                              Amount
+                            </th>
+                            <th
+                              scope="col"
+                              class="txt_center text-primary"
+                              style="width: 10%"
+                            >
+                              Action
+                            </th>
+                          </tr>
+                        </thead>
+
+                        <tbody>
+                          <tr class="tableInput">
+                            <td class="text_center"></td>
+                            <td>
+                              <mat-select
+                                required
+                                type="text"
+                                (keyup.enter)="onClick_AddContainerSize()"
+                                placeholder="container size"
+                                formControlName="containerSize"
+                                matInput
+                                tabindex="3"
+                                multiple
+                              >
+                                <mat-option
+                                  *ngFor="
+                                    let conSize of filterContainerSize | async
+                                  "
+                                  [value]="conSize"
+                                >
+                                  {{ conSize.value }}
+                                </mat-option>
+                              </mat-select>
+                            </td>
+                            <td>
+                              <input
+                                type="number"
+                                matInput
+                                (keyup.enter)="onClick_AddContainerSize()"
+                                formControlName="amount"
+                                placeholder="amount"
+                                tabindex="4"
+                              />
+                            </td>
+
+                            <td class="text_center">
+                              <button
+                                mat-raised-button
+                                type="button"
+                                id="onAction"
+                                tabindex="6"
+                                (click)="onClick_AddContainerSize()"
+                                class="btn btn-success btn-round btn-sm p-1 m-0"
+                              >
+                                <i class="material-icons">add</i>
+                              </button>
+                            </td>
+                          </tr>
+
+                          <!-- =======================Loop to display thc container size lists================ -->
+                          <tr
+                            *ngFor="
+                              let row of this.thcPreData.thcPredataDepositSize;
+                              let i = index
+                            "
+                          >
+                            <td class="text_center">{{ i + 1 }}</td>
+                            <td
+                              (dblclick)="onEditContainerSizeEven(row)"
+                              (click)="onConSizeClick(row)"
+                            >
+                              <ng-thcpredata
+                                *ngIf="
+                                  row.editing == undefined ||
+                                  row.editing == false
+                                "
+                              >
+                                {{
+                                  row.containerSize != null
+                                    ? row.containerSize.value
+                                    : " "
+                                }}
+                              </ng-thcpredata>
+
+                              <ng-thcpredata *ngIf="row.editing == true">
+                                <input
+                                  (keyup.enter)="onConSizeEnter(row)"
+                                  type="text"
+                                  placeholder="container size"
+                                  formControlName="editcontainerSize"
+                                  [(ngModel)]="row.containerSize"
+                                  matInput
+                                  tabindex="7"
+                                  [matAutocomplete]="autoContainerSize"
+                                />
+                                <mat-autocomplete
+                                  #autoContainerSize="matAutocomplete"
+                                  [displayWith]="displayContainerSize"
+                                  (optionSelected)="
+                                    onSelectionContainerSizeChanged($event, row)
+                                  "
+                                >
+                                  <mat-option
+                                    *ngFor="
+                                      let conSize of filterContainerSize | async
+                                    "
+                                    [value]="conSize"
+                                  >
+                                    {{ conSize.value }}
+                                  </mat-option>
+                                </mat-autocomplete>
+                              </ng-thcpredata>
+                            </td>
+
+                            <td
+                              (dblclick)="onEditContainerSizeEven(row)"
+                              (click)="onConSizeClick(row)"
+                            >
+                              <ng-thcpredata
+                                *ngIf="
+                                  row.editing == undefined ||
+                                  row.editing == false
+                                "
+                              >
+                                <div id="amount">
+                                  $ {{ row.amount | number }}
+                                </div>
+                              </ng-thcpredata>
+
+                              <ng-thcpredata *ngIf="row.editing == true">
+                                <input
+                                  matInput
+                                  type="number"
+                                  required
+                                  [(ngModel)]="row.amount"
+                                  id="ctn"
+                                  tabindex="2"
+                                  (keyup.enter)="onConSizeEnter(row)"
+                                  placeholder="amount"
+                                  [ngModelOptions]="{ standalone: true }"
+                                />
+                              </ng-thcpredata>
+                            </td>
+
+                            <td>
+                              <ng-container>
+                                <button
+                                  *ngIf="row.editing"
+                                  matTooltip="Save"
+                                  mat-raised-button
+                                  type="button"
+                                  (click)="onConSizeEnter(row)"
+                                  mat-raised-button
+                                  class="btn btn-primary btn-round btn-sm p-1 m-0"
+                                >
+                                  <i class="material-icons">save</i>
+                                </button>
+                              </ng-container>
+
+                              <ng-container *ngIf="!row.editing">
+                                <button
+                                  matTooltip="Edit"
+                                  mat-raised-button
+                                  type="button"
+                                  mat-raised-button
+                                  [hidden]="!permission.isUpdate"
+                                  (click)="onEditContainerSizeEven(row)"
+                                  class="btn btn-success btn-round btn-sm p-1 m-0"
+                                >
+                                  <i class="material-icons">edit</i>
+                                </button>
+
+                                <button
+                                  matTooltip="Delete"
+                                  mat-raised-button
+                                  type="button"
+                                  (click)="onClick_deleteContainerSize(row)"
+                                  mat-raised-button
+                                  [hidden]="!permission.isDelete"
+                                  class="btn btn-danger btn-round btn-sm p-1 m-0 ml-2"
+                                >
+                                  <i class="material-icons">delete</i>
+                                </button>
+                              </ng-container>
+                            </td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- save template button -->
+      <div class="d-flex justify-content-end p-2">
+        <button
+          mat-raised-button
+          type="button"
+          class="btn btn-primary btn-sm mr-2"
+          (click)="onClick_save()"
+          [hidden]="!permission.isAdd"
+        >
+          Save
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

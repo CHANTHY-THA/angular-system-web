@@ -1,0 +1,194 @@
+// ─── Card ───────────────────────────────────────────────────────────────────
+
+.card {
+  margin: 0;
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+
+  .card-body {
+    padding: 10px 20px;
+  }
+}
+
+th,
+.status-button {
+  text-transform: uppercase;
+  font-size: 12px !important;
+  font-weight: 600 !important;
+  color: #344563;
+  letter-spacing: 0.4px;
+  white-space: nowrap;
+}
+
+td {
+  font-size: 13px !important;
+  color: #374151;
+}
+
+.mat-table.mat-table {
+  min-width: 1200px;
+}
+
+@media (max-width: 900px) {
+  /* header table */
+  .mat-table.mat-table {
+    min-width: 1200px;
+  }
+
+  .mat-header-row,
+  .mat-footer-row,
+  .mat-row {
+    min-width: 700px;
+  }
+}
+
+.action_button {
+  display: flex;
+  align-items: center;
+}
+
+.action_icon {
+  display: flex;
+  align-items: center;
+  font-size: 18px;
+}
+
+.selectedItem {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.onPendingStatus {
+  background-color: rgba(122, 122, 129, 0.894);
+}
+
+.onConfirmStatus {
+  background-color: rgba(53, 172, 160, 0.883);
+}
+
+.onRejectStatus {
+  background-color: #ea0c0c;
+}
+
+.onApproveStatus {
+  background-color: rgba(24, 125, 23, 0.745);
+}
+
+.cursor-pointer {
+  cursor: pointer;
+}
+
+.assign-bizPartner {
+  padding: 10px;
+  width: 250px;
+}
+
+.assign-bizPartner input {
+  width: 100%;
+  padding: 7px 5px;
+  box-sizing: border-box;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+table td input:focus,
+.assign-bizPartner input:focus {
+  box-shadow: 0 0 0 0.5px #1a73e8;
+  border-color: #1a73e8;
+}
+
+table td input {
+  margin: 0;
+  width: 80%;
+  padding: 8px 5px;
+  box-sizing: border-box;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  background: white;
+}
+
+// ─── Modal ───────────────────────────────────────────────────────────────────
+
+.modal-dialog {
+  max-width: 500px;
+
+  @media (min-width: 576px) {
+    max-width: 500px;
+  }
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e0e0e0;
+
+  .modal-title {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    color: #333;
+  }
+
+  .close {
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    padding: 4px;
+
+    mat-icon {
+      color: #666;
+    }
+    &:hover mat-icon {
+      color: #333;
+    }
+  }
+}
+
+.modal-body {
+  padding: 20px;
+
+  .full-width {
+    width: 100%;
+  }
+}
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 12px 16px;
+  border-top: 1px solid #e0e0e0;
+
+  .filterBtn {
+    display: inline-flex;
+    align-items: center;
+    margin-top: 10px;
+    gap: 6px;
+
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+      line-height: 18px;
+    }
+  }
+}
+
+.mat-column-status {
+  width: 80px;
+  min-width: 80px;
+  max-width: 80px;
+  white-space: nowrap;
+}
+
+.mat-column-action {
+  width: 50px;
+  min-width: 50px;
+  max-width: 50px;
+  text-align: center;
+  white-space: nowrap;
+}

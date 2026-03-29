@@ -1,0 +1,12 @@
+<div class="alert-box alert-{{ type }}" *ngIf="visible && message" role="alert">
+  <mat-icon class="alert-icon" [class.spin]="type === 'loading'">{{ icon }}</mat-icon>
+
+  <div class="alert-content">
+    <span class="alert-title" *ngIf="title">{{ title }}</span>
+    <span class="alert-message">{{ message }}</span>
+  </div>
+
+  <button class="alert-close" *ngIf="dismissible && type !== 'loading'" (click)="dismiss()" aria-label="Dismiss">
+    <mat-icon>close</mat-icon>
+  </button>
+</div>

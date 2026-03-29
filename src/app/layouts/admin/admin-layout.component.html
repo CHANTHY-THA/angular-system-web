@@ -1,0 +1,55 @@
+<div class="wrappere">
+  <div class="loader" [hidden]="inviableLoading">
+    <svg class="circular" viewBox="25 25 50 50">
+      <circle
+        class="path"
+        cx="50"
+        cy="50"
+        r="20"
+        fill="none"
+        stroke-width="2"
+        stroke-miterlimit="10"
+      />
+    </svg>
+  </div>
+  <div class="group-component" [hidden]="!inviableLoading">
+    <div class="sidebar">
+      <!-- <div class="sidebar" data-color="rose" data-background-color="white"> -->
+      <app-sidebar-cmp></app-sidebar-cmp>
+      <div class="sidebar-background"></div>
+      <!-- <div class="sidebar-background" style="background-color: #fff"></div> -->
+    </div>
+    <div class="main-panel">
+      <app-navbar-cmp></app-navbar-cmp>
+      <!-- <app-fixedplugin></app-fixedplugin> -->
+      <router-outlet></router-outlet>
+      <app-footer-cmp></app-footer-cmp>
+
+      <!-- <div>
+        <footer class="footer">
+          <div class="container-fluid">
+            <nav class="pull-left">
+              <ul>
+                <li>
+                  <a href="#dashboard">
+                    CKSN
+                    <span matTooltip="Booking System Version"
+                      >V {{ version }}</span
+                    >
+                  </a>
+                </li>
+              </ul>
+            </nav>
+            <div class="copyright pull-right">
+              &copy;
+              {{ year | date : "yyyy" }}
+              <a href="https://cksntransport.com/" target="_blank"
+                >Your trusted transport partner</a
+              >
+            </div>
+          </div>
+        </footer>
+      </div> -->
+    </div>
+  </div>
+</div>

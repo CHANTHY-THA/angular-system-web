@@ -1,0 +1,198 @@
+<div class="main-content p-0 m-0" [hidden]="!permission.isView">
+  <div class="loader" [hidden]="inviableLoading">
+    <svg class="circular" viewBox="25 25 50 50">
+      <circle
+        class="path"
+        cx="50"
+        cy="50"
+        r="20"
+        fill="none"
+        stroke-width="2"
+        stroke-miterlimit="10"
+      />
+    </svg>
+  </div>
+  <div class="container-fluid" [hidden]="!inviableLoading">
+    <div class="row">
+      <div class="col-md-12">
+        <div class="card m-0">
+          <div class="card-body">
+            <div class="d-flex justify-content-start">
+              <h4>Service Summary</h4>
+              <div style="margin-top: -8px">
+                <button
+                  matTooltip="Service Menu"
+                  mat-icon-button
+                  [matMenuTriggerFor]="menu"
+                  aria-label="icon-button with a menu"
+                >
+                  <mat-icon>more_vert</mat-icon>
+                </button>
+                <mat-menu #menu="matMenu">
+                  <button
+                    [disabled]="!permission.isAdd"
+                    mat-menu-item
+                    (click)="onClick_Create()"
+                  >
+                    <mat-icon>add_circle_outline</mat-icon>
+                    <span>New</span>
+                  </button>
+                </mat-menu>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-3">
+                <div class="search-field" [class.focused]="isFocused">
+                  <mat-icon class="search-icon">search</mat-icon>
+                  <input
+                    matInput
+                    type="text"
+                    placeholder="Search..."
+                    name="criterial"
+                    (keyup)="applyFilter($event)"
+                    (keyup.enter)="onClick_Search(criterial)"
+                    [(ngModel)]="criterial"
+                    class="search-input"
+                    (focus)="isFocused = true"
+                    (blur)="isFocused = false"
+                  />
+
+                  <button
+                    *ngIf="criterial"
+                    class="clear-button"
+                    matTooltip="clear"
+                    (click)="criterial = ''; refreshData(refresh)"
+                  >
+                    <mat-icon>close</mat-icon>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="tbl-container table-responsive">
+              <table
+                mat-table
+                #tblThcService
+                [(dataSource)]="dataSourceThcService"
+                matSort
+              >
+                <ng-expense matColumnDef="ServiceName">
+                  <th
+                    style="width: 20%"
+                    mat-header-cell
+                    *matHeaderCellDef
+                    mat-sort-header
+                  >
+                    Service Name
+                  </th>
+                  <td mat-cell matRipple *matCellDef="let element">
+                    <span (click)="onClick_edit(element.ID)" class="link">{{
+                      element.serviceName
+                    }}</span>
+                  </td>
+                </ng-expense>
+
+                <ng-expense matColumnDef="Cost">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    PRICE
+                  </th>
+                  <td
+                    class="font_bold"
+                    mat-cell
+                    matRipple
+                    *matCellDef="let element"
+                  >
+                    $ {{ element.cost | number }}
+                  </td>
+                </ng-expense>
+
+                <ng-expense matColumnDef="Description">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    DESCRIPTION
+                  </th>
+                  <td mat-cell matRipple *matCellDef="let element">
+                    {{ element.description }}
+                  </td>
+                </ng-expense>
+
+                <ng-expense matColumnDef="Acc_code">
+                  <th mat-header-cell *matHeaderCellDef>ACC CODE</th>
+                  <td mat-cell matRipple *matCellDef="let element">
+                    {{ element.coa.Coa_code }}
+                  </td>
+                </ng-expense>
+
+                <ng-expense matColumnDef="Acc_name">
+                  <th mat-header-cell *matHeaderCellDef>ACC NAME</th>
+                  <td mat-cell matRipple *matCellDef="let element">
+                    {{ element.coa.Coa_name }}
+                  </td>
+                </ng-expense>
+
+                <ng-expense matColumnDef="action" stickyEnd>
+                  <th
+                    mat-header-cell
+                    class="text-center"
+                    *matHeaderCellDef
+                  ></th>
+                  <td mat-cell *matCellDef="let element">
+                    <div class="d-flex justify-content-center">
+                      <button
+                        matTooltip="Edit"
+                        mat-raised-button
+                        type="button"
+                        (click)="onClick_edit(element.ID)"
+                        class="btn btn-success btn-link p-1 m-0"
+                      >
+                        <i class="material-icons">edit</i>
+                      </button>
+
+                      <button
+                        matTooltip="Delete"
+                        mat-raised-button
+                        type="button"
+                        (click)="onClick_remove(element)"
+                        [hidden]="!permission.isDelete"
+                        class="btn btn-danger btn-link p-0 ml-2"
+                      >
+                        <i class="material-icons">delete</i>
+                      </button>
+                    </div>
+                  </td>
+                </ng-expense>
+
+                <tr
+                  mat-header-row
+                  *matHeaderRowDef="displayedColumns; sticky: true"
+                ></tr>
+                <tr
+                  class="mat-row"
+                  mat-row
+                  *matRowDef="let row; columns: displayedColumns"
+                ></tr>
+
+                <tr class="mat-row no-data-row" *matNoDataRow>
+                  <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+                    <div class="no-data-content">
+                      <mat-icon>inbox</mat-icon>
+                      <p>No data found</p>
+                    </div>
+                  </td>
+                </tr>
+              </table>
+            </div>
+
+            <mat-paginator
+              [length]="pageLength"
+              [pageSize]="pageSize"
+              [pageSizeOptions]="pageSizeOptions"
+              (page)="paginatorEvent($event)"
+            >
+            </mat-paginator>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,753 @@
+<div class="main-content" [hidden]="!permission.isView">
+  <div class="container-fluid">
+    <div class="row">
+      <div class="col-md-12">
+        <div class="card">
+          <div class="card-body">
+            <div class="header-section">
+              <span class="page-title">Expense Request</span>
+              <div class="mat-menu">
+                <button
+                  matTooltip="Menu"
+                  mat-icon-button
+                  [matMenuTriggerFor]="menu"
+                  class="menu-button"
+                >
+                  <mat-icon class="head-menu-icon">more_vert</mat-icon>
+                </button>
+                <mat-menu #menu="matMenu">
+                  <button
+                    mat-menu-item
+                    [disabled]="!permission.isAdd || loading"
+                    routerLink="/expense-form"
+                  >
+                    <mat-icon>add_circle_outline</mat-icon>
+                    <span>New</span>
+                  </button>
+                  <button
+                    mat-menu-item
+                    (click)="openModal()"
+                    [disabled]="!permission.isApprove"
+                  >
+                    <mat-icon>cloud_upload</mat-icon>
+                    <span>CSV Import</span>
+                  </button>
+                </mat-menu>
+              </div>
+            </div>
+
+            <div class="row toolbar-row align-items-center">
+              <div
+                class="col-12 col-sm-6 col-md-4 d-flex align-items-center search-col"
+              >
+                <div
+                  class="search-field flex-grow-1"
+                  [class.focused]="isFocused"
+                >
+                  <mat-icon class="search-icon">search</mat-icon>
+                  <input
+                    matInput
+                    type="text"
+                    placeholder="Search..."
+                    name="criterial"
+                    (keyup)="applyFilter($event)"
+                    (keyup.enter)="onClick_Search(criterial)"
+                    [(ngModel)]="criterial"
+                    class="search-input"
+                    (focus)="isFocused = true"
+                    (blur)="isFocused = false"
+                  />
+                  <mat-spinner
+                    *ngIf="isSearching"
+                    diameter="16"
+                    class="search-spinner"
+                  ></mat-spinner>
+                  <button
+                    *ngIf="criterial && !isSearching"
+                    class="clear-button"
+                    matTooltip="Clear"
+                    (click)="criterial = ''; refreshData(refresh)"
+                  >
+                    <mat-icon>close</mat-icon>
+                  </button>
+                </div>
+
+                <button
+                  mat-stroked-button
+                  class="filter-btn"
+                  matTooltip="Filter"
+                  data-toggle="modal"
+                  data-target="#modalFilter"
+                >
+                  <mat-icon>filter_list</mat-icon>
+                  Filter
+                </button>
+              </div>
+
+              <div class="col-12 col-md-3 mt-md-0">
+                <div class="status-update-bar">
+                  <mat-form-field class="status-select" appearance="outline">
+                    <mat-label>Update Status</mat-label>
+                    <mat-select
+                      [(ngModel)]="selectStatusID"
+                      [disabled]="loading"
+                    >
+                      <mat-option
+                        *ngFor="let expenseStatus of expenseStatusesList"
+                        [value]="expenseStatus.ID"
+                      >
+                        {{ expenseStatus.value }}
+                      </mat-option>
+                    </mat-select>
+                  </mat-form-field>
+
+                  <button
+                    mat-flat-button
+                    color="primary"
+                    type="button"
+                    class="update-status-btn"
+                    [disabled]="
+                      selection.selected.length === 0 ||
+                      !selectStatusID ||
+                      loading
+                    "
+                    [matTooltip]="
+                      selection.selected.length > 0
+                        ? 'Apply to ' +
+                          selection.selected.length +
+                          ' expense(s)'
+                        : 'Select expense first'
+                    "
+                    (click)="onClick_updateStatus()"
+                  >
+                    <mat-icon [class.spin]="loading">
+                      {{ loading ? "refresh" : "check_circle" }}
+                    </mat-icon>
+                    Apply
+                  </button>
+                </div>
+              </div>
+
+              <div
+                class="col-12 col-md-5 d-flex justify-content-start justify-content-md-end align-items-center mt-1 mt-md-0 action-col"
+              >
+                <span class="mr-2" [hidden]="selection.selected.length <= 0">
+                  {{ selection.selected.length }} selected
+                </span>
+
+                <button
+                  *ngIf="permission.isAdd"
+                  mat-raised-button
+                  color="primary"
+                  class="create-btn"
+                  routerLink="/expense-form"
+                  matTooltip="Create new expense"
+                >
+                  <mat-icon>add</mat-icon>
+                  Create
+                </button>
+              </div>
+            </div>
+
+            <div class="tbl-container table-responsive">
+              <table
+                mat-table
+                #tblExpense
+                [(dataSource)]="dataSourceExpense"
+                matSort
+              >
+                <ng-container matColumnDef="checkbox" sticky>
+                  <th
+                    [hidden]="!permission.isViewAll"
+                    mat-header-cell
+                    *matHeaderCellDef
+                  >
+                    <mat-checkbox
+                      [disabled]="permission.isApprove"
+                      class="check-box text-center"
+                      (change)="$event ? masterToggle() : null"
+                      [checked]="selection.hasValue() && isAllSelected()"
+                      [indeterminate]="selection.hasValue() && !isAllSelected()"
+                    ></mat-checkbox>
+                  </th>
+
+                  <td
+                    [hidden]="!permission.isViewAll"
+                    mat-cell
+                    matRipple
+                    *matCellDef="let element"
+                  >
+                    <mat-checkbox
+                      class="check-box text-center"
+                      (click)="$event.stopPropagation()"
+                      (change)="$event ? selection.toggle(element) : null"
+                      [checked]="selection.isSelected(element)"
+                      [disabled]="!isSelectable(element)"
+                    ></mat-checkbox>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="CKSNFile">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    CKSNFile
+                  </th>
+                  <td mat-cell matRipple *matCellDef="let element">
+                    <div class="d-flex link font-bold">
+                      <span
+                        [matBadge]="element.numOfReject"
+                        matBadgeSize="small"
+                        matBadgeOverlap="false"
+                        matBadgeColor="warn"
+                        *ngIf="element.numOfExist <= 1"
+                        (click)="onClick_edit(element.ID)"
+                        >{{ element.CKSNFile }}</span
+                      >
+
+                      <span
+                        [matBadge]="element.numOfReject"
+                        matBadgeSize="small"
+                        matBadgeOverlap="false"
+                        matBadgeColor="warn"
+                        class="cksnfile"
+                        *ngIf="element.numOfExist > 1"
+                        (click)="onClick_edit(element.ID)"
+                        >{{ element.CKSNFile }}</span
+                      >
+                    </div>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="OFFICE">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    <mat-label>OFFICE</mat-label>
+                    <mat-select
+                      [hidden]="!permission.isViewAll"
+                      [(ngModel)]="officeID"
+                      matTooltip="Select Filter office"
+                      class="onSelection col-md-1"
+                      name="expenseOfficeID"
+                      (selectionChange)="getExpenseByFilter()"
+                    >
+                      <mat-option
+                        *ngFor="let office of officeList"
+                        [value]="office.ID"
+                      >
+                        {{ office.Name }}</mat-option
+                      >
+                    </mat-select>
+                  </th>
+                  <td
+                    mat-cell
+                    matRipple
+                    *matCellDef="let element"
+                    title="{{ element.officeops?.Name }}"
+                  >
+                    {{
+                      element.officeops
+                        ? element.officeops.Name.length >= 20
+                          ? element.officeops.Name.substr(0, 20) + "..."
+                          : element.officeops.Name
+                        : ""
+                    }}
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="user">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    <mat-label>USER</mat-label>
+                    <mat-select
+                      [hidden]="!permission.isViewAll"
+                      matTooltip="Select Filter user"
+                      class="onSelection col-md-1"
+                      [(ngModel)]="userID"
+                      name="expenseUserID"
+                      (selectionChange)="getExpenseByFilter()"
+                    >
+                      <mat-option
+                        *ngFor="let user of userList"
+                        [value]="user.ID"
+                      >
+                        {{ user.lastName }} {{ user.firstName }}
+                      </mat-option>
+                    </mat-select>
+                  </th>
+                  <td
+                    mat-cell
+                    *matCellDef="let element"
+                    title="{{ element.user }}"
+                  >
+                    {{
+                      element.user != null
+                        ? element.user.length >= 25
+                          ? element.user.substr(0, 25) + "..."
+                          : element.user
+                        : ""
+                    }}
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="CONSIGNEE">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    CONSIGNEE
+                  </th>
+                  <td
+                    mat-cell
+                    matRipple
+                    *matCellDef="let element"
+                    title="{{ element.booking?.consignee?.name }}"
+                  >
+                    {{
+                      element.booking
+                        ? element.booking.consignee
+                          ? element.booking.consignee.name.length >= 20
+                            ? element.booking.consignee.name.substr(0, 20) +
+                              "..."
+                            : element.booking.consignee.name
+                          : ""
+                        : ""
+                    }}
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="SHIPPER">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    SHIPPER
+                  </th>
+                  <td
+                    mat-cell
+                    matRipple
+                    *matCellDef="let element"
+                    title="{{ element.booking?.shipperExporterSeller?.name }}"
+                  >
+                    {{
+                      element.booking
+                        ? element.booking.shipperExporterSeller
+                          ? element.booking.shipperExporterSeller.name.length >=
+                            20
+                            ? element.booking.shipperExporterSeller.name.substr(
+                                0,
+                                20
+                              ) + "..."
+                            : element.booking.shipperExporterSeller.name
+                          : ""
+                        : ""
+                    }}
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="submitDate">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    SUBMIT DATE
+                  </th>
+                  <td mat-cell matRipple *matCellDef="let element">
+                    {{ element.submitDate | date: "dd-MMM-yyyy" }}
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="modify_date">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    MODIFY DATE
+                  </th>
+                  <td mat-cell matRipple *matCellDef="let element">
+                    {{ element.modify_date | date: "dd-MMM-yyyy hh:mm aa" }}
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="clearanceDate">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    CLEARANCE DATE
+                  </th>
+                  <td mat-cell matRipple *matCellDef="let element">
+                    {{ element.clearanceDate | date: "dd-MMM-yyyy" }}
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="bk_user">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    OPERATION
+                  </th>
+                  <td
+                    mat-cell
+                    *matCellDef="let element"
+                    title="{{ element.bk_user }}"
+                  >
+                    {{
+                      element.bk_user != null
+                        ? element.bk_user.length >= 25
+                          ? element.bk_user.substr(0, 25) + "..."
+                          : element.bk_user
+                        : ""
+                    }}
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="feedback">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    REMARK
+                  </th>
+                  <td
+                    style="color: red"
+                    mat-cell
+                    matRipple
+                    *matCellDef="let element"
+                    title="{{ element.feedback }}"
+                  >
+                    {{
+                      element.feedback
+                        ? element.feedback.length >= 25
+                          ? element.feedback.substr(0, 25) + "..."
+                          : element.feedback
+                        : ""
+                    }}
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="approve_by">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    APPROVE BY
+                  </th>
+                  <td
+                    mat-cell
+                    *matCellDef="let element"
+                    title="{{ element.approve_by }}"
+                  >
+                    {{
+                      element.approve_by != null
+                        ? element.approve_by.length >= 25
+                          ? element.approve_by.substr(0, 25) + "..."
+                          : element.approve_by
+                        : ""
+                    }}
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="amount">
+                  <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                    AMOUNT
+                  </th>
+                  <td mat-cell matRipple *matCellDef="let element">
+                    <div
+                      [ngClass]="[
+                        'amount',
+                        element.amount >= 0
+                          ? 'amount-active'
+                          : 'amount-inactive',
+                      ]"
+                    >
+                      $ {{ element.amount | number }}
+                    </div>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="status" stickyEnd>
+                  <th mat-header-cell class="text-center" *matHeaderCellDef>
+                    <div class="status-section">
+                      <button
+                        mat-button
+                        [matMenuTriggerFor]="statusMenu"
+                        class="status-button"
+                        (menuOpened)="menuOpen = true"
+                        (menuClosed)="menuOpen = false"
+                      >
+                        <span>Status</span>
+                        <mat-icon class="arrow-icon" [class.rotate]="menuOpen">
+                          keyboard_arrow_down
+                        </mat-icon>
+                      </button>
+                    </div>
+
+                    <mat-menu #statusMenu="matMenu">
+                      <button
+                        mat-menu-item
+                        *ngFor="let expenseStatus of expenseStatuses"
+                        (click)="getExpenseByStatus(expenseStatus.ID)"
+                      >
+                        <span> {{ expenseStatus.value }}</span>
+                      </button>
+                    </mat-menu>
+                  </th>
+
+                  <td
+                    mat-cell
+                    matRipple
+                    *matCellDef="let element"
+                    class="text-center"
+                  >
+                    <span
+                      class="status-badge"
+                      [ngClass]="statusClassMap[element.expenseStatus.ID]"
+                    >
+                      {{ element.expenseStatus.value }}
+                    </span>
+                  </td>
+                </ng-container>
+
+                <ng-container matColumnDef="action" stickyEnd>
+                  <th
+                    mat-header-cell
+                    class="text-center"
+                    *matHeaderCellDef
+                  ></th>
+                  <td mat-cell *matCellDef="let element">
+                    <button mat-icon-button [matMenuTriggerFor]="beforeMenu">
+                      <mat-icon class="mat-menu-icon">more_vert</mat-icon>
+                    </button>
+                    <mat-menu #beforeMenu="matMenu" xPosition="before">
+                      <button
+                        mat-menu-item
+                        (click)="onClick_print(element)"
+                        class="action_button"
+                      >
+                        <mat-icon class="action_icon">print</mat-icon>
+                        <span>Print</span>
+                      </button>
+                      <button
+                        mat-menu-item
+                        (click)="onClick_edit(element.ID)"
+                        [hidden]="!permission.isUpdate"
+                        class="action_button"
+                      >
+                        <mat-icon class="action_icon">edit</mat-icon>
+                        <span>Edit</span>
+                      </button>
+                      <button
+                        mat-menu-item
+                        (click)="onClick_remove(element)"
+                        [hidden]="!permission.isDelete"
+                        class="action_button"
+                      >
+                        <mat-icon class="action_icon">delete</mat-icon>
+                        <span>Delete</span>
+                      </button>
+                    </mat-menu>
+                  </td>
+                </ng-container>
+
+                <tr
+                  mat-header-row
+                  *matHeaderRowDef="displayedColumns; sticky: true"
+                ></tr>
+                <tr
+                  class="mat-row row-animate"
+                  [style.--row-delay]="(i * 35 > 600 ? 600 : i * 35) + 'ms'"
+                  mat-row
+                  *matRowDef="let row; columns: displayedColumns; let i = index"
+                  [class.row-selected]="selection.isSelected(row)"
+                ></tr>
+
+                <tr class="mat-row no-data-row" *matNoDataRow>
+                  <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+                    <div class="no-data-content" *ngIf="loading">
+                      <mat-spinner [diameter]="30"></mat-spinner>
+                      <p>Loading...</p>
+                    </div>
+                    <div class="no-data-content" *ngIf="!loading">
+                      <mat-icon>inbox</mat-icon>
+                      <p>No data found</p>
+                    </div>
+                  </td>
+                </tr>
+              </table>
+            </div>
+          </div>
+
+          <mat-paginator
+            [length]="pageLength"
+            [pageSize]="pageSize"
+            [pageSizeOptions]="pageSizeOptions"
+            showFirstLastButtons
+            (page)="paginatorEvent($event)"
+          >
+          </mat-paginator>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===============Filter data=================== -->
+  <div
+    class="modal fade modal-mini modal-primary"
+    id="modalFilter"
+    tabindex="-1"
+    role="dialog"
+    aria-labelledby="myModalLabel"
+  >
+    <div class="modal-dialog">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title">
+            <mat-icon style="vertical-align: middle; margin-right: 6px"
+              >filter_list</mat-icon
+            >
+            Filter
+          </h5>
+          <button mat-button type="button" class="close" data-dismiss="modal">
+            <mat-icon>clear</mat-icon>
+          </button>
+        </div>
+        <div class="modal-body">
+          <form [formGroup]="filterForm">
+            <div class="row">
+              <div class="col-md-6">
+                <mat-form-field>
+                  <input
+                    matInput
+                    (focus)="fromDatePciker.open()"
+                    formControlName="fromDate"
+                    [matDatepicker]="fromDatePciker"
+                    name="fromDate"
+                    placeholder="From date"
+                  />
+                  <mat-datepicker-toggle
+                    matSuffix
+                    [for]="fromDatePciker"
+                  ></mat-datepicker-toggle>
+                  <mat-datepicker #fromDatePciker></mat-datepicker>
+                </mat-form-field>
+              </div>
+
+              <div class="col-md-6">
+                <mat-form-field>
+                  <input
+                    matInput
+                    [matDatepicker]="toDatePicker"
+                    formControlName="toDate"
+                    name="toDate"
+                    (focus)="toDatePicker.open()"
+                    placeholder="To Date"
+                  />
+                  <mat-datepicker-toggle
+                    matSuffix
+                    [for]="toDatePicker"
+                  ></mat-datepicker-toggle>
+                  <mat-datepicker #toDatePicker></mat-datepicker>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-6">
+                <mat-form-field>
+                  <input
+                    type="text"
+                    placeholder="User"
+                    aria-label="user"
+                    matInput
+                    formControlName="userOperation"
+                    [matAutocomplete]="autoCompleteUserOperation"
+                  />
+                  <mat-autocomplete
+                    #autoCompleteUserOperation="matAutocomplete"
+                    [displayWith]="displayFNUserOperation"
+                  >
+                    <mat-option
+                      *ngFor="let us of filteredUserOperation | async"
+                      [value]="us"
+                    >
+                      {{ us.lastName + " " + us.firstName }}
+                    </mat-option>
+                  </mat-autocomplete>
+                </mat-form-field>
+              </div>
+
+              <div class="col-md-6">
+                <mat-form-field>
+                  <mat-label>Selection Date</mat-label>
+                  <mat-select formControlName="selectionDate">
+                    <mat-option *ngFor="let d of dateFilter" [value]="d.val">
+                      {{ d.label }}
+                    </mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="col-md-12">
+                <mat-form-field class="w-100">
+                  <mat-label>Status</mat-label>
+                  <mat-select
+                    formControlName="expenseStatus"
+                    name="expenseStatus"
+                    multiple
+                  >
+                    <mat-option
+                      (onSelectionChange)="onSelectAllStatuses($event)"
+                    >
+                      <mat-pseudo-checkbox
+                        [state]="
+                          allStatusesSelected
+                            ? 'checked'
+                            : someStatusesSelected
+                              ? 'indeterminate'
+                              : 'unchecked'
+                        "
+                        style="margin-right: 8px"
+                      ></mat-pseudo-checkbox>
+                      Select All
+                    </mat-option>
+                    <mat-option
+                      *ngFor="let expenseStatus of expenseStatusesFilterList"
+                      [value]="expenseStatus.ID"
+                    >
+                      {{ expenseStatus.value }}
+                    </mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="row mt-2" *ngIf="exportSuccess > 0">
+              <ng-container>
+                <div class="col-sm-7 text-success">
+                  Success : {{ exportSuccess }} Files Exported
+                </div>
+              </ng-container>
+              <p>Duration:{{ elapsedTime }} minutes</p>
+            </div>
+
+            <div class="progress-container mt-2" *ngIf="progress > 0">
+              <div class="progress-bar" [style.width.%]="progress"></div>
+              <div class="progress-text">{{ progress }}%</div>
+            </div>
+          </form>
+        </div>
+
+        <div class="modal-footer">
+          <button
+            matTooltip="Filter"
+            class="btn btn-info btn-sm ml-6"
+            (click)="onFilter()"
+          >
+            Filter
+          </button>
+
+          <!-- Export button -->
+          <div class="p-0 ml-3">
+            <ng-container *ngIf="exportStatus == false">
+              <button
+                matTooltip="Export as PDF"
+                class="btn btn-info btn-sm m-0"
+                (click)="onClickExportPDF()"
+                [disabled]="dataSourceExpense.data.length <= 0"
+              >
+                Export PDF
+              </button>
+            </ng-container>
+
+            <!-- Exporting status -->
+            <ng-container *ngIf="exportStatus == true">
+              <button class="btn btn-info btn-sm ml-2" type="button" disabled>
+                <span
+                  class="spinner-border spinner-border-sm"
+                  role="status"
+                ></span>
+                Exporting...
+              </button>
+            </ng-container>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

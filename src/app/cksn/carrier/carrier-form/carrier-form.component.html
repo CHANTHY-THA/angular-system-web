@@ -1,0 +1,297 @@
+<div class="main-content p-0 m-0" [hidden]="!permission.isView">
+  <div class="container-fluid">
+    <form [formGroup]="CarrierDetailForm" (ngSubmit)="onSubmitCarrierDetail()">
+      <div class="card m-0">
+        <mat-progress-bar
+          [hidden]="!isSaving"
+          mode="indeterminate"
+        ></mat-progress-bar>
+        <div class="card-body">
+          <div class="cardHeader">
+            <div class="cardCarrier">
+              <h4 class="subHeaderTitle">Carrier Form</h4>
+            </div>
+            <button
+              matTooltip="Close"
+              type="button"
+              class="close square-btn"
+              routerLink="/carrier"
+            >
+              <i class="material-icons">clear</i>
+            </button>
+          </div>
+
+          <div class="row mt-2">
+            <div class="col-sm-6">
+              <mat-form-field>
+                <input
+                  matInput
+                  required
+                  [(ngModel)]="carrier.company"
+                  placeholder="Company"
+                  formControlName="company"
+                  (ngModelChange)="
+                    carrier.company =
+                      carrier.company != undefined ? $event.toUpperCase() : ''
+                  "
+                />
+                <mat-error
+                  *ngFor="let validation of validation_messages.company"
+                >
+                  <mat-error
+                    class="error-message"
+                    *ngIf="
+                      CarrierDetailForm.get('company').hasError(
+                        validation.type
+                      ) &&
+                      (CarrierDetailForm.get('company').dirty ||
+                        CarrierDetailForm.get('company').touched)
+                    "
+                  >
+                    {{ validation.message }}
+                  </mat-error>
+                </mat-error>
+              </mat-form-field>
+            </div>
+
+            <div class="col-sm-6">
+              <mat-form-field>
+                <input
+                  matInput
+                  [(ngModel)]="carrier.name"
+                  placeholder="Name"
+                  formControlName="name"
+                  (ngModelChange)="
+                    carrier.name =
+                      carrier.name != undefined ? $event.toUpperCase() : ''
+                  "
+                />
+                <mat-error *ngFor="let validation of validation_messages.name">
+                  <mat-error
+                    class="error-message"
+                    *ngIf="
+                      CarrierDetailForm.get('name').hasError(validation.type) &&
+                      (CarrierDetailForm.get('name').dirty ||
+                        CarrierDetailForm.get('name').touched)
+                    "
+                  >
+                    {{ validation.message }}
+                  </mat-error>
+                </mat-error>
+              </mat-form-field>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6">
+              <div class="row">
+                <div class="col-sm-6">
+                  <mat-form-field>
+                    <input
+                      matInput
+                      [(ngModel)]="carrier.telephone"
+                      placeholder="Telephone "
+                      pattern="^\+?[0-9]{3}-?[0-9]{6,12}$"
+                      formControlName="telephone"
+                    />
+                    <mat-error
+                      *ngFor="let validation of validation_messages.phone"
+                    >
+                      <mat-error
+                        class="error-message"
+                        *ngIf="
+                          CarrierDetailForm.get('telephone').hasError(
+                            validation.type
+                          ) &&
+                          (CarrierDetailForm.get('telephone').dirty ||
+                            CarrierDetailForm.get('telephone').touched)
+                        "
+                      >
+                        {{ validation.message }}
+                      </mat-error>
+                    </mat-error>
+                  </mat-form-field>
+                </div>
+
+                <div class="col-md-6">
+                  <mat-form-field>
+                    <input
+                      matInput
+                      [(ngModel)]="carrier.handPhone"
+                      placeholder="Hand Phone"
+                      pattern="^\+?[0-9]{3}-?[0-9]{6,12}$"
+                      formControlName="handPhone"
+                    />
+                    <mat-error
+                      *ngFor="let validation of validation_messages.phone"
+                    >
+                      <mat-error
+                        class="error-message"
+                        *ngIf="
+                          CarrierDetailForm.get('handPhone').hasError(
+                            validation.type
+                          ) &&
+                          (CarrierDetailForm.get('handPhone').dirty ||
+                            CarrierDetailForm.get('handPhone').touched)
+                        "
+                      >
+                        {{ validation.message }}>
+                      </mat-error>
+                    </mat-error>
+                  </mat-form-field>
+                </div>
+              </div>
+            </div>
+
+            <div class="col-sm-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <mat-form-field>
+                    <input
+                      matInput
+                      [(ngModel)]="carrier.iata"
+                      placeholder="Iata"
+                      formControlName="iata"
+                      (ngModelChange)="
+                        carrier.iata = carrier.iata ? $event.toUpperCase() : ''
+                      "
+                    />
+                  </mat-form-field>
+                </div>
+                <div class="col-md-6">
+                  <mat-form-field>
+                    <input
+                      matInput
+                      [(ngModel)]="carrier.code"
+                      placeholder="Code"
+                      formControlName="code"
+                    />
+                  </mat-form-field>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-sm-6">
+              <mat-form-field>
+                <input
+                  matInput
+                  [(ngModel)]="carrier.email"
+                  placeholder="Email"
+                  formControlName="email"
+                />
+                <mat-error *ngFor="let validation of validation_messages.email">
+                  <mat-error
+                    class="error-message"
+                    *ngIf="
+                      CarrierDetailForm.get('email').hasError(
+                        validation.type
+                      ) &&
+                      (CarrierDetailForm.get('email').dirty ||
+                        CarrierDetailForm.get('email').touched)
+                    "
+                  >
+                    {{ validation.message }}
+                  </mat-error>
+                </mat-error>
+              </mat-form-field>
+            </div>
+            <div class="col-sm-6">
+              <div class="row">
+                <div class="col-md-6">
+                  <mat-form-field>
+                    <input
+                      matInput
+                      [(ngModel)]="carrier.position"
+                      placeholder="Position"
+                      formControlName="position"
+                    />
+                  </mat-form-field>
+                </div>
+                <div class="col-md-6">
+                  <mat-form-field>
+                    <mat-label>Type</mat-label>
+                    <mat-select
+                      [(ngModel)]="carrier.typeID"
+                      formControlName="type"
+                      name="type"
+                    >
+                      <mat-option
+                        *ngFor="let type of typeList"
+                        [value]="type.ID"
+                        >{{ type.value }}
+                      </mat-option>
+                    </mat-select>
+                  </mat-form-field>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-sm-6">
+              <mat-form-field>
+                <input
+                  matInput
+                  [(ngModel)]="carrier.website"
+                  id="website"
+                  formControlName="website"
+                  name="website"
+                  id="website"
+                  placeholder="Website"
+                />
+              </mat-form-field>
+            </div>
+            <div class="col-sm-6">
+              <mat-form-field>
+                <input
+                  matInput
+                  [(ngModel)]="carrier.description"
+                  formControlName="description"
+                  name="description"
+                  id="description"
+                  placeholder="Description"
+                />
+              </mat-form-field>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-sm-6">
+              <mat-form-field>
+                <textarea
+                  matInput
+                  [(ngModel)]="carrier.address"
+                  formControlName="address"
+                  name="Address"
+                  id="Address"
+                  placeholder="Address"
+                ></textarea>
+              </mat-form-field>
+            </div>
+            <div class="col-sm-6">
+              <mat-form-field>
+                <input
+                  matInput
+                  [(ngModel)]="carrier.fax"
+                  placeholder="Fax"
+                  formControlName="fax"
+                />
+              </mat-form-field>
+            </div>
+          </div>
+
+          <div class="d-flex justify-content-end">
+            <button
+              mat-raised-button
+              color="primary"
+              [disabled]="!permission.isAdd"
+              [disabled]="CarrierDetailForm.valid == false"
+            >
+              Save
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

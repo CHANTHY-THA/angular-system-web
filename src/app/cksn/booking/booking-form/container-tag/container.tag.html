@@ -1,0 +1,1132 @@
+<div class="row">
+  <div class="col">
+    <form [formGroup]="conDetailForm">
+      <div class="tbContainer table-responsive" id="table-scroll">
+        <table
+          #table
+          class="table table-bordered table-data tableFixHead"
+          cellCursor="cc"
+          (onKeyPressEvent)="onKeyPressEvent($event)"
+          (onDataPaste)="onDataPaste($event)"
+        >
+          <thead class="thead-dark">
+            <tr>
+              <th class="numberCon text-center">No</th>
+              <th class="truckHandle text-cent" title="Trucking Handle">T/H</th>
+              <th class="containerNo">Container No</th>
+              <th class="freightNo">Freight No</th>
+              <th class="column">Quantity</th>
+              <th class="qtyType">QTY Type</th>
+              <th class="containerSize">Container Size</th>
+              <th class="column">GW</th>
+              <th class="gwType">GW Type</th>
+              <th class="column">CBM</th>
+              <th class="column" title="ETA Border Date">ETA Border</th>
+              <th class="dateNoTime" title="Clearance Date">Clearance</th>
+              <th class="dateTime">Pick Up Date</th>
+              <th class="dateTime">Delivery Date</th>
+              <th class="ladenDepo">Drop off Laden</th>
+              <!-- <th class="ladenDepo">Pick Up Location</th> -->
+              <th class="emptyDepo">Drop off Empty</th>
+              <th class="action text-center">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- =========================Container input field================================ -->
+            <tr class="input-row">
+              <td class="noselect no_color_no_border"></td>
+              <td class="text-center" title="select all">
+                <mat-checkbox
+                  class="check-box"
+                  formControlName="truckHandle"
+                  [(ngModel)]="truckHandle"
+                  (change)="checkAllTruckHandle()"
+                ></mat-checkbox>
+              </td>
+              <td (click)="onPaste()">
+                <!-- (keyup.control.z)="onBack()" -->
+                <input
+                  type="text"
+                  matInput
+                  formControlName="containerNo"
+                  [(ngModel)]="containerNo"
+                  placeholder="CTN No"
+                  tabindex="1"
+                  ng-copy="containerNo"
+                />
+              </td>
+              <td (click)="onNotPaste()">
+                <input
+                  type="text"
+                  matInput
+                  formControlName="freightNo"
+                  [(ngModel)]="freightNo"
+                  placeholder="Freight No"
+                  tabindex="2"
+                />
+              </td>
+              <td (click)="onNotPaste()">
+                <!-- (keypress)="numberOnly($event)" -->
+                <input
+                  class="no-spinner"
+                  matInput
+                  type="number"
+                  tabindex="3"
+                  formControlName="quantity"
+                  [(ngModel)]="quantity"
+                  placeholder="QTY"
+                />
+              </td>
+
+              <td (click)="onNotPaste()">
+                <mat-select
+                  formControlName="quantityUnitTypeID"
+                  [(ngModel)]="quantityUnitTypeID"
+                  name="quantityUnitType"
+                  tabindex="4"
+                >
+                  <mat-option
+                    *ngFor="let quantityUnitType of quantityUnitTypeList"
+                    [value]="quantityUnitType.ID"
+                  >
+                    {{quantityUnitType.value}}</mat-option
+                  >
+                </mat-select>
+              </td>
+
+              <td (click)="onNotPaste()" style="width: 200px">
+                <mat-select
+                  formControlName="containerSize"
+                  [(ngModel)]="containerSize"
+                  name="containerSize"
+                  tabindex="5"
+                >
+                  <mat-option
+                    *ngFor="let containerSize of containerSizeList"
+                    [value]="containerSize.value"
+                  >
+                    {{containerSize.value}}</mat-option
+                  >
+                </mat-select>
+              </td>
+
+              <td (click)="onNotPaste()">
+                <!-- (keypress)="numberOnly($event)" -->
+                <input
+                  class="no-spinner"
+                  matInput
+                  type="number"
+                  formControlName="gw"
+                  [(ngModel)]="gw"
+                  placeholder="GW"
+                  tabindex="6"
+                />
+              </td>
+
+              <td (click)="onNotPaste()">
+                <mat-select
+                  formControlName="gwUnitTypeID"
+                  [(ngModel)]="gwUnitTypeID"
+                  name="gwUnitType"
+                  tabindex="7"
+                >
+                  <mat-option
+                    *ngFor="let gwUnitType of gwUnitTypeList"
+                    [value]="gwUnitType.ID"
+                  >
+                    {{gwUnitType.value}}</mat-option
+                  >
+                </mat-select>
+              </td>
+
+              <td (click)="onNotPaste()">
+                <!-- (keypress)="numberOnly($event)" -->
+                <input
+                  class="no-spinner"
+                  matInput
+                  formControlName="cbm"
+                  [(ngModel)]="cbm"
+                  type="number"
+                  placeholder="CBM"
+                  tabindex="8"
+                />
+              </td>
+
+              <td (click)="onNotPaste()">
+                <input
+                  type="datetime-local"
+                  id="etaborderDate"
+                  name="etaborderDate"
+                  class="no-border dateNotime-input"
+                  formControlName="etaborderDate"
+                  [(ngModel)]="etaborderDate"
+                  tabindex="9"
+                />
+              </td>
+
+              <td (click)="onNotPaste()">
+                <input
+                  type="datetime-local"
+                  id="clearanceDate"
+                  name="clearanceDate"
+                  class="no-border dateNotime-input"
+                  formControlName="clearanceDate"
+                  [(ngModel)]="clearanceDate"
+                  tabindex="10"
+                />
+              </td>
+
+              <td (click)="onNotPaste()">
+                <input
+                  type="datetime-local"
+                  id="pickupDate"
+                  name="pickupDate"
+                  class="no-border datetime-input"
+                  formControlName="pickupDate"
+                  [(ngModel)]="pickupDate"
+                  tabindex="11"
+                />
+              </td>
+
+              <td (click)="onNotPaste()">
+                <input
+                  type="datetime-local"
+                  id="deliveryDate"
+                  name="deliveryDate"
+                  class="no-border datetime-input"
+                  formControlName="deliveryDate"
+                  [(ngModel)]="deliveryDate"
+                  tabindex="12"
+                />
+              </td>
+
+              <td (click)="onNotPaste()">
+                <input
+                  required
+                  type="text"
+                  class="khmer-font"
+                  placeholder="Drop off laden"
+                  formControlName="ladenDepo"
+                  [(ngModel)]="ladenDepo"
+                  matInput
+                  (click)="onCheckDepo()"
+                  [matAutocomplete]="autoContainerLaden"
+                  tabindex="13"
+                />
+                <mat-autocomplete
+                  #autoContainerLaden="matAutocomplete"
+                  [displayWith]="displayFnLadenContainer"
+                >
+                  <mat-option
+                    *ngFor="let laden of filterDryportLaden | async"
+                    [value]="laden.khName"
+                  >
+                    <span class="khmer-font">{{ laden.khName }}</span>
+                  </mat-option>
+                </mat-autocomplete>
+              </td>
+
+              <!-- pick up location  -->
+              <!-- <td (click)="onNotPaste()" class="col-pickup-location">
+                <div class="location-cell">
+                  <div class="loc-buttons">
+                    <button
+                      type="button"
+                      mat-icon-button
+                      class="loc-btn pin-btn"
+                      [class.pinned]="pickUpLatitude"
+                      (click)="onOpenPickUpMap(null)"
+                      title="{{ pickUpLatitude ? 'Edit pinned location' : 'Pin on map' }}"
+                      matTooltip="{{ pickUpLatitude ? 'Edit pick-up location' : 'Pin pick-up location' }}"
+                    >
+                      <mat-icon>place</mat-icon>
+                    </button>
+                    <button
+                      *ngIf="pickUpLatitude"
+                      type="button"
+                      mat-icon-button
+                      class="loc-btn gmaps-btn"
+                      (click)="onClick_OpenPickUpNewRowInGoogleMaps()"
+                      title="Open in Google Maps"
+                      matTooltip="Open in Google Maps"
+                    >
+                      <mat-icon>open_in_new</mat-icon>
+                    </button>
+                    <button
+                      *ngIf="pickUpLatitude"
+                      type="button"
+                      mat-icon-button
+                      class="loc-btn clear-coord-btn"
+                      (click)="onClick_ClearNewPickUpLocation()"
+                      title="Clear location"
+                      matTooltip="Clear location"
+                    >
+                      <mat-icon>highlight_off</mat-icon>
+                    </button>
+                  </div>
+
+                  <div *ngIf="pickUpLatitude" class="coord-badge">
+                    <mat-icon class="coord-icon">location_on</mat-icon>
+                    <span class="coord-text">
+                      {{ pickUpLatitude | number: '1.4-4' }}, {{ pickUpLongitude
+                      | number: '1.4-4' }}
+                    </span>
+                  </div>
+                  <span *ngIf="!pickUpLatitude" class="no-location-hint"
+                    >No location set</span
+                  >
+                </div>
+              </td> -->
+
+              <td (click)="onNotPaste()">
+                <input
+                  required
+                  type="text"
+                  class="khmer-font"
+                  placeholder="Drop off empty"
+                  formControlName="emptyDepo"
+                  [(ngModel)]="emptyDepo"
+                  matInput
+                  (click)="onCheckDepo()"
+                  [matAutocomplete]="autoContainerEmpty"
+                  tabindex="14"
+                />
+                <mat-autocomplete
+                  #autoContainerEmpty="matAutocomplete"
+                  [displayWith]="displayFnEmptyContainer"
+                >
+                  <mat-option
+                    *ngFor="let em of filterDryportEmpty | async"
+                    [value]="em.khName"
+                  >
+                    <span class="khmer-font">{{ em.khName }}</span>
+                  </mat-option>
+                </mat-autocomplete>
+              </td>
+
+              <td class="text-center">
+                <button
+                  matTooltip="Add new container"
+                  mat-raised-button
+                  type="button"
+                  (click)="onClick_AddContainer()"
+                  class="btn btn-success btn-round btn-sm p-1"
+                  tabindex="15"
+                  [disabled]="!containerNo"
+                >
+                  <i class="material-icons">add</i>
+                </button>
+              </td>
+            </tr>
+
+            <!-- ===============================Loop display container==================================== -->
+            <tr id="rowContainer" *ngFor="let row of dataSource;let i = index">
+              <td
+                matTooltip="Multiple delivery"
+                (click)="onClick_openMultiDelivery(row)"
+                class="text-center pointer"
+              >
+                {{i+1}}
+              </td>
+              <td class="text-center" title="select">
+                <mat-checkbox
+                  class="check-box"
+                  [(ngModel)]="row.truckHandle"
+                  [ngModelOptions]="{ standalone: true }"
+                ></mat-checkbox>
+              </td>
+              <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+                <ng-container
+                  *ngIf="row.editing==undefined || row.editing == false"
+                >
+                  {{row.containerNo}}
+                </ng-container>
+                <ng-container *ngIf="row.editing==true">
+                  <input
+                    matInput
+                    [(ngModel)]="row.containerNo"
+                    id="ctn"
+                    tabindex="11"
+                    (keyup.enter)="onEnter(row)"
+                    placeholder="CTN NO"
+                    [ngModelOptions]="{standalone: true}"
+                  />
+                </ng-container>
+              </td>
+              <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+                <ng-container
+                  *ngIf="row.editing==undefined || row.editing == false"
+                >
+                  {{row.freightNo}}
+                </ng-container>
+                <ng-container *ngIf="row.editing==true">
+                  <input
+                    matInput
+                    [(ngModel)]="row.freightNo"
+                    id="ctn"
+                    tabindex="11"
+                    (keyup.enter)="onEnter(row)"
+                    placeholder="Fright No"
+                    [ngModelOptions]="{standalone: true}"
+                  />
+                </ng-container>
+              </td>
+
+              <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+                <ng-container
+                  *ngIf="row.editing==undefined || row.editing==false"
+                >
+                  <div class="noselect">{{row.quantity | number}}</div>
+                </ng-container>
+                <ng-container *ngIf="row.editing==true">
+                  <input
+                    class="no-spinner"
+                    matInput
+                    type="number"
+                    tabindex="12"
+                    [(ngModel)]="row.quantity"
+                    placeholder="QTY"
+                    (keyup.enter)="onEnter(row)"
+                    [ngModelOptions]="{standalone: true}"
+                  />
+                </ng-container>
+              </td>
+              <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+                <ng-container
+                  *ngIf="row.editing==undefined || row.editing==false"
+                >
+                  <div class="noselect">
+                    {{row.quantityUnitType?row.quantityUnitType.value:''}}
+                  </div>
+                </ng-container>
+                <ng-container *ngIf="row.editing==true">
+                  <mat-select
+                    [(ngModel)]="row.quantityUnitTypeID"
+                    tabindex="13"
+                    (keyup.enter)="onEnter(row)"
+                    [ngModelOptions]="{standalone: true}"
+                  >
+                    <mat-option
+                      *ngFor="let qty of quantityUnitTypeList"
+                      [value]="qty.ID"
+                    >
+                      {{qty.value}}</mat-option
+                    >
+                  </mat-select>
+                </ng-container>
+              </td>
+              <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+                <ng-container
+                  *ngIf="row.editing==undefined || row.editing==false"
+                >
+                  <div class="noselect">{{ row.containerSize }}</div>
+                </ng-container>
+                <ng-container *ngIf="row.editing==true">
+                  <mat-select
+                    [(ngModel)]="row.containerSize"
+                    (keyup.enter)="onEnter(row)"
+                    tabindex="14"
+                    [ngModelOptions]="{standalone: true}"
+                  >
+                    <mat-option
+                      *ngFor="let containerSize of containerSizeList"
+                      [value]="containerSize.value"
+                    >
+                      {{containerSize.value}}</mat-option
+                    >
+                  </mat-select>
+                </ng-container>
+              </td>
+              <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+                <ng-container
+                  *ngIf="row.editing==undefined || row.editing==false"
+                >
+                  <div class="noselect">{{row.gw | number}}</div>
+                </ng-container>
+                <ng-container *ngIf="row.editing==true">
+                  <input
+                    class="no-spinner"
+                    matInput
+                    type="number"
+                    [(ngModel)]="row.gw"
+                    tabindex="15"
+                    placeholder="GW"
+                    [ngModelOptions]="{standalone: true}"
+                  />
+                </ng-container>
+              </td>
+              <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+                <ng-container
+                  *ngIf="row.editing==undefined || row.editing==false"
+                >
+                  <div class="noselect">
+                    {{row.gwUnitType?row.gwUnitType.value:""}}
+                  </div>
+                </ng-container>
+                <ng-container *ngIf="row.editing==true">
+                  <mat-select
+                    [(ngModel)]="row.gwUnitTypeID"
+                    (keyup.enter)="onEnter(row)"
+                    tabindex="16"
+                    [ngModelOptions]="{standalone: true}"
+                  >
+                    <mat-option
+                      *ngFor="let gwUnitType of gwUnitTypeList"
+                      [value]="gwUnitType.ID"
+                    >
+                      {{gwUnitType.value}}</mat-option
+                    >
+                  </mat-select>
+                </ng-container>
+              </td>
+              <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+                <ng-container
+                  *ngIf="row.editing==undefined || row.editing==false"
+                >
+                  <div class="noselect">{{row.cbm | number}}</div>
+                </ng-container>
+                <ng-container *ngIf="row.editing==true">
+                  <input
+                    class="no-spinner"
+                    matInput
+                    type="number"
+                    [(ngModel)]="row.cbm"
+                    tabindex="17"
+                    placeholder="CBM"
+                    [ngModelOptions]="{standalone: true}"
+                  />
+                </ng-container>
+              </td>
+
+              <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+                <ng-container *ngIf="row.editing==true">
+                  <input
+                    type="datetime-local"
+                    name="etaborderDate"
+                    class="no-border dateNotime-input"
+                    [value]="row.etaborderDate | dateFilter:'dd-MMM-yyyy'"
+                    [(ngModel)]="row.etaborderDate"
+                    [ngModelOptions]="{standalone: true}"
+                  />
+                </ng-container>
+                <ng-container
+                  *ngIf="row.editing==undefined || row.editing==false"
+                >
+                  <div class="noselect">
+                    {{row.etaborderDate | date: 'dd-MMM-yyyy'}}
+                  </div>
+                </ng-container>
+              </td>
+
+              <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+                <ng-container *ngIf="row.editing==true">
+                  <input
+                    type="datetime-local"
+                    name="clearanceDate"
+                    class="no-border dateNotime-input"
+                    [value]="row.clearanceDate | dateFilter:'dd-MMM-yyyy'"
+                    [(ngModel)]="row.clearanceDate"
+                    [ngModelOptions]="{standalone: true}"
+                  />
+                </ng-container>
+                <ng-container
+                  *ngIf="row.editing==undefined || row.editing==false"
+                >
+                  <div class="noselect">
+                    {{row.clearanceDate | date: 'dd-MMM-yyyy'}}
+                  </div>
+                </ng-container>
+              </td>
+
+              <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+                <ng-container *ngIf="row.editing==true">
+                  <input
+                    type="datetime-local"
+                    name="pickupDate"
+                    class="no-border datetime-input"
+                    [value]="row.pickUpDate | dateFilter:'dd-MM-yyyy hh:mm a'"
+                    [(ngModel)]="row.pickUpDate"
+                    [ngModelOptions]="{standalone: true}"
+                  />
+                </ng-container>
+                <ng-container
+                  *ngIf="row.editing==undefined || row.editing==false"
+                >
+                  <div class="noselect">
+                    {{row.pickUpDate | date: 'dd-MMM-yyyy hh:mm a'}}
+                  </div>
+                </ng-container>
+              </td>
+
+              <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+                <ng-container
+                  *ngIf="row.editing==undefined || row.editing==false"
+                >
+                  <div class="noselect">
+                    {{row.deliveryDate | date: 'dd-MMM-yyyy hh:mm a'}}
+                  </div>
+                </ng-container>
+                <ng-container *ngIf="row.editing==true">
+                  <input
+                    type="datetime-local"
+                    name="deliveryDate"
+                    class="no-border datetime-input"
+                    [(ngModel)]="row.deliveryDate"
+                    [value]="row.deliveryDate | dateFilter:'dd-MM-yyyy hh:mm a'"
+                    [ngModelOptions]="{standalone: true}"
+                  />
+                </ng-container>
+              </td>
+
+              <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+                <ng-container
+                  *ngIf="row.editing==undefined || row.editing==false"
+                >
+                  <div class="noselect khmer-font">
+                    {{row.ladenDepo?row.ladenDepo:""}}
+                  </div>
+                </ng-container>
+                <ng-container *ngIf="row.editing==true">
+                  <input
+                    required
+                    type="text"
+                    class="khmer-font"
+                    placeholder="Drop off laden"
+                    formControlName="preladenDepo"
+                    [(ngModel)]="row.ladenDepo"
+                    matInput
+                    (click)="onCheckPreDepo()"
+                    [matAutocomplete]="autoContainerLaden"
+                    [ngModelOptions]="{standalone: true}"
+                  />
+                  <mat-autocomplete
+                    #autoContainerLaden="matAutocomplete"
+                    [displayWith]="displayFnLadenContainer"
+                  >
+                    <mat-option
+                      *ngFor="let laden of filterDryportLaden | async"
+                      [value]="laden.khName"
+                    >
+                      <span class="khmer-font">{{ laden.khName }}</span>
+                    </mat-option>
+                  </mat-autocomplete>
+                </ng-container>
+              </td>
+
+              <!-- <td
+                (dblclick)="onEditEven(row)"
+                (click)="onCellClick(row)"
+                class="col-pickup-location"
+              >
+                <div class="location-cell">
+                  <div class="loc-buttons">
+                    <button
+                      type="button"
+                      mat-icon-button
+                      class="loc-btn pin-btn"
+                      [class.pinned]="row.pickUpLatitude"
+                      (click)="onOpenPickUpMap(row); $event.stopPropagation()"
+                      title="{{ row.pickUpLatitude ? 'Edit pinned location' : 'Pin on map' }}"
+                      matTooltip="{{ row.pickUpLatitude ? 'Edit pick-up location' : 'Pin pick-up location' }}"
+                    >
+                      <mat-icon>place</mat-icon>
+                    </button>
+                    <button
+                      *ngIf="row.pickUpLatitude"
+                      type="button"
+                      mat-icon-button
+                      class="loc-btn gmaps-btn"
+                      (click)="onClick_OpenPickUpInGoogleMaps(row); $event.stopPropagation()"
+                      title="Open in Google Maps"
+                      matTooltip="Open in Google Maps"
+                    >
+                      <mat-icon>open_in_new</mat-icon>
+                    </button>
+                    <button
+                      *ngIf="row.pickUpLatitude"
+                      type="button"
+                      mat-icon-button
+                      class="loc-btn clear-coord-btn"
+                      (click)="onClick_ClearPickUpRowLocation(row); $event.stopPropagation()"
+                      title="Clear location"
+                      matTooltip="Clear location"
+                    >
+                      <mat-icon>highlight_off</mat-icon>
+                    </button>
+                  </div>
+
+                  <div
+                    *ngIf="row.pickUpLatitude"
+                    class="coord-badge"
+                    (mouseenter)="onPickUpLocationHover(row)"
+                    [matTooltip]="row['_pickUpAddress'] || 'Loading address...'"
+                    matTooltipShowDelay="200"
+                    matTooltipClass="addr-tooltip"
+                  >
+                    <mat-icon class="coord-icon">location_on</mat-icon>
+                    <span class="coord-text">
+                      {{ row.pickUpLatitude | number: '1.4-4' }}, {{
+                      row.pickUpLongitude | number: '1.4-4' }}
+                    </span>
+                  </div>
+                  <span *ngIf="!row.pickUpLatitude" class="no-location-hint"
+                    >No location set</span
+                  >
+                </div>
+              </td> -->
+
+              <td (dblclick)="onEditEven(row)" (click)="onCellClick(row)">
+                <ng-container
+                  *ngIf="row.editing==undefined || row.editing==false"
+                >
+                  <div class="noselect khmer-font">
+                    {{row.emptyDepo?row.emptyDepo:""}}
+                  </div>
+                </ng-container>
+                <ng-container *ngIf="row.editing==true">
+                  <input
+                    required
+                    type="text"
+                    class="khmer-font"
+                    placeholder="Drop off empty"
+                    formControlName="preemptyDepo"
+                    [(ngModel)]="row.emptyDepo"
+                    matInput
+                    (click)="onCheckPreDepo()"
+                    [matAutocomplete]="autoContainerEmpty"
+                    [ngModelOptions]="{standalone: true}"
+                  />
+                  <mat-autocomplete
+                    #autoContainerEmpty="matAutocomplete"
+                    [displayWith]="displayFnEmptyContainer"
+                  >
+                    <mat-option
+                      *ngFor="let em of filterDryportEmpty | async"
+                      [value]="em.khName"
+                    >
+                      <span class="khmer-font">{{ em.khName }}</span>
+                    </mat-option>
+                  </mat-autocomplete>
+                </ng-container>
+              </td>
+
+              <td class="text-center">
+                <ng-container
+                  *ngIf="row.editing == undefined || row.editing == false"
+                >
+                  <button
+                    matTooltip="Edit"
+                    mat-raised-button
+                    (click)="onEditEven(row)"
+                    mat-raised-button
+                    type="button"
+                    class="btn btn-success btn-round btn-sm p-1"
+                  >
+                    <i class="material-icons">edit</i>
+                  </button>
+                  <button
+                    matTooltip="Delete"
+                    mat-raised-button
+                    type="button"
+                    (click)="onClick_deleteContainer(row)"
+                    style="cursor: pointer"
+                    mat-raised-button
+                    class="btn btn-danger btn-round btn-sm p-1 ml-2"
+                  >
+                    <i class="material-icons">delete</i>
+                  </button>
+                </ng-container>
+
+                <ng-container *ngIf="row.editing == true">
+                  <button
+                    matTooltip="Save"
+                    mat-raised-button
+                    (click)="onEnter(row)"
+                    mat-raised-button
+                    type="button"
+                    class="btn btn-primary btn-round btn-sm p-1"
+                  >
+                    <i class="material-icons">save</i>
+                  </button>
+                  <span class="p-1 ml-2"></span>
+                </ng-container>
+              </td>
+            </tr>
+          </tbody>
+          <tfoot>
+            <tr class="table-primary">
+              <td class="no_color_no_border"></td>
+              <td class="no_color_no_border"></td>
+              <td class="no_color_no_border"></td>
+              <td class="text-center font-bold">Total:</td>
+              <td colspan="2" class="font-bold">{{totalQuantity | number}}</td>
+              <td class="no_color_no_border"></td>
+              <td colspan="2" class="font-bold">{{totalGW | number}}</td>
+              <td colspan="2" class="font-bold">{{totalCBM | number}}</td>
+              <td class="no_color_no_border"></td>
+              <td class="no_color_no_border"></td>
+              <td class="no_color_no_border"></td>
+              <td class="no_color_no_border"></td>
+              <!-- <td class="no_color_no_border"></td> -->
+              <td class="no_color_no_border"></td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- modal map view for select location  -->
+<div
+  class="modal fade"
+  id="pickUpMapDialog"
+  role="dialog"
+  aria-labelledby="pickUpMapDialog"
+  aria-hidden="true"
+>
+  <div class="modal-dialog" style="max-width: 90% !important; margin-left: 8%">
+    <div class="modal-content pick-up-map-modal">
+      <!-- ── Header ── -->
+      <div class="modal-header pick-up-map-header">
+        <div class="pick-up-map-header__left">
+          <i class="material-icons pick-up-map-header__pin-icon">map</i>
+          <div>
+            <span class="pick-up-map-header__title">Pin Pick-Up Location</span>
+            <span class="pick-up-map-header__subtitle">
+              Container: {{ pickUpMapTargetLabel }} &nbsp;|&nbsp; Drop Off
+              Laden: {{ ladenDepo }}
+            </span>
+          </div>
+        </div>
+        <button
+          matTooltip="Close"
+          mat-stroked-button
+          color="warn"
+          type="button"
+          class="pick-up-map-header__close"
+          data-dismiss="modal"
+          aria-hidden="true"
+        >
+          Close Map
+        </button>
+      </div>
+
+      <!-- ── Body ── -->
+      <div class="modal-body p-0">
+        <div class="map-info-bar">
+          <i class="material-icons">info</i>
+          <span>Click on the map or drag a pin to set location.</span>
+        </div>
+        <div id="pickUpMap"></div>
+      </div>
+
+      <!-- ── Footer ── -->
+      <div class="modal-footer pick-up-map-footer">
+        <div
+          class="pick-up-map-footer__coords"
+          *ngIf="pickUpTempLat; else noCoords"
+        >
+          <i class="material-icons">location_on</i>
+          Lat: <strong>{{ pickUpTempLat }}</strong>
+          <span style="color: #adb5bd; margin: 0 4px">|</span>
+          Lng: <strong>{{ pickUpTempLng }}</strong>
+          <span class="addr-sep" style="color: #adb5bd; margin: 0 6px">|</span>
+          <i
+            class="material-icons addr-spin-icon"
+            *ngIf="pickUpTempAddressLoading"
+            >sync</i
+          >
+          <span
+            class="addr-text"
+            *ngIf="pickUpTempAddress && !pickUpTempAddressLoading"
+            >{{ pickUpTempAddress }}</span
+          >
+          <span
+            class="addr-text addr-empty"
+            *ngIf="!pickUpTempAddress && !pickUpTempAddressLoading"
+            >Looking up address…</span
+          >
+        </div>
+        <ng-template #noCoords>
+          <div
+            class="pick-up-map-footer__coords pick-up-map-footer__coords--empty"
+          >
+            <i class="material-icons">location_searching</i>
+            Click or drag the pin to capture coordinates
+          </div>
+        </ng-template>
+
+        <div class="pick-up-map-footer__actions">
+          <a
+            *ngIf="pickUpTempLat"
+            [href]="'https://www.google.com/maps?q='+pickUpTempLat+','+pickUpTempLng"
+            target="_blank"
+            mat-button
+            class="pick-up-map-footer__gmaps-link"
+          >
+            <i class="material-icons">open_in_new</i>
+            View in Google Maps
+          </a>
+          <button
+            mat-raised-button
+            color="warn"
+            type="button"
+            (click)="onClearPickUpLocation()"
+          >
+            Clear
+          </button>
+          <button
+            mat-raised-button
+            color="primary"
+            type="button"
+            (click)="onConfirmPickUpLocation()"
+            data-dismiss="modal"
+          >
+            Confirm
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =======================MULTIPLE DELIVERY DIALOG============================ -->
+<div
+  class="modal fade"
+  id="multiDropDialog"
+  role="dialog"
+  aria-labelledby="multiDropDialog"
+  aria-hidden="true"
+>
+  <div class="modal-dialog" style="max-width: 90% !important; margin-left: 8%">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h4 class="modal-title font-bold">
+          Multiple Drop Container ( Container No : {{containerNoDialog}} )
+        </h4>
+        <button
+          matTooltip="Close"
+          mat-button
+          type="button"
+          class="close"
+          data-dismiss="modal"
+          aria-hidden="true"
+        >
+          <i class="material-icons">clear</i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <div class="row">
+          <div class="col-sm-12 col-md-12 col-lg-12 col-cl-12">
+            <div class="table-responsive">
+              <table
+                #table
+                class="table table-bordered table-data"
+                cellCursor="cc"
+                (onDataPaste)="onMultipleDrop($event)"
+              >
+                <thead class="thead-dark">
+                  <tr>
+                    <th scope="col" class="text-center" style="width: 5%">
+                      No
+                    </th>
+                    <th scope="col">Factory</th>
+                    <th scope="col">Phone Contact</th>
+                    <th scope="col">Address</th>
+                    <th scope="col">Delivery Date Time</th>
+                    <th scope="col" style="width: 5%">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="noselect"></td>
+                    <td class="p-0" (click)="OnMultipledrop()">
+                      <input
+                        type="text"
+                        matInput
+                        [(ngModel)]="contactName"
+                        placeholder="contact name"
+                      />
+                    </td>
+                    <td class="p-0">
+                      <input
+                        type="text"
+                        matInput
+                        [(ngModel)]="phoneContact"
+                        placeholder="phone number"
+                      />
+                    </td>
+                    <td class="p-0">
+                      <input
+                        type="text"
+                        matInput
+                        [(ngModel)]="deliveryAddress"
+                        placeholder="address"
+                      />
+                    </td>
+                    <td class="p-0">
+                      <input
+                        type="datetime-local"
+                        class="no-border"
+                        name="multipleDeliverDate"
+                        [(ngModel)]="multipleDeliverDate"
+                        [value]="multipleDeliverDate | dateFilter:'dd-MM-yyyy hh:mm a'"
+                      />
+                    </td>
+
+                    <td class="no_color_no_border">
+                      <div class="multipleAction">
+                        <mat-checkbox
+                          class="check-box ml-3"
+                          [(ngModel)]="isAllContainer"
+                          matTooltip="Add for all container"
+                        ></mat-checkbox>
+                        <button
+                          matTooltip="+Add multiple drop"
+                          mat-raised-button
+                          type="button"
+                          (click)="onClick_AddMultiDelivery()"
+                          class="btn btn-success btn-round btn-sm p-1 m-0 ml-3"
+                          [disabled]="!contactName || !phoneContact || !deliveryAddress || !multipleDeliverDate"
+                        >
+                          <i class="material-icons">add</i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+
+                  <tr
+                    id="rowContainer"
+                    *ngFor="let row of multiDelivery;let i = index"
+                  >
+                    <td class="noselect text-center">{{i+1}}</td>
+
+                    <td (dblclick)="startEditMultiDelivery(row)">
+                      <ng-container
+                        *ngIf="row.editing == undefined || row.editing == false"
+                      >
+                        <span class="noselect text-center" data-toggle="modal">
+                          {{row.contactName}}
+                        </span>
+                      </ng-container>
+                      <ng-container *ngIf="row.editing == true">
+                        <input
+                          (keyup.enter)="onEnter(row)"
+                          matInput
+                          [(ngModel)]="row.contactName"
+                          placeholder="contact name"
+                          [ngModelOptions]="{standalone: true}"
+                        />
+                      </ng-container>
+                    </td>
+                    <td (dblclick)="startEditMultiDelivery(row)">
+                      <ng-container
+                        *ngIf="row.editing == undefined || row.editing == false"
+                      >
+                        <span class="noselect text-center" data-toggle="modal">
+                          {{row.phoneContact}}
+                        </span>
+                      </ng-container>
+                      <ng-container *ngIf="row.editing == true">
+                        <input
+                          (keyup.enter)="onEnter(row)"
+                          matInput
+                          [(ngModel)]="row.phoneContact"
+                          placeholder="phone number"
+                          [ngModelOptions]="{standalone: true}"
+                        />
+                      </ng-container>
+                    </td>
+                    <td (dblclick)="startEditMultiDelivery(row)">
+                      <ng-container
+                        *ngIf="row.editing == undefined || row.editing == false"
+                      >
+                        <span class="noselect text-center" data-toggle="modal">
+                          {{row.address}}
+                        </span>
+                      </ng-container>
+                      <ng-container *ngIf="row.editing == true">
+                        <input
+                          (keyup.enter)="onEnter(row)"
+                          matInput
+                          [(ngModel)]="row.address"
+                          placeholder="address"
+                          [ngModelOptions]="{standalone: true}"
+                        />
+                      </ng-container>
+                    </td>
+                    <td
+                      (dblclick)="startEditMultiDelivery(row)"
+                      style="width: 220px"
+                    >
+                      <ng-container
+                        *ngIf="row.editing == undefined || row.editing == false"
+                      >
+                        <span class="noselect text-center" data-toggle="modal">
+                          {{row.deliveryDate | date: 'dd-MMM-yyyy hh:mm a'}}
+                        </span>
+                      </ng-container>
+                      <ng-container *ngIf="row.editing == true">
+                        <input
+                          (keyup.enter)="onEnter(row)"
+                          type="datetime-local"
+                          class="no-border"
+                          name="multipleDeliverDate"
+                          [(ngModel)]="row.deliveryDate"
+                          [value]="row.deliveryDate | dateFilter:'dd-MM-yyyy hh:mm a'"
+                        />
+                      </ng-container>
+                    </td>
+                    <td class="no_color_no_border">
+                      <ng-container
+                        *ngIf="row.editing == undefined || row.editing == false"
+                      >
+                        <button
+                          matTooltip="Edit"
+                          mat-raised-button
+                          type="button"
+                          (click)="startEditMultiDelivery(row)"
+                          mat-raised-button
+                          type="button"
+                          class="btn btn-success btn-round btn-sm p-1 m-0 ml-3"
+                        >
+                          <i class="material-icons">edit</i>
+                        </button>
+                        <button
+                          matTooltip="Delete"
+                          mat-raised-button
+                          type="button"
+                          (click)="onClick_deleteMultiDelivery(row)"
+                          mat-raised-button
+                          type="button"
+                          class="btn btn-danger btn-round btn-sm p-1 m-0 ml-2"
+                        >
+                          <i class="material-icons">delete</i>
+                        </button>
+                      </ng-container>
+                      <ng-container *ngIf="row.editing == true">
+                        <button
+                          matTooltip="Save"
+                          mat-raised-button
+                          type="button"
+                          (click)="onEnter(row)"
+                          mat-raised-button
+                          type="button"
+                          class="btn btn-primary btn-round btn-sm p-1 m-0 ml-3"
+                        >
+                          <i class="material-icons">save</i>
+                        </button>
+                      </ng-container>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

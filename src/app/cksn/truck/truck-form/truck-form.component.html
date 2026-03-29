@@ -1,0 +1,92 @@
+<div class="main-content p-0 m-0" [hidden]="!permission.isView">
+  <div class="container-fluid">
+    <mat-progress-bar
+      [hidden]="!isSaving"
+      mode="indeterminate"
+    ></mat-progress-bar>
+    <form
+      [formGroup]="truckForm"
+      (ngSubmit)="onSave()"
+    >
+      <div class="card m-0">
+        <div class="card-body">
+          <div class="cardHeader">
+            <div class="cardTruck">
+              <h4 class="subHeaderTitle">Truck Form</h4>
+            </div>
+
+            <button
+              matTooltip="Close form"
+              type="button"
+              class="close square-btn"
+              routerLink="/truck"
+            >
+              <i class="material-icons">clear</i>
+            </button>
+          </div>
+
+          <div class="m-2">
+            <div class="row">
+              <div class="col-sm-4"></div>
+              <div class="col-sm-4">
+                <mat-form-field>
+                  <input
+                    matInput
+                    type="text"
+                    placeholder="Model"
+                    formControlName="model"
+                    [(ngModel)]="truck.model"
+                  />
+                </mat-form-field>
+              </div>
+              <div class="col-sm-4"></div>
+            </div>
+            <div class="row">
+              <div class="col-sm-4"></div>
+              <div class="col-sm-4">
+                <mat-form-field>
+                  <input
+                    matInput
+                    type="number"
+                    placeholder="weight"
+                    formControlName="weight"
+                    [(ngModel)]="truck.weight"
+                  />
+                </mat-form-field>
+              </div>
+              <div class="col-sm-4"></div>
+            </div>
+
+            <div class="row">
+              <div class="col-sm-4"></div>
+              <div class="col-sm-4">
+                <mat-form-field>
+                  <input
+                    matInput
+                    type="text"
+                    required
+                    placeholder="plateNo"
+                    formControlName="plateNo"
+                    [(ngModel)]="truck.plateNo"
+                  />
+                </mat-form-field>
+                <div class="col-sm-4"></div>
+              </div>
+            </div>
+          </div>
+          <div class="d-flex justify-content-end">
+            <button
+              mat-raised-button
+              color="primary"
+              type="submit"
+              [hidden]="!permission.isAdd || !permission.isUpdate"
+              [disabled]="truckForm.invalid || isSaving"
+            >
+              Save
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

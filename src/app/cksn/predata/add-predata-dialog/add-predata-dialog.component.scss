@@ -1,0 +1,61 @@
+table {
+  width: 100%;
+}
+
+th {
+  text-transform: uppercase;
+  font-weight: bold;
+  font-size: 13px !important;
+}
+
+.tbl-container {
+  height: 350px;
+  // overflow: auto;
+}
+
+.status-section {
+  display: flex;
+  align-items: center;
+}
+
+.onCriterialNo {
+  width: 5%;
+}
+
+.onValue {
+  width: 25%;
+}
+
+.onValueKh {
+  width: 25%;
+}
+
+.onType {
+  width: 20%;
+}
+
+.onStatus {
+  width: 20%;
+}
+
+.onEditIcon {
+  width: 5%;
+  text-align: center;
+}
+
+.text_center {
+  text-align: center;
+}
+
+.mat-row:hover {
+  background: whitesmoke;
+}
+
+.custom-row-height th,
+.custom-row-height td {
+  height: 30px;
+  padding-top: 4px !important;
+  padding-bottom: 4px !important;
+  line-height: 1.2 !important;
+  vertical-align: middle !important;
+}

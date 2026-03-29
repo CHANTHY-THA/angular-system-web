@@ -1,0 +1,25 @@
+<h1 class="text-center title" mat-dialog-title>{{ data.title }}</h1>
+<div mat-dialog-content>
+  <mat-radio-group class="radio-group" [(ngModel)]="voucherType">
+    <mat-radio-button
+      class="radio-button"
+      *ngFor="let voucherType of voucherTypeList"
+      [value]="voucherType"
+      >{{ voucherType.value }} ({{ voucherType.type }})</mat-radio-button
+    >
+  </mat-radio-group>
+</div>
+<div mat-dialog-actions class="dialog-actions">
+  <button
+    mat-raised-button
+    title="Save"
+    color="primary"
+    (click)="onClickCreate()"
+    cdkFocusInitial
+  >
+    Yes
+  </button>
+  <button mat-raised-button title="Cancel" (click)="onNoClick()" class="ml-3">
+    No
+  </button>
+</div>

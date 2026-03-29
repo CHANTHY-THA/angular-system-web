@@ -1,0 +1,243 @@
+.card {
+  margin: 0;
+  border-radius: 8px;
+  position: relative;
+  overflow: hidden;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+tbody,
+th,
+td {
+  border: 1px solid rgb(210, 204, 204);
+}
+
+thead tr th {
+  font-size: 12px !important;
+  padding: 6px 6px !important;
+  font-weight: bold;
+}
+
+tbody tr td {
+  padding: 4px 3px !important;
+}
+
+tfoot tr td {
+  padding: 5px 4px !important;
+}
+
+.number {
+  width: 4%;
+  min-width: 36px;
+}
+
+#serviceName {
+  width: 30%;
+  min-width: 180px;
+}
+
+#description {
+  width: 26%;
+  min-width: 160px;
+}
+
+#quantityHeader {
+  width: 7%;
+  min-width: 60px;
+  text-align: center;
+}
+
+#costHeader {
+  width: 14%;
+  min-width: 85px;
+}
+
+#amountHeader {
+  width: 15%;
+  min-width: 90px;
+}
+
+th {
+  font-size: 12px;
+  font-weight: bold;
+}
+
+.no_color_no_border {
+  border: none;
+  background-color: white;
+}
+
+.no_border {
+  border: none;
+}
+
+.no_color {
+  background-color: white;
+}
+
+.pointer:hover {
+  color: blue;
+  cursor: pointer;
+}
+
+#rowHover:hover {
+  background: whitesmoke;
+}
+
+.noselect {
+  user-select: none;
+}
+
+.title {
+  text-align: center;
+  margin-top: 0;
+  margin-bottom: 5px;
+  font-weight: bold;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.confirmbtn {
+  display: flex;
+  align-items: center;
+}
+
+.conBtn {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.green-color {
+  color: green;
+}
+
+.fullWidth {
+  width: 100%;
+}
+
+#onAction {
+  margin: 0;
+  margin-left: 6px;
+}
+
+mat-checkbox {
+  padding: 0;
+  margin-left: 10px;
+  margin-top: 6px;
+}
+
+@media (max-width: 980px) {
+  .number {
+    min-width: 36px;
+  }
+
+  #serviceName {
+    min-width: 180px;
+  }
+
+  #description {
+    min-width: 160px;
+  }
+
+  #quantityHeader {
+    min-width: 55px;
+  }
+
+  #costHeader {
+    min-width: 80px;
+  }
+
+  #amountHeader {
+    min-width: 90px;
+  }
+
+  #onAction {
+    margin-left: 12px;
+  }
+
+  mat-checkbox {
+    margin-left: 17px;
+  }
+}
+
+.userName {
+  font-size: 13px;
+  font-weight: 500;
+  color: #374151;
+  letter-spacing: 0.3px;
+}
+
+.totalAmount {
+  font-weight: 600;
+  font-size: 15px;
+}
+
+.formatPrinter {
+  justify-content: space-between;
+}
+
+.khmer-font {
+  font-family: "Khmer Os Battambang";
+  font-size: 15px !important;
+}
+
+p {
+  margin: 5px 0px;
+  font-size: 13px;
+}
+
+span {
+  font-size: 13px;
+}
+
+.square-btn {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 35px;
+  height: 35px;
+  border: 1px solid #ccc;
+  background-color: white;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: background 0.2s ease;
+}
+
+.square-btn:hover {
+  background-color: #f0f0f0;
+}
+
+.square-btn:focus {
+  outline: none;
+  border: 1px solid #3f51b5;
+  box-shadow: 0 0 5px rgba(63, 81, 181, 0.3);
+}
+
+.action-icon {
+  font-size: 20px;
+}
+
+.clipboardBtn {
+  position: absolute;
+  right: 0px;
+  top: 0px;
+  padding: 2px;
+
+  &:hover {
+    border: 1px solid #ccc;
+    background-color: #f0f0f0;
+    border-radius: 6px;
+    transition: background 0.2s ease;
+  }
+}

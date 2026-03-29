@@ -1,0 +1,229 @@
+<div class="wrapper wrapper-full-page">
+  <div
+    class="page-header login-page header-filter"
+    filter-color="black"
+    style="
+      background-image: url('./assets/img/bg4.jpg');
+      background-size: cover;
+      background-position: top center;
+    "
+  >
+    <div class="container">
+      <!-- <div class="loader" [hidden]="!loading">
+        <svg class="circular" viewBox="25 25 50 50">
+          <circle
+            class="path"
+            cx="50"
+            cy="50"
+            r="20"
+            fill="none"
+            stroke-width="2"
+            stroke-miterlimit="10"
+          />
+        </svg>
+      </div> -->
+
+      <div class="row">
+        <div class="card col-md-5 ml-auto mr-auto card-animate">
+          <div class="card-body">
+            <div class="logo-container text-center logo-animate">
+              <img
+                src="../../../assets/img/CKSN.png"
+                alt="CKSN Logo"
+                class="company-logo"
+              />
+              <p class="welcome-text">Welcome Back!</p>
+            </div>
+            <h2 class="text-center title-animate">Login to CKSN Booking</h2>
+            <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" novalidate>
+              <div class="form-group field-animate" style="--field-delay: 0.35s">
+                <label for="username"
+                  >Username<span class="required">*</span></label
+                >
+                <div class="input-icon-wrapper">
+                  <mat-icon class="input-icon">person</mat-icon>
+                  <input
+                    id="username"
+                    type="text"
+                    formControlName="username"
+                    placeholder="Enter username"
+                    required
+                  />
+                </div>
+                <div
+                  class="error"
+                  *ngIf="f.username.touched && f.username.invalid"
+                >
+                  <small *ngIf="f.username.errors?.required"
+                    >Username is required</small
+                  >
+                </div>
+              </div>
+
+              <div class="form-group field-animate" style="--field-delay: 0.45s">
+                <label for="password"
+                  >Password<span class="required">*</span></label
+                >
+                <div class="password-wrapper">
+                  <mat-icon class="input-icon">lock</mat-icon>
+                  <input
+                    id="password"
+                    [type]="hide ? 'password' : 'text'"
+                    formControlName="password"
+                    placeholder="Enter password"
+                    required
+                  />
+                  <span class="toggle-password" (click)="hide = !hide">
+                    <mat-icon>{{
+                      hide ? "visibility" : "visibility_off"
+                    }}</mat-icon>
+                  </span>
+                </div>
+
+                <div
+                  class="error"
+                  *ngIf="f.password.touched && f.password.invalid"
+                >
+                  <small *ngIf="f.password.errors?.required"
+                    >Password is required</small
+                  >
+                  <small *ngIf="f.password.errors?.minlength"
+                    >At least 6 characters</small
+                  >
+                </div>
+              </div>
+
+              <!-- <div class="form-row between">
+                <label class="remember">
+                  <input type="checkbox" formControlName="remember" />
+                  Remember me
+                </label>
+
+                <button type="button" class="link" (click)="onForgotPassword()">
+                  Forgot Password?
+                </button>
+              </div> -->
+
+              <app-alert type="error" [message]="errorMessage"></app-alert>
+
+              <button
+                *ngIf="!loginSuccess"
+                type="submit"
+                [disabled]="loginForm.valid == false || loading"
+                class="login-button field-animate"
+                style="--field-delay: 0.55s"
+              >
+                <span *ngIf="!loading">Login</span>
+                <span *ngIf="loading" class="btn-loading">
+                  <mat-spinner diameter="18" class="btn-spinner"></mat-spinner>
+                  Logging in...
+                </span>
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- <div class="wrapper wrapper-full-page">
+  <div
+    class="page-header login-page header-filter"
+    filter-color="black"
+    style="
+      background-image: url('./assets/img/bg2.jpg');
+      background-size: cover;
+      background-position: top center;
+    "
+  >
+    <div class="container">
+      <div class="loader" [hidden]="inviableLoading">
+        <svg class="circular" viewBox="25 25 50 50">
+          <circle
+            class="path"
+            cx="50"
+            cy="50"
+            r="20"
+            fill="none"
+            stroke-width="2"
+            stroke-miterlimit="10"
+          />
+        </svg>
+      </div>
+      <div class="row">
+        <div class="col-lg-4 col-md-6 col-sm-6 ml-auto mr-auto">
+          <form class="form" [formGroup]="loginForm">
+            <div class="card card-login">
+              <div class="card-header card-header-rose text-center">
+                <h4 class="card-title">Log In</h4>
+              </div>
+              <div class="card-body">
+                <p class="card-description text-center">Or Be Classical</p>
+                <span class="bmd-form-group">
+                  <div class="input-group">
+                    <div class="input-group-prepend">
+                      <span class="input-group-text">
+                        <i class="material-icons">face</i>
+                      </span>
+                    </div>
+                    <input
+                      type="text"
+                      formControlName="userName"
+                      [(ngModel)]="userName"
+                      required
+                      name="userName"
+                      class="form-control"
+                      placeholder="User Name..."
+                    />
+                  </div>
+                </span>
+                <span class="bmd-form-group">
+                  <div class="input-group">
+                    <div class="input-group-prepend">
+                      <span class="input-group-text">
+                        <i class="material-icons">lock_outline</i>
+                      </span>
+                    </div>
+                    <input
+                      [type]="hide ? 'password' : 'text'"
+                      formControlName="password"
+                      [(ngModel)]="password"
+                      required
+                      name="password"
+                      class="form-control"
+                      placeholder="Password..."
+                    />
+                  </div>
+                </span>
+                <span class="bmd-form-group">
+                  <div class="input-group">
+                    <div class="input-group-prepend">
+                      <span class="input-group-text"> </span>
+                    </div>
+                    <mat-checkbox
+                      class="ml-4 mt-2"
+                      color="primary"
+                      (click)="onClickShow()"
+                      >Show password</mat-checkbox
+                    >
+                  </div>
+                </span>
+              </div>
+              <div class="card-footer justify-content-center">
+                <button
+                  [hidden]="!inviableLoading"
+                  [disabled]="!loginFrm.valid"
+                  (click)="onClick_Login()"
+                  class="btn btn-rose btn-link btn-lg"
+                >
+                  Log in
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div> -->
